@@ -1,0 +1,347 @@
+<!doctype html>
+<!--
+  ORIGIN · æ://🛩️ · a free flight through the æ network
+  by Yæl Méndez · #OPENSOURCEWARE
+
+  Inspired by LOWLIGHT by Kevin Ngo (https://github.com/kevintngo/lowlight).
+  LOWLIGHT notice, kept per its license:
+
+  MIT License
+  Copyright (c) 2026 Kevin Ngo
+  Permission is hereby granted, free of charge, to any person obtaining a copy
+  of this software and associated documentation files (the "Software"), to deal
+  in the Software without restriction, including without limitation the rights
+  to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+  copies of the Software, and to permit persons to whom the Software is
+  furnished to do so, subject to the following conditions:
+  The above copyright notice and this permission notice shall be included in all
+  copies or substantial portions of the Software.
+  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+  IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+  FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+  AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+  LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+  OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+  SOFTWARE.
+
+  ORIGIN's own code is a fresh, readable rewrite (canvas 2D, no WebGL needed),
+  released under MIT as well. Fork freely. Preserve attribution.
+-->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#05060a">
+<title>ORIGIN · æ://🛩️ Private Client</title>
+<meta name="description" content="Vuela el jet Private Client desde x0:y0:z0:æ0 y enciende cada nodo de la red æ. Fly the Private Client jet from x0:y0:z0:æ0 and light up every node of the æ network.">
+<meta property="og:title" content="ORIGIN · æ://🛩️">
+<meta property="og:description" content="Enciende la red. Light up the network. Free, in your browser.">
+<style>
+:root{--ink:#f3eedf;--gold:#f2d16b;--cyan:#00f3ff;--void:#05060a}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--void);overflow:hidden;color:var(--ink);
+ font:600 13px/1.4 ui-monospace,"JetBrains Mono",Menlo,Consolas,monospace;letter-spacing:.12em;
+ user-select:none;-webkit-user-select:none;touch-action:none;-webkit-tap-highlight-color:transparent}
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block}
+.hud{position:fixed;pointer-events:none;text-transform:uppercase;text-shadow:0 0 6px #000,0 0 14px #000}
+#tl{left:max(16px,env(safe-area-inset-left));top:max(14px,env(safe-area-inset-top))}
+#tr{right:max(16px,env(safe-area-inset-right));top:max(14px,env(safe-area-inset-top));text-align:right}
+#tl b,#tr b{display:block;font-size:30px;font-weight:300;letter-spacing:.04em}
+#bar{position:fixed;left:25vw;right:25vw;bottom:max(18px,env(safe-area-inset-bottom));height:4px;background:#ffffff18;pointer-events:none}
+#bar i{display:block;height:100%;width:100%;background:var(--gold);box-shadow:0 0 12px var(--gold)}
+#toast{left:0;right:0;top:20vh;text-align:center;font-size:15px;opacity:0;transition:opacity .25s}
+#btns{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:max(30px,calc(env(safe-area-inset-bottom) + 18px));display:flex;gap:8px;z-index:3}
+button,.btn{font:inherit;letter-spacing:.14em;text-transform:uppercase;color:var(--ink);background:#0008;border:1px solid #f3eedf55;
+ padding:10px 14px;min-height:44px;min-width:44px;border-radius:2px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+button:hover,.btn:hover{border-color:var(--gold);color:var(--gold)}
+.scr{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;z-index:2;
+ background:radial-gradient(ellipse at center,#05060a99,#05060aee)}
+.scr[hidden]{display:none}
+h1{margin:0;font-weight:200;font-size:min(16vw,92px);letter-spacing:.32em;text-indent:.32em}
+.sub{color:var(--gold);margin:.4em 0 1.6em}
+.small{opacity:.7;font-size:11px;max-width:520px;margin:.8em auto 0;letter-spacing:.08em;text-transform:none}
+.sq{display:inline-flex;gap:3px;margin-bottom:18px}.sq span{width:14px;height:14px}
+#sOver{justify-content:flex-start;overflow-y:auto;touch-action:pan-y;padding-top:max(24px,env(safe-area-inset-top));padding-bottom:110px}
+#sOver>*{flex-shrink:0}
+#map{width:min(72vw,300px);height:min(72vw,300px)}
+#oStats{margin:.4em 0}
+#links{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px;width:100%;max-width:620px;margin:6px 0 14px}
+#links a{font-size:10px;padding:6px 8px;min-height:44px;letter-spacing:.06em;text-transform:none}
+#links a.off{opacity:.35}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+a{color:inherit}
+</style>
+</head>
+<body>
+<canvas id="cv" aria-label="ORIGIN game"></canvas>
+
+<div class="hud" id="tl"><span id="lGates">nodos</span><b id="vGates">0</b></div>
+<div class="hud" id="tr"><span id="lStreak">racha</span><b id="vStreak">×0</b></div>
+<div id="bar"><i id="light"></i></div>
+<div class="hud" id="toast"></div>
+<div id="btns"><button id="bLang" aria-label="language">EN</button><button id="bSnd" aria-label="sound">♪</button></div>
+
+<section class="scr" id="sTitle">
+  <div class="sq" aria-hidden="true"><span style="background:#f2c230"></span><span style="background:#2f6fe0"></span><span style="background:#2fb36a"></span></div>
+  <h1>ORIGIN</h1>
+  <div class="sub">æ://🛩️ PRIVATE CLIENT · x0:y0:z0:æ0</div>
+  <button id="bPlay" data-t="play">Despegar</button>
+  <p class="small" data-t="how"></p>
+  <p class="small"><span data-t="credit"></span> <a href="https://github.com/kevintngo/lowlight" target="_blank" rel="noopener">LOWLIGHT · Kevin Ngo (MIT)</a></p>
+</section>
+
+<section class="scr" id="sOver" hidden>
+  <div class="sub" id="oTitle">NIGHTFALL</div>
+  <canvas id="map" width="840" height="840"></canvas>
+  <p id="oStats"></p>
+  <div id="links"></div>
+  <div class="row">
+    <button id="bAgain" data-t="again">Volar otra vez</button>
+    <button id="bShare" data-t="share">Compartir</button>
+  </div>
+  <p class="small" data-t="motto"></p>
+</section>
+
+<script>
+"use strict";
+/* ---------- the network: every gate is a node ---------- */
+const NODES=[
+ {id:"origin",name:"x0:y0:z0:æ0",es:"el origen",en:"the origin",c:"#f3eedf",url:"https://myaelmendez.github.io/origin/"},
+ {id:"aaa",name:"æææ.com",es:"la doctrina",en:"the doctrine",c:"#4c9be8",url:"https://xn--6caaa.com/"},
+ {id:"pc",name:"PrivateClient.ai",es:"el principal",en:"the principal",c:"#00f3ff",url:"https://privateclient.ai/cli/"},
+ {id:"ael",name:"æl.net",es:"la red educativa",en:"the learning network",c:"#f2d16b",url:"https://xn--l-3fa.net/"},
+ {id:"li",name:"L:// Institute",es:"el instituto",en:"the institute",c:"#3ddc84",url:"https://lutheraninstitute.github.io/"},
+ {id:"cli",name:"cli.llc",es:"cli entra, llc sale",en:"cli in, llc out",c:"#ffb020",url:"https://cli.llc/"},
+ {id:"teo",name:"Teología LATAM",es:"la escuela",en:"the school",c:"#b98cff",url:"https://myaelmendez.github.io/teologia/"},
+ {id:"osw",name:"#OSW",es:"opensourceware",en:"opensourceware",c:"#ff6b5a",url:"https://github.com/MYaelMendez"}
+];
+/* ---------- words, both languages ---------- */
+const T={
+ es:{play:"Despegar",gates:"nodos",streak:"racha",again:"Volar otra vez",share:"Compartir",
+  how:"Toca, arrastra o usa las flechas. Cruza cada portal para encender un nodo de la red. Sin luz, cae la noche.",
+  credit:"Inspirado en",perfect:"perfecto",lost:"racha perdida",paused:"pausa",nightfall:"CAE LA NOCHE",
+  lit:"nodos encendidos",best:"mejor racha",map:"Tu red encendida:",motto:"Make something agents want. · point your agents at me 🪡",
+  shareText:n=>`Encendí ${n} nodos de la red æ en ORIGIN · æ://🛩️`},
+ en:{play:"Take off",gates:"nodes",streak:"streak",again:"Fly again",share:"Share",
+  how:"Tap, drag or use the arrow keys. Fly through each gate to light a node of the network. Run out of light and night falls.",
+  credit:"Inspired by",perfect:"perfect",lost:"streak lost",paused:"paused",nightfall:"NIGHTFALL",
+  lit:"nodes lit",best:"best streak",map:"Your network, lit:",motto:"Make something agents want. · point your agents at me 🪡",
+  shareText:n=>`I lit ${n} nodes of the æ network in ORIGIN · æ://🛩️`}
+};
+let lang=(localStorage.getItem("origin.lang")|| (navigator.language||"es").slice(0,2))==="en"?"en":"es";
+const $=id=>document.getElementById(id);
+function applyLang(){
+ document.documentElement.lang=lang;
+ document.querySelectorAll("[data-t]").forEach(e=>e.textContent=T[lang][e.dataset.t]);
+ $("lGates").textContent=T[lang].gates;$("lStreak").textContent=T[lang].streak;
+ $("bLang").textContent=lang==="es"?"EN":"ES";
+ if(state==="over")showOver();
+}
+$("bLang").onclick=e=>{e.stopPropagation();lang=lang==="es"?"en":"es";localStorage.setItem("origin.lang",lang);applyLang()};
+
+/* ---------- sound (tiny, optional) ---------- */
+let ac=null,muted=localStorage.getItem("origin.mute")==="1";
+function tone(f,d=.15,type="sine",v=.08){
+ if(muted)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+ const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;
+ g.gain.setValueAtTime(v,ac.currentTime);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);
+ o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(_){}}
+function sndBtn(){$("bSnd").style.opacity=muted?.4:1}
+$("bSnd").onclick=e=>{e.stopPropagation();muted=!muted;localStorage.setItem("origin.mute",muted?"1":"0");sndBtn()};sndBtn();
+
+/* ---------- canvas ---------- */
+const cv=$("cv"),g=cv.getContext("2d");
+let W=0,H=0,DPR=1,F=1;
+function resize(){DPR=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;g.setTransform(DPR,0,0,DPR,0,0);F=Math.min(W,H*1.3)*.9}
+addEventListener("resize",resize);resize();
+
+/* world: x in [-BX,BX], y in [-BY,BY], z = depth ahead of camera */
+const BX=4,BY=2.4,ZP=3,ZFAR=70;
+const P={x:0,y:0,vx:0,vy:0,tx:0,ty:0,bank:0};
+let cam={x:0,y:0};
+function proj(x,y,z){const s=F/z;return[W/2+(x-cam.x)*s,H*.52-(y-cam.y)*s,s]}
+
+/* ---------- state ---------- */
+let state="title",gates=[],stars=[],bursts=[],light=1,score=0,streak=0,best=0,speed=14,t=0,nextZ=0,seq=0,lit={},paused=false,toastT=0;
+for(let i=0;i<220;i++)stars.push({x:(Math.random()*2-1)*30,y:(Math.random()*2-1)*18,z:Math.random()*ZFAR+1});
+
+function reset(){
+ gates=[];bursts=[];light=1;score=0;streak=0;best=0;speed=14;t=0;seq=0;lit={};
+ NODES.forEach(n=>lit[n.id]=0);
+ P.x=P.y=P.vx=P.vy=P.tx=P.ty=0;
+ for(let z=22;z<ZFAR;z+=13)spawn(z);
+}
+function spawn(z){
+ const n=NODES[seq%NODES.length];seq++;
+ const lvl=Math.min(1,score/60);
+ const r=1.35-lvl*.55;
+ gates.push({z,x:(Math.random()*2-1)*(BX-r)*(.45+lvl*.55),y:(Math.random()*2-1)*(BY-r)*(.4+lvl*.6),r,n,done:false,hit:false,a:1});
+}
+function toast(s,c="#f3eedf"){const e=$("toast");e.textContent=s;e.style.color=c;e.style.opacity=1;toastT=.9}
+
+/* ---------- input: pointer, touch, keys ---------- */
+const keys={};
+addEventListener("keydown",e=>{keys[e.code]=1;
+ if(e.code==="KeyP"&&state==="play"){paused=!paused;toast(paused?T[lang].paused:"");if(!paused)$("toast").style.opacity=0}
+ if((e.code==="Space"||e.code==="Enter")&&state!=="play")start();
+ if(e.code==="KeyM")$("bSnd").click()});
+addEventListener("keyup",e=>keys[e.code]=0);
+let usingPointer=false;
+function aim(e){if(state!=="play")return;usingPointer=true;
+ P.tx=Math.max(-BX,Math.min(BX,(e.clientX/W*2-1)*BX*1.15));
+ P.ty=Math.max(-BY,Math.min(BY,-(e.clientY/H*2-1.04)*BY*1.2))}
+cv.addEventListener("pointermove",aim);cv.addEventListener("pointerdown",aim);
+
+/* ---------- loop ---------- */
+let last=performance.now();
+function frame(now){
+ const dt=Math.min(.05,(now-last)/1000);last=now;
+ if(state==="play"&&!paused)update(dt);else idle(dt);
+ draw();requestAnimationFrame(frame);
+}
+function idle(dt){for(const s of stars){s.z-=dt*6;if(s.z<1)s.z+=ZFAR}t+=dt;P.bank*=.95;P.y=-1.9+Math.sin(t*1.3)*.15;P.x=Math.sin(t*.7)*.6;cam.x=cam.y=0}
+function update(dt){
+ t+=dt;speed=14+Math.min(16,score*.28);
+ // controls
+ const kx=(keys.ArrowRight||keys.KeyD?1:0)-(keys.ArrowLeft||keys.KeyA?1:0),ky=(keys.ArrowUp||keys.KeyW?1:0)-(keys.ArrowDown||keys.KeyS?1:0);
+ if(kx||ky){usingPointer=false;P.tx=Math.max(-BX,Math.min(BX,P.tx+kx*dt*7));P.ty=Math.max(-BY,Math.min(BY,P.ty+ky*dt*6))}
+ const ax=(P.tx-P.x)*28-P.vx*9,ay=(P.ty-P.y)*28-P.vy*9;
+ P.vx+=ax*dt;P.vy+=ay*dt;P.x+=P.vx*dt;P.y+=P.vy*dt;
+ P.bank+=(Math.max(-.55,Math.min(.55,-P.vx*.08))-P.bank)*Math.min(1,dt*8);
+ cam.x+=(P.x*.45-cam.x)*Math.min(1,dt*4);cam.y+=(P.y*.35-cam.y)*Math.min(1,dt*4);
+ // stars
+ for(const s of stars){s.z-=dt*speed*1.6;if(s.z<1){s.z+=ZFAR;s.x=(Math.random()*2-1)*30;s.y=(Math.random()*2-1)*18}}
+ // light drains: nightfall
+ light-=dt*(.045+Math.min(.05,score*.0009));
+ // gates
+ for(const gt of gates){
+  gt.z-=dt*speed;
+  if(!gt.done&&gt.z<=ZP){
+   gt.done=true;const d=Math.hypot(P.x-gt.x,P.y-gt.y);
+   if(d<gt.r){
+    gt.hit=true;score++;streak++;best=Math.max(best,streak);lit[gt.n.id]++;
+    const perfect=d<gt.r*.35;light=Math.min(1,light+(perfect?.24:.16));
+    toast(perfect?`${T[lang].perfect} · ${gt.n.name}`:gt.n.name,gt.n.c);
+    tone(perfect?880:660,.18);tone(perfect?1320:990,.22,"sine",.04);
+    bursts.push({x:gt.x,y:gt.y,z:ZP,c:gt.n.c,a:1});
+   }else{
+    if(streak>2)toast(T[lang].lost,"#ff6b5a");
+    streak=0;light-=.18;tone(150,.3,"triangle",.1);
+   }
+  }
+  if(gt.done)gt.a-=dt*2.2;
+ }
+ gates=gates.filter(gt=>gt.z>.6&&gt.a>0);
+ const far=gates.reduce((m,gt)=>Math.max(m,gt.z),0);
+ if(far<ZFAR-13+Math.min(4,score*.05))spawn(far+13-Math.min(4,score*.05));
+ for(const b of bursts){b.a-=dt*1.4;b.z-=dt*speed*.3}
+ bursts=bursts.filter(b=>b.a>0);
+ if(toastT>0){toastT-=dt;if(toastT<=0)$("toast").style.opacity=0}
+ // HUD
+ $("vGates").textContent=score;$("vStreak").textContent="×"+streak;
+ $("light").style.width=Math.max(0,light)*100+"%";
+ if(light<=0)gameOver();
+}
+
+/* ---------- drawing ---------- */
+function draw(){
+ const lv=state==="play"?Math.max(0,light):.8;
+ // sky darkens as light fades
+ const sky=g.createLinearGradient(0,0,0,H);
+ sky.addColorStop(0,`rgb(${5+12*lv|0},${6+16*lv|0},${14+30*lv|0})`);
+ sky.addColorStop(1,"#05060a");g.fillStyle=sky;g.fillRect(0,0,W,H);
+ // stars
+ for(const s of stars){const[x,y,sc]=proj(s.x,s.y,s.z);if(x<0||x>W||y<0||y>H)continue;
+  const a=Math.min(1,(ZFAR-s.z)/20)*(.35+.65*lv);g.fillStyle=`rgba(243,238,223,${a})`;const r=Math.max(.5,sc*.02);g.fillRect(x,y,r,r)}
+ // industrial line floor grid
+ g.strokeStyle=`rgba(242,209,107,${.05+.1*lv})`;g.lineWidth=1;g.beginPath();
+ const fy=-BY-1.4,zo=(t*speed)%4;
+ for(let z=4-zo;z<ZFAR;z+=4){const[a1,b1]=proj(-40,fy,z),[a2]=proj(40,fy,z);if(z>1){g.moveTo(a1,b1);g.lineTo(a2,b1)}}
+ for(let x=-40;x<=40;x+=4){const[a1,b1]=proj(x,fy,1.2),[a2,b2]=proj(x,fy,ZFAR);g.moveTo(a1,b1);g.lineTo(a2,b2)}
+ g.stroke();
+ // gates, far to near
+ const gs=[...gates].sort((a,b)=>b.z-a.z);
+ for(const gt of gs){
+  if(gt.z<ZP*.9&&!gt.done)continue;
+  const[x,y,s]=proj(gt.x,gt.y,gt.z);const R=gt.r*s;if(R<1)continue;
+  const fade=Math.min(1,(ZFAR-gt.z)/15)*gt.a;
+  g.save();g.globalAlpha=fade;g.strokeStyle=gt.n.c;g.shadowColor=gt.n.c;g.shadowBlur=gt.hit?30:14;
+  g.lineWidth=Math.max(1,s*.07);g.beginPath();g.arc(x,y,R,0,Math.PI*2);g.stroke();
+  // æ square stack at the gate's crown (brand mark)
+  g.shadowBlur=0;const q=Math.max(2,s*.08);
+  ["#f2c230","#2f6fe0","#2fb36a"].forEach((c,i)=>{g.fillStyle=c;g.fillRect(x-q*1.6+i*q*1.1,y-R-q*1.8,q,q)});
+  if(gt.z<40&&R>18){g.fillStyle=gt.n.c;g.font=`600 ${Math.min(22,Math.max(10,s*.12))}px ui-monospace,Menlo,monospace`;
+   g.textAlign="center";g.fillText(gt.n.name,x,y+R+Math.max(14,s*.18));}
+  g.restore();
+ }
+ // bursts
+ for(const b of bursts){const[x,y,s]=proj(b.x,b.y,Math.max(1,b.z));g.save();g.globalAlpha=b.a;g.strokeStyle=b.c;g.lineWidth=2;
+  g.beginPath();g.arc(x,y,(1.6-b.a)*s*1.4,0,7);g.stroke();g.restore()}
+ drawJet();
+ if(state==="play"&&light<.25){g.fillStyle=`rgba(5,6,10,${(.25-light)*2})`;g.fillRect(0,0,W,H)}
+}
+
+/* Private Client light jet: one continuous cream line, seen from behind.
+   Over-the-wing engine pods and a T-tail give it the light-jet profile. */
+function drawJet(){
+ const[x,y,s]=proj(P.x,P.y,ZP);const k=s*.27;
+ g.save();g.translate(x,y);g.rotate(P.bank);
+ g.strokeStyle="#f3eedf";g.lineWidth=Math.max(1.5,k*.035);g.lineJoin="round";g.lineCap="round";
+ g.shadowColor="#00f3ff";g.shadowBlur=10;
+ // wings
+ g.beginPath();g.moveTo(-1.55*k,.18*k);g.lineTo(-.28*k,-.02*k);g.lineTo(.28*k,-.02*k);g.lineTo(1.55*k,.18*k);
+ g.lineTo(1.5*k,.26*k);g.lineTo(.3*k,.16*k);g.lineTo(-.3*k,.16*k);g.lineTo(-1.5*k,.26*k);g.closePath();g.stroke();
+ // fuselage (rear view)
+ g.beginPath();g.ellipse(0,0,.3*k,.27*k,0,0,7);g.stroke();
+ // over-the-wing engine pods
+ for(const sx of[-1,1]){g.beginPath();g.ellipse(sx*.62*k,-.12*k,.15*k,.12*k,0,0,7);g.stroke();
+  g.beginPath();g.moveTo(sx*.62*k,0);g.lineTo(sx*.62*k,.08*k);g.stroke();
+  // exhaust glow
+  g.save();g.shadowColor="#f2d16b";g.shadowBlur=18;g.fillStyle=`rgba(242,209,107,${.5+.3*Math.sin(t*30+sx)})`;
+  g.beginPath();g.arc(sx*.62*k,-.12*k,.06*k,0,7);g.fill();g.restore()}
+ // T-tail
+ g.beginPath();g.moveTo(0,-.27*k);g.lineTo(0,-.78*k);g.moveTo(-.42*k,-.8*k);g.lineTo(.42*k,-.8*k);g.stroke();
+ // Private Client check on the tail: v|
+ g.shadowBlur=0;g.strokeStyle="#00f3ff";g.lineWidth=Math.max(1,k*.025);
+ g.beginPath();g.moveTo(-.07*k,-.6*k);g.lineTo(-.02*k,-.48*k);g.lineTo(.03*k,-.6*k);g.moveTo(.08*k,-.62*k);g.lineTo(.08*k,-.46*k);g.stroke();
+ g.restore();
+}
+
+/* ---------- screens ---------- */
+function start(){
+ $("sTitle").hidden=true;$("sOver").hidden=true;reset();state="play";paused=false;
+ $("vGates").textContent=0;$("vStreak").textContent="×0";tone(440,.12);tone(660,.2,"sine",.05);
+}
+function gameOver(){state="over";$("toast").style.opacity=0;toastT=0;light=0;$("light").style.width="0%";tone(220,.5,"triangle",.1);tone(110,.8,"sine",.08);
+ const b=+localStorage.getItem("origin.best")||0;if(score>b)localStorage.setItem("origin.best",score);showOver()}
+function showOver(){
+ $("sOver").hidden=false;$("oTitle").textContent=T[lang].nightfall;
+ const allTime=Math.max(score,+localStorage.getItem("origin.best")||0);
+ $("oStats").textContent=`${score} ${T[lang].lit} · ${T[lang].best} ×${best} · record ${allTime}`;
+ // constellation map
+ const m=$("map"),c=m.getContext("2d"),S=m.width,cx=S/2,cy=S/2,R=S*.33;
+ c.clearRect(0,0,S,S);
+ const pts=NODES.map((n,i)=>{const a=-Math.PI/2+i/NODES.length*Math.PI*2;return[cx+Math.cos(a)*R,cy+Math.sin(a)*R]});
+ c.lineWidth=2;
+ NODES.forEach((n,i)=>{const on=lit[n.id]>0;
+  c.strokeStyle=on?n.c+"aa":"#f3eedf18";c.beginPath();c.moveTo(cx,cy);c.lineTo(...pts[i]);c.stroke();
+  const nx=NODES[(i+1)%NODES.length];if(on&&lit[nx.id]>0){c.strokeStyle="#f3eedf55";c.beginPath();c.moveTo(...pts[i]);c.lineTo(...pts[(i+1)%NODES.length]);c.stroke()}});
+ NODES.forEach((n,i)=>{const on=lit[n.id]>0,[x,y]=pts[i];
+  c.save();c.shadowColor=n.c;c.shadowBlur=on?28:0;c.fillStyle=on?n.c:"#f3eedf22";c.beginPath();c.arc(x,y,on?16:10,0,7);c.fill();c.restore();
+  c.fillStyle=on?"#f3eedf":"#f3eedf55";c.font="600 34px ui-monospace,Menlo,monospace";c.textAlign=x<cx-20?"left":x>cx+20?"right":"center";
+  const lx=x<cx-20?x-R*.25:x>cx+20?x+R*.25:x;c.fillText(n.name,Math.max(4,Math.min(S-4,lx)),y+(y>cy?56:-30))});
+ c.fillStyle="#f2d16b";c.font="600 30px ui-monospace,Menlo,monospace";c.textAlign="center";c.fillText("æ://🛩️",cx,cy+10);
+ // links to every node
+ const L=$("links");L.innerHTML="";
+ NODES.forEach(n=>{const a=document.createElement("a");a.className="btn"+(lit[n.id]>0?"":" off");a.href=n.url;a.target="_blank";a.rel="noopener";
+  a.style.borderColor=n.c;a.textContent=`${n.name} · ${n[lang]}`;L.appendChild(a)});
+}
+$("bPlay").onclick=start;$("bAgain").onclick=start;
+$("bShare").onclick=async()=>{const text=T[lang].shareText(score),url=location.href;
+ try{if(navigator.share)await navigator.share({title:"ORIGIN · æ://🛩️",text,url});
+ else{await navigator.clipboard.writeText(text+" "+url);$("bShare").textContent="✓"}}catch(_){}};
+
+applyLang();requestAnimationFrame(frame);
+</script>
+</body>
+</html>
