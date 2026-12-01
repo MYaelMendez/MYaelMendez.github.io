@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>æSwarm — agent telemetry</title>
+<style>
+  :root {
+    --fg: #e0ffe0;
+    --muted: #7a997a;
+    --accent: #00ff9f;
+    --border: #1f3a1f;
+    --card: #0a140a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    background: transparent;
+    color: var(--fg);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    min-height: 100vh;
+  }
+  .wrap { padding: 20px; max-width: 960px; }
+  h1 {
+    font-size: 18px;
+    color: var(--accent);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .sub { color: var(--muted); font-size: 11px; margin-bottom: 14px; }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 10px;
+  }
+  .label {
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .value { font-size: 20px; color: var(--accent); font-weight: 700; }
+  .unit { font-size: 10px; color: var(--muted); margin-left: 4px; }
+  canvas#swarm {
+    width: 100%;
+    height: 340px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    display: block;
+  }
+  .row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: flex-start;
+  }
+  .lane {
+    flex: 1 1 120px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px;
+  }
+  .lane h3 {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+  .lane .task { font-size: 10px; color: var(--muted); }
+  button {
+    background: transparent;
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    border-radius: 4px;
+    padding: 7px 12px;
+    font-family: inherit;
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    cursor: pointer;
+    margin-top: 8px;
+  }
+  button:hover { background: rgba(0,255,159,0.08); }
+  .receipt {
+    margin-top: 10px;
+    font-size: 10px;
+    color: var(--muted);
+    border-top: 1px solid var(--border);
+    padding-top: 6px;
+  }
+  .toolbar {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+  }
+  .toolbar button {
+    padding: 4px 8px;
+    font-size: 10px;
+  }
+  .legend { font-size: 10px; color: var(--muted); margin-top: 6px; }
+  .legend span { display: inline-block; margin-right: 12px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>æSwarm</h1>
+  <div class="sub">Live agent telemetry · æ:// authority axis · HUMAN://ROOT governs</div>
+
+  <div class="grid">
+    <div class="card">
+      <div class="label">Root Authority</div>
+      <div class="value">HUMAN://ROOT</div>
+    </div>
+    <div class="card">
+      <div class="label">Active Agents</div>
+      <div class="value" id="agents">0</div>
+    </div>
+    <div class="card">
+      <div class="label">Sessions</div>
+      <div class="value" id="sessions">0</div>
+    </div>
+    <div class="card">
+      <div class="label">Gateway State</div>
+      <div class="value" id="gate">—</div>
+    </div>
+    <div class="card">
+      <div class="label">Memory RSS</div>
+      <div class="value" id="rss">0</div>
+      <div class="unit">MB</div>
+    </div>
+    <div class="card">
+      <div class="label">Disk Used</div>
+      <div class="value" id="disk">0</div>
+      <div class="unit">GB</div>
+    </div>
+    <div class="card">
+      <div class="label">Profiles</div>
+      <div class="value" id="profiles">0</div>
+    </div>
+    <div class="card">
+      <div class="label">Agents on Ether</div>
+      <div class="value" id="nets">0</div>
+    </div>
+  </div>
+
+  <canvas id="swarm" width="900" height="340"></canvas>
+
+  <div class="row" id="lanes-wrap"></div>
+
+  <div class="toolbar">
+    <button id="start">Start telemetry</button>
+    <button id="stop">Stop</button>
+  </div>
+
+  <div class="legend">
+    <span style="color:var(--accent)">&#9632;</span> Autonomous agents <span>&#9632;</span> Policy-neural agents <span>&#9632;</span> LANs (self-organized)
+  </div>
+
+  <div class="receipt" id="receipt">Receipt: agent telemetry live · æ:// authority axis · HUMAN://ROOT governs</div>
+</div>
+
+<script>
+const canvas = document.getElementById('swarm');
+const ctx = canvas.getContext('2d');
+const lanesWrap = document.getElementById('lanes-wrap');
+let telemetry = null;
+let running = false;
+
+function resize() {
+  const dpr = window.devicePixelRatio || 1;
+  const rect = canvas.getBoundingClientRect();
+  canvas.width = rect.width * dpr;
+  canvas.height = 340 * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+
+function getCategoryColor(cat) {
+  const map = {
+    'sovereign': '#ff2d78',
+    'asimov': '#ff8c00',
+    'runtime': '#00ff9f',
+    'demo': '#00ccff',
+    'control': '#ff6b35',
+    'security': '#8b5cf6',
+    'tiny': '#a855f7',
+    'networking': '#06b6d4',
+    'orchestration': '#f59e0b',
+    'other': '#6b7280'
+  };
+  return map[cat] || map['other'];
+}
+
+function groupByCategory(agents) {
+  const cats = {};
+  agents.forEach(a => {
+    const cat = a.cat || 'other';
+    if (!cats[cat]) cats[cat] = [];
+    cats[cat].push(a);
+  });
+  return cats;
+}
+
+function updateFromTelemetry() {
+  if (!telemetry) return;
+  const l = telemetry.live_telemetry;
+  document.getElementById('agents').textContent = l.active_agents || 0;
+  document.getElementById('sessions').textContent = l.active_sessions || 0;
+  document.getElementById('gate').textContent = l.gateway_state || 'unknown';
+  const mem = l.memory || {};
+  document.getElementById('rss').textContent = mem.gateway_rss_mb || 0;
+  const disk = l.disk || {};
+  document.getElementById('disk').textContent = (disk.used_percent / 100).toFixed(1);
+  document.getElementById('profiles').textContent = (l.profiles || []).length;
+  const swarm = telemetry.swarm || {};
+  document.getElementById('nets').textContent = swarm.total_agents || 0;
+
+  const catCounts = swarm.category_counts || {};
+  const categories = Object.keys(catCounts).sort((a,b) => catCounts[b] - catCounts[a]);
+  const wrap = document.getElementById('lanes-wrap');
+  wrap.innerHTML = '';
+  const colW = Math.max(120, (window.innerWidth - 60) / 2);
+
+  categories.forEach(cat => {
+    const count = catCounts[cat];
+    const div = document.createElement('div');
+    div.className = 'lane';
+    div.style.marginLeft = '0px';
+    div.innerHTML = `<h3>${cat}</h3><div class="task">${count} agents</div>`;
+    wrap.appendChild(div);
+  });
+}
+
+function renderGraph() {
+  const w = canvas.getBoundingClientRect().width;
+  if (w < 10) return;
+  ctx.clearRect(0, 0, w, 340);
+  ctx.strokeStyle = '#1f3a1f';
+  ctx.lineWidth = 1;
+  for (let i = 0; i < 10; i++) {
+    const x = 60 + i * ((w - 120) / 9);
+    ctx.beginPath(); ctx.moveTo(x, 18); ctx.lineTo(x, 320); ctx.stroke();
+  }
+
+  const agentList = (telemetry && telemetry.swarm && telemetry.swarm.addresses) || [];
+  const cats = groupByCategory(telemetry.swarm.addresses || []);
+
+  agentList.forEach((addr, i) => {
+    const x = 70 + ((i % 10) / 10) * ((w - 140));
+    const y = 30 + ((Math.floor(i / 10)) / Math.max(1, Math.ceil(agentList.length / 10))) * 280;
+    const cat = addr.cat || 'other';
+    const color = getCategoryColor(cat);
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.arc(x, y, 2.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#00ff9f';
+    ctx.font = '8px JetBrains Mono';
+    ctx.fillText(addr.id || addr.address || `A${i}`, x + 4, y - 4);
+  });
+
+  if (running && agentList.length > 0) {
+    ctx.fillStyle = '#00ff9f';
+    ctx.font = '10px JetBrains Mono';
+    ctx.fillText(`AGENTS ${agentList.length} · CATEGORY MAP`, 10, 14);
+  }
+}
+
+async function fetchTelemetry() {
+  try {
+    const resp = await fetch('http://127.0.0.1:8765/api/telemetry', { cache: 'no-store' });
+    if (resp.ok) {
+      telemetry = await resp.json();
+      updateFromTelemetry();
+      return true;
+    }
+  } catch (e) { /* ignore network errors, will retry */ }
+  return false;
+}
+
+function loop() {
+  if (running) {
+    renderGraph();
+  }
+  requestAnimationFrame(loop);
+}
+
+async function startTelemetry() {
+  if (running) return;
+  running = true;
+  document.getElementById('start').textContent = 'Live';
+  document.getElementById('stop').disabled = false;
+  document.getElementById('receipt').textContent =
+    `Receipt: agent telemetry live · ${new Date().toISOString()} · æ:// authority axis · HUMAN://ROOT governs`;
+  await poll();
+}
+
+async function poll() {
+  while (running) {
+    const ok = await fetchTelemetry();
+    if (!ok) {
+      const r = document.getElementById('receipt');
+      r.textContent = 'Waiting for telemetry server...';
+      await new Promise(r => setTimeout(r, 2000));
+    } else {
+      document.getElementById('receipt').textContent =
+        `Fresh · ${new Date().toISOString()} · æ:// authority axis · HUMAN://ROOT governs`;
+    }
+  }
+}
+
+document.getElementById('start').onclick = startTelemetry;
+document.getElementById('stop').onclick = async () => {
+  running = false;
+  document.getElementById('start').textContent = 'Start telemetry';
+  document.getElementById('stop').disabled = true;
+  document.getElementById('receipt').textContent = 'Telemetry stopped · æ:// authority axis · HUMAN://ROOT governs';
+};
+
+window.addEventListener('resize', resize);
+resize();
+
+window.addEventListener('load', () => {
+  fetch('http://127.0.0.1:8765/health').then(r => {
+    if (r.ok) {
+      startTelemetry();
+    } else {
+      document.getElementById('receipt').textContent =
+        'No telemetry server on 127.0.0.1:8765 · æ:// authority axis · HUMAN://ROOT governs';
+    }
+  });
+});
+
+loop();
+</script>
+</body>
+</html>
