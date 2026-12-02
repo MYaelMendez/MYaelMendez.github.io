@@ -34,8 +34,17 @@
 <meta name="theme-color" content="#05060a">
 <title>ORIGIN · æ://🛩️ Private Client</title>
 <meta name="description" content="Vuela el jet Private Client desde x0:y0:z0:æ0 y enciende cada nodo de la red æ. Fly the Private Client jet from x0:y0:z0:æ0 and light up every node of the æ network.">
-<meta property="og:title" content="ORIGIN · æ://🛩️">
-<meta property="og:description" content="Enciende la red. Light up the network. Free, in your browser.">
+<link rel="canonical" href="https://myaelmendez.github.io/origin/flight/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="æ:// #opensourceware">
+<meta property="og:url" content="https://myaelmendez.github.io/origin/flight/">
+<meta property="og:title" content="ORIGIN · æ://🛩️ · Many agents. One principal.">
+<meta property="og:description" content="Vuela el jet Private Client, enciende 12 nodos vivos de la red æ y deja un recibo SHA-256 por portal. Fly, light the network, keep the receipts. Gratis, en tu navegador.">
+<meta property="og:locale" content="es_LA"><meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://myaelmendez.github.io/origin/flight/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="ORIGIN: a cream line-drawn light jet flying through a neon gate over a grid, with the æ yellow, blue and green squares.">
+<meta name="twitter:card" content="summary_large_image">
 <style>
 :root{--ink:#f3eedf;--gold:#f2d16b;--cyan:#00f3ff;--void:#05060a}
 *{box-sizing:border-box}
@@ -49,7 +58,7 @@ html,body{margin:0;height:100%;background:var(--void);overflow:hidden;color:var(
 #tl b,#tr b{display:block;font-size:30px;font-weight:300;letter-spacing:.04em}
 #bar{position:fixed;left:25vw;right:25vw;bottom:max(18px,env(safe-area-inset-bottom));height:4px;background:#ffffff18;pointer-events:none}
 #bar i{display:block;height:100%;width:100%;background:var(--gold);box-shadow:0 0 12px var(--gold)}
-#toast{left:0;right:0;top:20vh;text-align:center;font-size:15px;opacity:0;transition:opacity .25s}
+#toast{left:0;right:0;top:max(24vh,200px);padding:0 12px;text-align:center;font-size:15px;opacity:0;transition:opacity .25s}
 #btns{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:max(30px,calc(env(safe-area-inset-bottom) + 18px));display:flex;gap:8px;z-index:3}
 button,.btn{font:inherit;letter-spacing:.14em;text-transform:uppercase;color:var(--ink);background:#0008;border:1px solid #f3eedf55;
  padding:10px 14px;min-height:44px;min-width:44px;border-radius:2px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
@@ -65,11 +74,36 @@ h1{margin:0;font-weight:200;font-size:min(16vw,92px);letter-spacing:.32em;text-i
 #sOver>*{flex-shrink:0}
 #map{width:min(72vw,300px);height:min(72vw,300px)}
 #oStats{margin:.4em 0}
-#links{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px;width:100%;max-width:620px;margin:6px 0 14px}
-#links a{font-size:10px;padding:6px 8px;min-height:44px;letter-spacing:.06em;text-transform:none}
+#links,#links2{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:6px;width:100%;max-width:620px;margin:6px 0 14px}
+#links a,#links2 a{font-size:10px;padding:6px 8px;min-height:44px;letter-spacing:.06em;text-transform:none;flex-direction:column;gap:2px}
+#links2 a{opacity:.4}
 #links a.off{opacity:.35}
+#links a small,#links2 a small{display:block;opacity:.75;font-size:9px;color:var(--cyan)}
+#chain{font-size:10px;letter-spacing:.04em;text-transform:none;max-width:620px;word-break:break-all;color:var(--cyan);margin:0 0 6px}
+#chain b{color:var(--ink);font-weight:600}
+.lbl{font-size:10px;opacity:.7;margin:10px 0 2px;letter-spacing:.2em}
+body:not(.play) .hud,body:not(.play) #bus,body:not(.play) #bar{visibility:hidden}
+#sOver{background:#05060af0}
+body.over #btns{top:max(12px,env(safe-area-inset-top));bottom:auto}
+body.over #sOver{padding-top:calc(max(24px,env(safe-area-inset-top)) + 56px)}
 .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 a{color:inherit}
+#phases{left:0;right:0;top:max(16px,env(safe-area-inset-top));text-align:center;font-size:15px;letter-spacing:0}
+#phases i{font-style:normal;display:inline-block;width:22px;opacity:.28;transition:opacity .2s,transform .2s}
+#phases i.on{opacity:1;transform:scale(1.35)}#phases i.done{opacity:.6}
+#phName{display:block;font-size:10px;letter-spacing:.2em;margin-top:6px;color:var(--gold)}
+#bus{position:fixed;left:max(16px,env(safe-area-inset-left));top:calc(max(14px,env(safe-area-inset-top)) + 78px);pointer-events:none;
+ font-size:10px;line-height:1.55;letter-spacing:.06em;max-width:64vw;text-shadow:0 0 6px #000;opacity:.9}
+#bus .bh{color:var(--cyan);letter-spacing:.18em;font-size:9px}
+#bus ol{list-style:none;margin:2px 0 0;padding:0}#bus li{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bus li.a{color:var(--cyan)}#bus li:first-child{animation:inb .4s}
+@keyframes inb{from{opacity:0;transform:translateX(-6px)}}
+#bHold{position:fixed;left:50%;transform:translateX(-50%);bottom:max(40px,calc(env(safe-area-inset-bottom) + 30px));z-index:3;
+ width:96px;height:96px;border-radius:50%;padding:0;flex-direction:column;gap:2px;border:2px solid var(--cyan);color:var(--cyan);
+ background:conic-gradient(#00f3ff66 calc(var(--h,0)*1turn),#0009 0);font-size:11px;letter-spacing:.1em;touch-action:none}
+#bHold b{font-size:22px;letter-spacing:0}#bHold[hidden]{display:none}
+#bHold.ok{background:#00f3ff;color:#05060a}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
@@ -79,10 +113,13 @@ a{color:inherit}
 <div class="hud" id="tr"><span id="lStreak">racha</span><b id="vStreak">×0</b></div>
 <div id="bar"><i id="light"></i></div>
 <div class="hud" id="toast"></div>
+<div class="hud" id="phases" aria-label="æ:// lifecycle"></div>
+<div id="bus" aria-live="polite"><div class="bh">EVIDENCE BUS · SHA-256</div><ol id="busL"></ol></div>
+<button id="bHold" hidden aria-label="hold to authorize"><b>v|</b><span id="holdT">mantén</span></button>
 <div id="btns"><button id="bLang" aria-label="language">EN</button><button id="bSnd" aria-label="sound">♪</button></div>
 
 <section class="scr" id="sTitle">
-  <div class="sq" aria-hidden="true"><span style="background:#f2c230"></span><span style="background:#2f6fe0"></span><span style="background:#2fb36a"></span></div>
+  <div class="sq" aria-hidden="true"><span style="background:#F2C94C"></span><span style="background:#4C9BE8"></span><span style="background:#3DDC84"></span></div>
   <h1>ORIGIN</h1>
   <div class="sub">æ://🛩️ PRIVATE CLIENT · x0:y0:z0:æ0</div>
   <button id="bPlay" data-t="play">Despegar</button>
@@ -94,7 +131,11 @@ a{color:inherit}
   <div class="sub" id="oTitle">NIGHTFALL</div>
   <canvas id="map" width="840" height="840"></canvas>
   <p id="oStats"></p>
+  <div class="lbl" id="lVisited"></div>
   <div id="links"></div>
+  <div class="lbl" id="lDark"></div>
+  <div id="dark" style="display:contents"></div>
+  <p id="chain"></p>
   <div class="row">
     <button id="bAgain" data-t="again">Volar otra vez</button>
     <button id="bShare" data-t="share">Compartir</button>
@@ -106,27 +147,35 @@ a{color:inherit}
 "use strict";
 /* ---------- the network: every gate is a node ---------- */
 const NODES=[
- {id:"origin",name:"x0:y0:z0:æ0",es:"el origen",en:"the origin",c:"#f3eedf",url:"https://myaelmendez.github.io/origin/"},
- {id:"aaa",name:"æææ.com",es:"la doctrina",en:"the doctrine",c:"#4c9be8",url:"https://xn--6caaa.com/"},
- {id:"pc",name:"PrivateClient.ai",es:"el principal",en:"the principal",c:"#00f3ff",url:"https://privateclient.ai/cli/"},
- {id:"ael",name:"æl.net",es:"la red educativa",en:"the learning network",c:"#f2d16b",url:"https://xn--l-3fa.net/"},
- {id:"li",name:"L:// Institute",es:"el instituto",en:"the institute",c:"#3ddc84",url:"https://lutheraninstitute.github.io/"},
- {id:"cli",name:"cli.llc",es:"cli entra, llc sale",en:"cli in, llc out",c:"#ffb020",url:"https://cli.llc/"},
- {id:"teo",name:"Teología LATAM",es:"la escuela",en:"the school",c:"#b98cff",url:"https://myaelmendez.github.io/teologia/"},
- {id:"osw",name:"#OSW",es:"opensourceware",en:"opensourceware",c:"#ff6b5a",url:"https://github.com/MYaelMendez"}
+ {id:"origin",m:"æ0",name:"x0:y0:z0:æ0",es:"el origen del æ-space",en:"the origin of æ-space",c:"#f3eedf",url:"https://myaelmendez.github.io/origin/"},
+ {id:"estate",m:"estate",name:"myaelmendez.github.io",es:"el estate, medido desde su repo",en:"the estate, measured from its repo",c:"#F2C94C",url:"https://myaelmendez.github.io/"},
+ {id:"pc",m:"PC://",name:"PrivateClient.ai/cli",es:"la línea de comandos; tu huella tiene la autoridad",en:"the command line; your fingerprint holds authority",c:"#00f3ff",url:"https://privateclient.ai/cli/"},
+ {id:"osw",m:"#OSW",name:"#OPENSOURCEWARE",es:"el registro: un código æ por obra abierta",en:"the registry: one æ code per open work",c:"#3DDC84",url:"https://lutheraninstitute.github.io/opensourceware/"},
+ {id:"molt",m:"MOLT",name:"MOLT",es:"el centro de la familia molt",en:"hub of the molt domain family",c:"#ff6b5a",url:"https://lutheraninstitute.github.io/molt/"},
+ {id:"sala",m:"sala",name:"æ://motion_pictures",es:"la sala: wætz y Asimov presentan",en:"the cinema: wætz and Asimov present",c:"#4C9BE8",url:"https://lutheraninstitute.github.io/molt-photos/"},
+ {id:"advent",m:"advent",name:"æ Advent",es:"12 acertijos del contexto æ://",en:"12 puzzles from the æ:// context",c:"#b98cff",url:"https://lutheraninstitute.github.io/ae-advent/"},
+ {id:"dots",m:"dots",name:"æ dude · dots",es:"un loop de puntos del æ dude",en:"a dot-lattice loop of the æ dude",c:"#f2f2f0",url:"https://lutheraninstitute.github.io/molt-photos/dots/ae-dude-dots.html"},
+ {id:"voca",m:"voca",name:"tiny-voca-latam",es:"voz en español latino, en tu navegador",en:"Latin American Spanish voice, in your browser",c:"#ffb020",url:"https://lutheraninstitute.github.io/tiny-voca-latam/web/"},
+ {id:"li",m:"L://",name:"L:// Instituto",es:"la sede de agentes del Instituto",en:"the Institute's agent HQ",c:"#7fe0c8",url:"https://lutheraninstitute.github.io/"},
+ {id:"teo",m:"teología",name:"teologia.ai",es:"devoción con inferencia local",en:"devotion with local inference",c:"#e8a0ff",url:"https://myaelmendez.github.io/teologia/"},
+ {id:"gh",m:"github",name:"github/MYaelMendez",es:"el código, en público",en:"the code, in public",c:"#c9c4b8",url:"https://github.com/MYaelMendez"}
 ];
 /* ---------- words, both languages ---------- */
 const T={
- es:{play:"Despegar",gates:"nodos",streak:"racha",again:"Volar otra vez",share:"Compartir",
-  how:"Toca, arrastra o usa las flechas. Cruza cada portal para encender un nodo de la red. Sin luz, cae la noche.",
+ es:{play:"Despegar",gates:"nodos",streak:"racha",again:"Volar otra vez",share:"Copiar para compartir",
+  how:"Toca, arrastra o usa las flechas. Cruza cada portal para encender un nodo; cada uno deja un recibo. En el portal 🔐 mantén v| (o Espacio): los agentes vuelan contigo, la autoridad es tuya. Sin luz, cae la noche.",
   credit:"Inspirado en",perfect:"perfecto",lost:"racha perdida",paused:"pausa",nightfall:"CAE LA NOCHE",
-  lit:"nodos encendidos",best:"mejor racha",map:"Tu red encendida:",motto:"Make something agents want. · point your agents at me 🪡",
-  shareText:n=>`Encendí ${n} nodos de la red æ en ORIGIN · æ://🛩️`},
- en:{play:"Take off",gates:"nodes",streak:"streak",again:"Fly again",share:"Share",
-  how:"Tap, drag or use the arrow keys. Fly through each gate to light a node of the network. Run out of light and night falls.",
+  lit:"nodos encendidos",visited:"PORTALES CRUZADOS · CON RECIBO",dark:"AÚN SIN ENCENDER",chainL:(n,a)=>`${n} recibos · v| ×${a} (portales æ2 autorizados por ti) · cabeza de la cadena:`,copied:"✓ copiado",noRec:"sin recibos todavía",best:"mejor racha",map:"Tu red encendida:",motto:"Make something agents want. · point your agents at me 🪡",
+  hold:"mantén",authNear:"🔐 portal æ2 · mantén para autorizar",authOk:"v| autorizado · Muchos agentes. Un principal.",authNo:"🗳️ escalado · sin tu firma no pasa",lap:n=>`📖 archivado · ↺ vuelta ${n}`,receipts:"recibos",head:"cabeza de la cadena",
+  ph:["llegar","instanciar","mudar","persistir","juzgar","autorizar","testificar","archivar"],
+  shareText:(n,a,h)=>`Encendí ${n} nodos de la red æ en ORIGIN · æ://🛩️ · v| ×${a} · recibo ${h} · Muchos agentes. Un principal. #opensourceware`},
+ en:{play:"Take off",gates:"nodes",streak:"streak",again:"Fly again",share:"Copy to share",
+  how:"Tap, drag or use the arrow keys. Fly through each gate to light a node; each one writes a receipt. At the 🔐 gate hold v| (or Space): agents fly with you, authority stays yours. Run out of light and night falls.",
   credit:"Inspired by",perfect:"perfect",lost:"streak lost",paused:"paused",nightfall:"NIGHTFALL",
-  lit:"nodes lit",best:"best streak",map:"Your network, lit:",motto:"Make something agents want. · point your agents at me 🪡",
-  shareText:n=>`I lit ${n} nodes of the æ network in ORIGIN · æ://🛩️`}
+  lit:"nodes lit",visited:"GATES CROSSED · WITH RECEIPT",dark:"NOT LIT YET",chainL:(n,a)=>`${n} receipts · v| ×${a} (æ2 gates you authorized) · chain head:`,copied:"✓ copied",noRec:"no receipts yet",best:"best streak",map:"Your network, lit:",motto:"Make something agents want. · point your agents at me 🪡",
+  hold:"hold",authNear:"🔐 æ2 gate · hold to authorize",authOk:"v| authorized · Many agents. One principal.",authNo:"🗳️ escalated · no signature, no pass",lap:n=>`📖 archived · ↺ lap ${n}`,receipts:"receipts",head:"chain head",
+  ph:["arrive","instantiate","molt","persist","judge","authorize","witness","archive"],
+  shareText:(n,a,h)=>`I lit ${n} nodes of the æ network in ORIGIN · æ://🛩️ · v| ×${a} · receipt ${h} · Many agents. One principal. #opensourceware`}
 };
 let lang=(localStorage.getItem("origin.lang")|| (navigator.language||"es").slice(0,2))==="en"?"en":"es";
 const $=id=>document.getElementById(id);
@@ -134,7 +183,7 @@ function applyLang(){
  document.documentElement.lang=lang;
  document.querySelectorAll("[data-t]").forEach(e=>e.textContent=T[lang][e.dataset.t]);
  $("lGates").textContent=T[lang].gates;$("lStreak").textContent=T[lang].streak;
- $("bLang").textContent=lang==="es"?"EN":"ES";
+ $("bLang").textContent=lang==="es"?"EN":"ES";$("holdT").textContent=T[lang].hold;renderPhases();
  if(state==="over")showOver();
 }
 $("bLang").onclick=e=>{e.stopPropagation();lang=lang==="es"?"en":"es";localStorage.setItem("origin.lang",lang);applyLang()};
@@ -162,12 +211,31 @@ let cam={x:0,y:0};
 function proj(x,y,z){const s=F/z;return[W/2+(x-cam.x)*s,H*.52-(y-cam.y)*s,s]}
 
 /* ---------- state ---------- */
+/* ---------- æ:// lifecycle as flight phases + evidence bus ---------- */
+const PH=["🛬","💧","🦞","🧶","🗳️","🔐","📟","📖"],AUTH=5;
+const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
+let ph=0,lap=0,hold=0,holdKey=false,holdBtn=false,mouseDown=false,touchIds=new Set(),receipts=[],chain=Promise.resolve(),head="";
+const enc=new TextEncoder();
+async function sha(txt){if(!(crypto&&crypto.subtle))return"no-subtle";const b=await crypto.subtle.digest("SHA-256",enc.encode(txt));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+function genesis(){receipts=[];chain=sha("ORIGIN · æ://🛩️ · GENESIS · x0:y0:z0:æ0").then(h=>{head=h});$("busL").innerHTML=""}
+function witness(n,glyph,auth){const p={n:receipts.length+1,phase:glyph,node:n.name,url:n.url,tier:auth?"æ2":"æ1",authority:auth?"principal · human hold":"agent relay",t:new Date().toISOString()};
+ chain=chain.then(async()=>{p.prev=head;p.hash=await sha(head+"|"+JSON.stringify(p));head=p.hash;receipts.push(p);busShow(p)})}
+function busShow(p){const li=document.createElement("li");if(p.tier==="æ2")li.className="a";
+ li.textContent=`📟 #${String(p.n).padStart(2,"0")} ${p.phase} ${p.node} · ${p.hash.slice(0,8)}${p.tier==="æ2"?" v|":""}`;
+ const L=$("busL");L.prepend(li);while(L.children.length>4)L.lastChild.remove()}
+function renderPhases(){$("phases").innerHTML=PH.map((x,i)=>`<i class="${i===ph?"on":i<ph?"done":""}">${x}</i>`).join("")+`<span id="phName">${PH[ph]} ${T[lang].ph[ph]}${lap?" · ↺"+lap:""}</span>`}
+window.ORIGIN={get receipts(){return receipts.slice()},get head(){return head},doctrine:"Many agents. One principal."};
+let agentsBack=0,lastRefuse=-9;
+let hudS=-1,hudK=-1,hudL=-1,lowFx=false,fpsN=0,fpsT=0;
+function glow(c,b){if(lowFx){g.shadowBlur=0;return}g.shadowColor=c;g.shadowBlur=b}
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&state==="play"){paused=true;toast(T[lang].paused)}});
 let state="title",gates=[],stars=[],bursts=[],light=1,score=0,streak=0,best=0,speed=14,t=0,nextZ=0,seq=0,lit={},paused=false,toastT=0;
 for(let i=0;i<220;i++)stars.push({x:(Math.random()*2-1)*30,y:(Math.random()*2-1)*18,z:Math.random()*ZFAR+1});
 
 function reset(){
  gates=[];bursts=[];light=1;score=0;streak=0;best=0;speed=14;t=0;seq=0;lit={};
  NODES.forEach(n=>lit[n.id]=0);
+ ph=0;lap=0;hold=0;genesis();renderPhases();
  P.x=P.y=P.vx=P.vy=P.tx=P.ty=0;
  for(let z=22;z<ZFAR;z+=13)spawn(z);
 }
@@ -185,7 +253,14 @@ addEventListener("keydown",e=>{keys[e.code]=1;
  if(e.code==="KeyP"&&state==="play"){paused=!paused;toast(paused?T[lang].paused:"");if(!paused)$("toast").style.opacity=0}
  if((e.code==="Space"||e.code==="Enter")&&state!=="play")start();
  if(e.code==="KeyM")$("bSnd").click()});
-addEventListener("keyup",e=>keys[e.code]=0);
+addEventListener("keyup",e=>{keys[e.code]=0;if(e.code==="Space"||e.code==="ShiftLeft"||e.code==="ShiftRight")holdKey=false});
+addEventListener("keydown",e=>{if(state==="play"&&(e.code==="Space"||e.code.startsWith("Shift"))){holdKey=true;e.preventDefault()}});
+const hb=$("bHold");
+hb.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();holdBtn=true;try{hb.setPointerCapture(e.pointerId)}catch(_){}});
+["pointerup","pointercancel","lostpointercapture"].forEach(k=>hb.addEventListener(k,()=>holdBtn=false));
+cv.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse")mouseDown=true;else touchIds.add(e.pointerId)});
+addEventListener("pointerup",e=>{mouseDown=false;touchIds.delete(e.pointerId)});addEventListener("pointercancel",e=>touchIds.delete(e.pointerId));
+const holding=()=>holdKey||holdBtn||mouseDown||touchIds.size>=2;
 let usingPointer=false;
 function aim(e){if(state!=="play")return;usingPointer=true;
  P.tx=Math.max(-BX,Math.min(BX,(e.clientX/W*2-1)*BX*1.15));
@@ -196,10 +271,10 @@ cv.addEventListener("pointermove",aim);cv.addEventListener("pointerdown",aim);
 let last=performance.now();
 function frame(now){
  const dt=Math.min(.05,(now-last)/1000);last=now;
- if(state==="play"&&!paused)update(dt);else idle(dt);
+ if(state==="play"&&!paused){update(dt);if(!lowFx&&fpsT<3){fpsT+=dt;fpsN++;if(fpsT>=3&&fpsN/fpsT<40){lowFx=true;stars.length=110}}}else idle(dt);
  draw();requestAnimationFrame(frame);
 }
-function idle(dt){for(const s of stars){s.z-=dt*6;if(s.z<1)s.z+=ZFAR}t+=dt;P.bank*=.95;P.y=-1.9+Math.sin(t*1.3)*.15;P.x=Math.sin(t*.7)*.6;cam.x=cam.y=0}
+function idle(dt){for(const s of stars){s.z-=dt*(RM?1.5:6);if(s.z<1)s.z+=ZFAR}t+=dt;if(state==="play")return;P.bank*=.95;P.y=-1.9+(RM?0:Math.sin(t*1.3)*.15);P.x=RM?0:Math.sin(t*.7)*.6;cam.x=cam.y=0}
 function update(dt){
  t+=dt;speed=14+Math.min(16,score*.28);
  // controls
@@ -218,10 +293,15 @@ function update(dt){
   gt.z-=dt*speed;
   if(!gt.done&&gt.z<=ZP){
    gt.done=true;const d=Math.hypot(P.x-gt.x,P.y-gt.y);
-   if(d<gt.r){
-    gt.hit=true;score++;streak++;best=Math.max(best,streak);lit[gt.n.id]++;
+   if(gt.auth&&d<gt.r&&hold<1){
+    toast(T[lang].authNo,"#ff6b5a");light-=.08;tone(200,.25,"square",.05);gt.refused=true;lastRefuse=t;
+   }else if(d<gt.r){
+    gt.hit=true;const adv=ph!==AUTH||gt.auth;witness(gt.n,adv?PH[ph]:"·",!!gt.auth);
+    if(gt.auth){light=Math.min(1,light+.3);toast(T[lang].authOk,"#00f3ff");tone(523,.2);tone(784,.3,"sine",.05);tone(1046,.4,"sine",.03);hold=0}
+    if(adv&&++ph>=PH.length){ph=0;lap++;light=Math.min(1,light+.1);setTimeout(()=>{if(state==="play")toast(T[lang].lap(lap),"#f2d16b")},700)}
+    renderPhases();score++;streak++;best=Math.max(best,streak);lit[gt.n.id]++;
     const perfect=d<gt.r*.35;light=Math.min(1,light+(perfect?.24:.16));
-    toast(perfect?`${T[lang].perfect} · ${gt.n.name}`:gt.n.name,gt.n.c);
+    if(!gt.auth)toast(perfect?`${T[lang].perfect} · ${gt.n.name}`:gt.n.name,gt.n.c);
     tone(perfect?880:660,.18);tone(perfect?1320:990,.22,"sine",.04);
     bursts.push({x:gt.x,y:gt.y,z:ZP,c:gt.n.c,a:1});
    }else{
@@ -232,14 +312,21 @@ function update(dt){
   if(gt.done)gt.a-=dt*2.2;
  }
  gates=gates.filter(gt=>gt.z>.6&&gt.a>0);
+ // 🔐 phase: the next free gate becomes an æ2 authority gate; the human must hold
+ if(ph===AUTH&&!gates.some(g2=>g2.auth&&!g2.done)){const c=gates.filter(g2=>!g2.done&&g2.z>24).sort((a,b)=>a.z-b.z)[0];if(c){c.auth=true;c.r=Math.max(c.r,1.05)}}
+ const ag=gates.find(g2=>g2.auth&&!g2.done);
+ hold=holding()&&ag?Math.min(1,hold+dt/.7):Math.max(0,hold-dt*1.6);
+ hb.hidden=!(ag&&ag.z<52);hb.style.setProperty("--h",hold.toFixed(3));hb.classList.toggle("ok",hold>=1);
+ if(ag&&ag.z<52&&!ag.warned){ag.warned=true;if(t-lastRefuse>1.6)toast(T[lang].authNear,"#00f3ff")}
+ agentsBack+=((ag&&ag.z<20?1:0)-agentsBack)*Math.min(1,dt*3);
  const far=gates.reduce((m,gt)=>Math.max(m,gt.z),0);
  if(far<ZFAR-13+Math.min(4,score*.05))spawn(far+13-Math.min(4,score*.05));
  for(const b of bursts){b.a-=dt*1.4;b.z-=dt*speed*.3}
  bursts=bursts.filter(b=>b.a>0);
  if(toastT>0){toastT-=dt;if(toastT<=0)$("toast").style.opacity=0}
  // HUD
- $("vGates").textContent=score;$("vStreak").textContent="×"+streak;
- $("light").style.width=Math.max(0,light)*100+"%";
+ if(hudS!==score||hudK!==streak){hudS=score;hudK=streak;$("vGates").textContent=score;$("vStreak").textContent="×"+streak}
+ const lw=Math.round(Math.max(0,light)*200);if(lw!==hudL){hudL=lw;$("light").style.width=lw/2+"%"}
  if(light<=0)gameOver();
 }
 
@@ -265,29 +352,38 @@ function draw(){
   if(gt.z<ZP*.9&&!gt.done)continue;
   const[x,y,s]=proj(gt.x,gt.y,gt.z);const R=gt.r*s;if(R<1)continue;
   const fade=Math.min(1,(ZFAR-gt.z)/15)*gt.a;
-  g.save();g.globalAlpha=fade;g.strokeStyle=gt.n.c;g.shadowColor=gt.n.c;g.shadowBlur=gt.hit?30:14;
+  g.save();g.globalAlpha=fade;g.strokeStyle=gt.n.c;glow(gt.n.c,gt.hit?30:14);
+  if(gt.auth){g.strokeStyle="#00f3ff";glow("#00f3ff",18)}
   g.lineWidth=Math.max(1,s*.07);g.beginPath();g.arc(x,y,R,0,Math.PI*2);g.stroke();
+  if(gt.auth){g.lineWidth=Math.max(1,s*.025);g.setLineDash([s*.12,s*.08]);g.beginPath();g.arc(x,y,R*1.12,RM?-Math.PI/2:-t*.6,Math.PI*2*Math.max(.02,hold)+(RM?-Math.PI/2:-t*.6));g.stroke();g.setLineDash([]);
+   const k=s*.12;g.beginPath();g.moveTo(x-k*.9,y-k*.4);g.lineTo(x-k*.4,y+k*.6);g.lineTo(x+k*.1,y-k*.4);g.moveTo(x+k*.6,y-k*.6);g.lineTo(x+k*.6,y+k*.7);g.stroke()}
   // æ square stack at the gate's crown (brand mark)
   g.shadowBlur=0;const q=Math.max(2,s*.08);
-  ["#f2c230","#2f6fe0","#2fb36a"].forEach((c,i)=>{g.fillStyle=c;g.fillRect(x-q*1.6+i*q*1.1,y-R-q*1.8,q,q)});
-  if(gt.z<40&&R>18){g.fillStyle=gt.n.c;g.font=`600 ${Math.min(22,Math.max(10,s*.12))}px ui-monospace,Menlo,monospace`;
-   g.textAlign="center";g.fillText(gt.n.name,x,y+R+Math.max(14,s*.18));}
+  ["#F2C94C","#4C9BE8","#3DDC84"].forEach((c,i)=>{g.fillStyle=c;g.fillRect(x-q*1.6+i*q*1.1,y-R-q*1.8,q,q)});
+  if(gt.z<40&&R>18){g.fillStyle=gt.auth?"#00f3ff":gt.n.c;g.font=`600 ${Math.min(22,Math.max(10,s*.12))}px ui-monospace,Menlo,monospace`;
+   g.textAlign="center";g.fillText(gt.auth?"🔐 æ2 · "+gt.n.name:gt.n.name,x,y+R+Math.max(14,s*.18));}
   g.restore();
  }
  // bursts
  for(const b of bursts){const[x,y,s]=proj(b.x,b.y,Math.max(1,b.z));g.save();g.globalAlpha=b.a;g.strokeStyle=b.c;g.lineWidth=2;
-  g.beginPath();g.arc(x,y,(1.6-b.a)*s*1.4,0,7);g.stroke();g.restore()}
- drawJet();
+  g.beginPath();g.arc(x,y,(RM?.9:1.6-b.a)*s*1.4,0,7);g.stroke();g.restore()}
+ drawAgents();drawJet();
  if(state==="play"&&light<.25){g.fillStyle=`rgba(5,6,10,${(.25-light)*2})`;g.fillRect(0,0,W,H)}
 }
 
 /* Private Client light jet: one continuous cream line, seen from behind.
    Over-the-wing engine pods and a T-tail give it the light-jet profile. */
+/* many agents: the three æ squares fly in formation; at an æ2 gate they hang back */
+function drawAgents(){if(state!=="play")return;
+ [[-1.25,.55,"#F2C94C"],[1.25,.55,"#4C9BE8"],[0,-.9,"#3DDC84"]].forEach(([ox,oy,c],i)=>{
+  const b=1+agentsBack*1.4,w=RM?0:Math.sin(t*2+i*2)*.08;
+  const[x,y,s]=proj(P.x+ox*b+w,P.y+oy*b,ZP+1.5+agentsBack*3);const q=Math.max(3,s*.05);
+  g.globalAlpha=.9-agentsBack*.4;g.fillStyle=c;g.fillRect(x-q/2,y-q/2,q,q);g.globalAlpha=1})}
 function drawJet(){
  const[x,y,s]=proj(P.x,P.y,ZP);const k=s*.27;
  g.save();g.translate(x,y);g.rotate(P.bank);
  g.strokeStyle="#f3eedf";g.lineWidth=Math.max(1.5,k*.035);g.lineJoin="round";g.lineCap="round";
- g.shadowColor="#00f3ff";g.shadowBlur=10;
+ glow("#00f3ff",10);
  // wings
  g.beginPath();g.moveTo(-1.55*k,.18*k);g.lineTo(-.28*k,-.02*k);g.lineTo(.28*k,-.02*k);g.lineTo(1.55*k,.18*k);
  g.lineTo(1.5*k,.26*k);g.lineTo(.3*k,.16*k);g.lineTo(-.3*k,.16*k);g.lineTo(-1.5*k,.26*k);g.closePath();g.stroke();
@@ -297,7 +393,7 @@ function drawJet(){
  for(const sx of[-1,1]){g.beginPath();g.ellipse(sx*.62*k,-.12*k,.15*k,.12*k,0,0,7);g.stroke();
   g.beginPath();g.moveTo(sx*.62*k,0);g.lineTo(sx*.62*k,.08*k);g.stroke();
   // exhaust glow
-  g.save();g.shadowColor="#f2d16b";g.shadowBlur=18;g.fillStyle=`rgba(242,209,107,${.5+.3*Math.sin(t*30+sx)})`;
+  g.save();glow("#f2d16b",18);g.fillStyle=`rgba(242,209,107,${RM?.7:.5+.3*Math.sin(t*30+sx)})`;
   g.beginPath();g.arc(sx*.62*k,-.12*k,.06*k,0,7);g.fill();g.restore()}
  // T-tail
  g.beginPath();g.moveTo(0,-.27*k);g.lineTo(0,-.78*k);g.moveTo(-.42*k,-.8*k);g.lineTo(.42*k,-.8*k);g.stroke();
@@ -309,38 +405,49 @@ function drawJet(){
 
 /* ---------- screens ---------- */
 function start(){
- $("sTitle").hidden=true;$("sOver").hidden=true;reset();state="play";paused=false;
+ document.body.classList.remove("over");document.body.classList.add("play");$("sTitle").hidden=true;$("sOver").hidden=true;reset();state="play";paused=false;
  $("vGates").textContent=0;$("vStreak").textContent="×0";tone(440,.12);tone(660,.2,"sine",.05);
 }
-function gameOver(){state="over";$("toast").style.opacity=0;toastT=0;light=0;$("light").style.width="0%";tone(220,.5,"triangle",.1);tone(110,.8,"sine",.08);
+function gameOver(){state="over";hb.hidden=true;holdBtn=holdKey=mouseDown=false;$("toast").style.opacity=0;toastT=0;light=0;$("light").style.width="0%";tone(220,.5,"triangle",.1);tone(110,.8,"sine",.08);
  const b=+localStorage.getItem("origin.best")||0;if(score>b)localStorage.setItem("origin.best",score);showOver()}
 function showOver(){
- $("sOver").hidden=false;$("oTitle").textContent=T[lang].nightfall;
+ document.body.classList.add("over");document.body.classList.remove("play");$("sOver").hidden=false;$("oTitle").textContent=T[lang].nightfall;
  const allTime=Math.max(score,+localStorage.getItem("origin.best")||0);
  $("oStats").textContent=`${score} ${T[lang].lit} · ${T[lang].best} ×${best} · record ${allTime}`;
  // constellation map
- const m=$("map"),c=m.getContext("2d"),S=m.width,cx=S/2,cy=S/2,R=S*.33;
+ const m=$("map"),c=m.getContext("2d"),S=m.width,cx=S/2,cy=S/2,R=S*.3;
  c.clearRect(0,0,S,S);
  const pts=NODES.map((n,i)=>{const a=-Math.PI/2+i/NODES.length*Math.PI*2;return[cx+Math.cos(a)*R,cy+Math.sin(a)*R]});
  c.lineWidth=2;
  NODES.forEach((n,i)=>{const on=lit[n.id]>0;
   c.strokeStyle=on?n.c+"aa":"#f3eedf18";c.beginPath();c.moveTo(cx,cy);c.lineTo(...pts[i]);c.stroke();
   const nx=NODES[(i+1)%NODES.length];if(on&&lit[nx.id]>0){c.strokeStyle="#f3eedf55";c.beginPath();c.moveTo(...pts[i]);c.lineTo(...pts[(i+1)%NODES.length]);c.stroke()}});
- NODES.forEach((n,i)=>{const on=lit[n.id]>0,[x,y]=pts[i];
+ NODES.forEach((n,i)=>{const on=lit[n.id]>0,[x,y]=pts[i],a=-Math.PI/2+i/NODES.length*Math.PI*2;
   c.save();c.shadowColor=n.c;c.shadowBlur=on?28:0;c.fillStyle=on?n.c:"#f3eedf22";c.beginPath();c.arc(x,y,on?16:10,0,7);c.fill();c.restore();
-  c.fillStyle=on?"#f3eedf":"#f3eedf55";c.font="600 34px ui-monospace,Menlo,monospace";c.textAlign=x<cx-20?"left":x>cx+20?"right":"center";
-  const lx=x<cx-20?x-R*.25:x>cx+20?x+R*.25:x;c.fillText(n.name,Math.max(4,Math.min(S-4,lx)),y+(y>cy?56:-30))});
+  const ca=Math.cos(a),sa=Math.sin(a),lx=cx+ca*(R+34),ly=cy+sa*(R+34)+10;
+  c.fillStyle=on?"#f3eedf":"#f3eedf55";c.font="600 28px ui-monospace,Menlo,monospace";c.textAlign=ca<-.3?"right":ca>.3?"left":"center";
+  c.fillText(n.m||n.name,lx,ly+(Math.abs(ca)<=.3?(sa<0?-6:16):0))});
  c.fillStyle="#f2d16b";c.font="600 30px ui-monospace,Menlo,monospace";c.textAlign="center";c.fillText("æ://🛩️",cx,cy+10);
- // links to every node
- const L=$("links");L.innerHTML="";
- NODES.forEach(n=>{const a=document.createElement("a");a.className="btn"+(lit[n.id]>0?"":" off");a.href=n.url;a.target="_blank";a.rel="noopener";
-  a.style.borderColor=n.c;a.textContent=`${n.name} · ${n[lang]}`;L.appendChild(a)});
+ // visited gates as links, each with its latest receipt hash; the rest stay dim
+ const L=$("links"),D=$("dark");L.innerHTML="";D.innerHTML="";
+ const lastR={};receipts.forEach(r=>lastR[r.node]=r);
+ const mk=(n,on)=>{const a=document.createElement("a");a.className="btn"+(on?"":" off");a.href=n.url;a.target="_blank";a.rel="noopener";a.style.borderColor=n.c;
+  a.textContent=`${n.name} · ${n[lang]}`;const r=lastR[n.name];if(r){const sm=document.createElement("small");sm.textContent=`📟 #${r.n} ${r.phase} ${r.hash.slice(0,12)}${r.tier==="æ2"?" · æ2 v|":""} ×${lit[n.id]}`;a.appendChild(sm)}return a};
+ const vis=NODES.filter(n=>lit[n.id]>0),drk=NODES.filter(n=>!(lit[n.id]>0));
+ $("lVisited").textContent=vis.length?T[lang].visited:"";vis.forEach(n=>L.appendChild(mk(n,true)));
+ $("lDark").textContent=drk.length?T[lang].dark:"";const dl=document.createElement("div");dl.id="links2";
+ drk.forEach(n=>dl.appendChild(mk(n,false)));D.appendChild(dl);
+ const na=receipts.filter(r=>r.tier==="æ2").length,C=$("chain");C.textContent="";
+ if(receipts.length){C.append(T[lang].chainL(receipts.length,na)+" ");const b=document.createElement("b");b.textContent=head;C.appendChild(b)}else C.textContent=T[lang].noRec;
 }
 $("bPlay").onclick=start;$("bAgain").onclick=start;
-$("bShare").onclick=async()=>{const text=T[lang].shareText(score),url=location.href;
- try{if(navigator.share)await navigator.share({title:"ORIGIN · æ://🛩️",text,url});
- else{await navigator.clipboard.writeText(text+" "+url);$("bShare").textContent="✓"}}catch(_){}};
-
+const LIVE="https://myaelmendez.github.io/origin/flight/";
+async function copyText(txt){try{await navigator.clipboard.writeText(txt);return true}catch(_){
+ const ta=document.createElement("textarea");ta.value=txt;ta.setAttribute("readonly","");ta.style.cssText="position:fixed;left:-9999px;top:0";document.body.appendChild(ta);ta.select();
+ let ok=false;try{ok=document.execCommand("copy")}catch(_){}ta.remove();return ok}}
+$("bShare").onclick=async()=>{ // copy only: Hark never posts for you
+ const na=receipts.filter(r=>r.tier==="æ2").length,txt=T[lang].shareText(score,na,(head||"").slice(0,12))+" "+LIVE;
+ const ok=await copyText(txt);const b=$("bShare");b.textContent=ok?T[lang].copied:txt.slice(0,40)+"…";setTimeout(()=>b.textContent=T[lang].share,2200)};
 applyLang();requestAnimationFrame(frame);
 </script>
 </body>
