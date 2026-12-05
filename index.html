@@ -215,6 +215,28 @@ img.support-card:hover{border-color:var(--gold);box-shadow:0 0 26px rgba(212,175
 :root[data-theme="day"] .screen{background:#e8e6df;border-color:rgba(0,0,0,.2)}
 :root[data-theme="day"] .scan{background:repeating-linear-gradient(0deg,rgba(0,0,0,.02) 0 1px,transparent 1px 3px)}
 :root[data-theme="day"] .vig{background:radial-gradient(ellipse at 50% 42%,transparent 45%,rgba(180,160,120,.16) 100%)}
+
+/* Plæyr: compact, opt-in cinema entrance. The real player stays hosted by Hugging Face. */
+.plaeyr-banner{margin:12px 0 0;border:1px solid var(--line);border-radius:12px;background:linear-gradient(115deg,rgba(0,255,157,.055),rgba(212,175,55,.045) 60%,var(--frame));overflow:hidden}
+.plaeyr-banner[open]{border-color:rgba(0,255,157,.42)}
+.plaeyr-banner summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;min-height:68px;padding:12px 15px;color:var(--ink)}
+.plaeyr-banner summary::-webkit-details-marker{display:none}
+.plaeyr-banner summary:focus-visible,.plaeyr-banner a:focus-visible{outline:2px solid var(--neon);outline-offset:-3px;border-radius:6px}
+.plaeyr-banner .pl-icon{flex:none;display:grid;place-items:center;width:42px;height:42px;border:1px solid rgba(0,255,157,.4);border-radius:12px;color:var(--neon);font-size:23px}
+.plaeyr-banner .pl-heading{flex:1;min-width:0}
+.plaeyr-banner .pl-heading strong{display:block;color:var(--ink);font-size:12px;letter-spacing:.08em}
+.plaeyr-banner .pl-heading small{display:block;color:var(--muted);font-size:10px;line-height:1.5;margin-top:3px}
+.plaeyr-banner .pl-toggle{flex:none;color:var(--neon);border:1px solid rgba(0,255,157,.32);border-radius:7px;padding:7px 9px;font-size:10px;letter-spacing:.08em}
+.plaeyr-banner[open] .pl-toggle{color:var(--gold)}
+.plaeyr-panel{padding:0 14px 16px;border-top:1px solid var(--line)}
+.plaeyr-panel .pl-meta{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:12px 0;color:var(--muted);font-size:10px}
+.plaeyr-panel .pl-stage{width:100%;max-width:560px;margin:auto}
+.plaeyr-panel iframe{display:block;width:100%;height:min(77svh,770px);min-height:480px;background:#060909;border:1px solid var(--line);border-radius:10px}
+.plaeyr-panel .pl-links{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:13px}
+.plaeyr-panel .pl-links a{color:var(--neon);font-size:11px;text-decoration:underline;text-underline-offset:3px}
+.plaeyr-panel .pl-note{text-align:center;color:var(--muted);font-size:10px;line-height:1.6;margin-top:10px}
+@media(max-width:480px){.plaeyr-banner summary{padding:10px;gap:8px}.plaeyr-banner .pl-heading strong{font-size:11px}.plaeyr-banner .pl-heading small{font-size:9px}.plaeyr-banner .pl-toggle{font-size:9px;padding:6px}.plaeyr-panel iframe{height:72svh;min-height:420px}}
+
 </style>
 </head>
 <body>
@@ -261,6 +283,32 @@ img.support-card:hover{border-color:var(--gold);box-shadow:0 0 26px rgba(212,175
         title="the llm.store ticker's home — the estate's own model store">llm.store</a></span>
     <div class="tmask"><div class="tstream" id="lstream"></div></div>
   </div>
+
+
+  <!-- Opt-in Plæyr portal: a compact top-of-page entrance, not a second player implementation. -->
+  <details class="plaeyr-banner" id="plaeyr-banner">
+    <summary aria-controls="plaeyr-panel">
+      <span class="pl-icon" aria-hidden="true">📺</span>
+      <span class="pl-heading"><strong>PLÆYR <span style="color:var(--neon)">· æ://motion_pictures</span></strong>
+        <small>molt.photos · La película que aprendió a caminar · 54 s</small></span>
+      <span class="pl-toggle" aria-hidden="true">▶ OPEN</span>
+    </summary>
+    <div class="plaeyr-panel" id="plaeyr-panel">
+      <div class="pl-meta"><span>PLÆYR · RUST × WASM</span><span>Film 19 · experimental · awaiting human approval</span></div>
+      <div class="pl-stage">
+        <iframe id="plaeyr-frame" title="Plæyr — Film 19, La película que aprendió a caminar"
+          data-src="https://commandprompt-plaeyr.static.hf.space/?v=https%3A%2F%2Flutheraninstitute.github.io%2Fmolt-photos%2Fexperiments%2Fplaeyr-film19%2Ffilm19.mp4&amp;ae"
+          loading="lazy" referrerpolicy="strict-origin-when-cross-origin"
+          allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
+      </div>
+      <nav class="pl-links" aria-label="Plæyr destinations">
+        <a href="https://commandprompt-plaeyr.static.hf.space/?v=https%3A%2F%2Flutheraninstitute.github.io%2Fmolt-photos%2Fexperiments%2Fplaeyr-film19%2Ffilm19.mp4&amp;ae" target="_blank" rel="noopener noreferrer">↗ Full-screen Plæyr</a>
+        <a href="https://lutheraninstitute.github.io/molt-photos/" target="_blank" rel="noopener noreferrer">🎬 Institute cinema</a>
+        <a href="https://huggingface.co/CommandPrompt/motion-pictures-19.llm" target="_blank" rel="noopener noreferrer">♧ Film provenance</a>
+      </nav>
+      <p class="pl-note">Playback loads only when opened. Closing the banner stops the player. Evidence ≠ Authority.</p>
+    </div>
+  </details>
 
   <div class="core">
     <div class="heroflex">
@@ -858,5 +906,25 @@ if(!THREE || !webglOK()){
   }catch(e){ window.aeRender={path:'error', reason:(e&&e.message)||String(e)}; }
 }
 </script>
+
+<script>
+/* Preserve the homepage's existing player and controls; mount Plæyr only on demand. */
+(function(){
+  'use strict';
+  const banner=document.getElementById('plaeyr-banner');
+  const frame=document.getElementById('plaeyr-frame');
+  if(!banner||!frame)return;
+  banner.addEventListener('toggle',function(){
+    const label=banner.querySelector('.pl-toggle');
+    if(label)label.textContent=banner.open?'✕ CLOSE':'▶ OPEN';
+    if(banner.open){
+      if(!frame.getAttribute('src'))frame.setAttribute('src',frame.dataset.src);
+    }else if(frame.getAttribute('src')){
+      frame.removeAttribute('src'); // unload the remote player and stop sound
+    }
+  });
+})();
+</script>
+
 </body>
 </html>
