@@ -4174,3 +4174,16 @@ elige a qué puerta hablas, no concede nada.
 Ahora el caret es solo `>_` y el campo completa. Verificado tras el fix.
 
 **No implementado:** que estos sigilos ejecuten algo. Hoy resuelven *identidad y ruta*, no acción.
+
+
+## 2026-12-05 · Plæyr top-of-home banner
+
+**Intent:** Add a compact, expandable Plæyr entry beneath the three existing home tickers without displacing the Asimov hero, console, film, estate explorer, or the OpenAI Site.
+
+- Destination: `gh-pages/index.html`, additive `<details id="plaeyr-banner">` before `<div class="core">`.
+- Player: existing `CommandPrompt/plaeyr` Hugging Face Space; loads on expansion only and unloads on collapse. An external full-player link, Institute cinema link, and film provenance link remain available without embedding.
+- Film: public experimental Film 19 at `https://lutheraninstitute.github.io/molt-photos/experiments/plaeyr-film19/film19.mp4`. Its public bytes were verified previously (SHA-256 `0b2afa1d7d1e58295e4d5cf6746addaeee276133ddb6a5ac82116336e793fc56`). The film remains unapproved by the principal.
+- Saved source commit: `2b9cd494462c0089126cec173e70986ae990022d` (branch `gh-pages`).
+- Verified source read-back: banner markup, lazy iframe wiring, unload-on-close, existing `heroPet`, original `moh-masterpiece-916.mp4`, console and three tickers present.
+- GitHub Pages run `47568383478` was `in_progress` at inspection; public homepage returned the **previous** page (the banner was absent). Deployment and embedded browser interactions were not yet verified at this checkpoint.
+- This change does not touch the independent OpenAI Site or transfer session authority. It is a homepage access point to a separate existing player.
