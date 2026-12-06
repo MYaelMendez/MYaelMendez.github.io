@@ -258,6 +258,16 @@ img.support-card:hover{border-color:var(--gold);box-shadow:0 0 26px rgba(212,175
 .plaeyr-panel .pl-note{text-align:center;color:var(--muted);font-size:10px;line-height:1.6;margin-top:10px}
 @media(max-width:480px){.plaeyr-banner summary{padding:10px;gap:8px}.plaeyr-banner .pl-heading strong{font-size:11px}.plaeyr-banner .pl-heading small{font-size:9px}.plaeyr-banner .pl-toggle{font-size:9px;padding:6px}.plaeyr-panel iframe{height:72svh;min-height:420px}}
 
+/* Live public Institute atlas: no homepage copy and no load until opened. */
+.space-module{scroll-margin-top:1rem}
+.space-module details{border:1px solid var(--line);background:var(--frame);border-radius:10px}
+.space-module summary{cursor:pointer;padding:14px;color:var(--ink);font-weight:700;font-size:12px;min-height:44px}
+.space-module summary:focus-visible,.space-module a:focus-visible{outline:2px solid var(--neon);outline-offset:3px}
+.space-module .space-body{padding:0 12px 12px}
+.space-module .space-frame:empty{display:none}
+.space-module iframe{display:block;width:100%;height:clamp(430px,74vh,760px);border:1px solid var(--line);border-radius:6px;margin-bottom:10px;background:#080c09}
+.space-module .space-link{display:inline-flex;align-items:center;min-height:44px;color:var(--cyan);font-size:12px}
+.space-module .space-meta{font-size:11px;color:var(--muted);line-height:1.55;margin:0 0 9px}
 </style>
 </head>
 <body>
@@ -401,6 +411,19 @@ img.support-card:hover{border-color:var(--gold);box-shadow:0 0 26px rgba(212,175
       to the first invoice. Each payment card can back one referral — if yours has already been used
       for another, the discount is reversed and no reward is paid. This is our referral link; that is
       the whole arrangement, and nothing here promises more.</p>
+  </section>
+
+  <section class="block space-module" id="ae-space" aria-labelledby="institute-space-title">
+    <h2 class="sec-head" id="institute-space-title">æ://space <span>· public 4D atlas · æ:// × L://</span></h2>
+    <p class="lede">Explore the æ estate and the Institute together. <code>x/y/z</code> locate a surface; <code>æ</code> marks its authority layer.</p>
+    <details id="institute-space-toggle">
+      <summary>Explore the live 4D atlas</summary>
+      <div class="space-body">
+        <p class="space-meta">Opens the current public Institute build. Edits in the atlas are local drafts, not publication.</p>
+        <div class="space-frame" id="institute-space-frame"></div>
+      </div>
+    </details>
+    <a class="space-link" id="institute-space-link" href="https://lutheraninstitute.github.io/aeee-lab/lab/home/space/" target="_blank" rel="noopener noreferrer">Open æ://space full-screen ↗</a>
   </section>
 
   <section class="block">
@@ -962,5 +985,25 @@ if(!THREE || !webglOK()){
 })();
 </script>
 
+<script>
+(function(){
+  var toggle=document.getElementById('institute-space-toggle');
+  var mount=document.getElementById('institute-space-frame');
+  var source=document.getElementById('institute-space-link');
+  function sync(){
+    if(!toggle.open){while(mount.firstChild)mount.removeChild(mount.firstChild);return;}
+    if(mount.firstChild)return;
+    var frame=document.createElement('iframe');
+    frame.title='æ://space · Institute public 4D atlas';
+    frame.setAttribute('sandbox','allow-scripts allow-same-origin allow-downloads');
+    frame.setAttribute('allow','fullscreen');
+    frame.referrerPolicy='no-referrer';
+    frame.src=source.href;
+    mount.appendChild(frame);
+  }
+  toggle.addEventListener('toggle',sync);
+  sync();
+})();
+</script>
 </body>
 </html>

@@ -4194,3 +4194,10 @@ Ahora el caret es solo `>_` y el campo completa. Verificado tras el fix.
 - The theme picker retains Night (default) and Day, and adds the optional PÆGER GREEN preset with Holomesh LCD stops `#C7E397` and `#A8C57B` at 130°, ink `#1A321B` and border/shadow color `#68894E`. Theme selection stays in the browser and is independent of white-label identity.
 - Checks: JavaScript selection, stored preference, invalid/blocked storage fallback and theme-color metadata checked with Node. Browser rendering and post-deployment checks remain pending. No deployment or provider action performed.
 - Owner approval: “Publish the theme.” Scope: PÆGER GREEN on the GitHub Pages homepage only.
+
+## 2026-12-06 · Live æ://space on the GitHub Pages homepage
+
+- Surface: root `index.html`, based on `8c5c1843585562578cf2186452be6b7203bb49cd`. Owner: “This should be integrated into our homepage and seeks to stay up to date”.
+- Reuses the public Institute `aeee-lab/lab/home/space/` deployment as the sole embed and full-screen destination. The homepage does not mirror atlas data or pin a release. The upstream code fetches the Yæl and Institute atlas files without caching. There is no chat synchronization or new authority.
+- The frame mounts only on open and unmounts on collapse. The separate full-screen link works without JS. No private Studio atlas, local draft, or uploaded zip is included. Mobile/WebGL performance depends on the upstream app and the device.
+- Source and mount/unmount logic checked before publication. Pages and interaction verification are separate from this commit.
