@@ -237,6 +237,23 @@ img.support-card:hover{border-color:var(--gold);box-shadow:0 0 26px rgba(212,175
 :root[data-theme="paeger"] .hint{opacity:1}
 :root[data-theme="paeger"] .dot{box-shadow:none}
 
+/* PÆGER YELLOW — same LCD-glass family, for the Hugging Face surface. */
+:root[data-theme="yellow"]{color-scheme:light;--void:#f3dfa0;--frame:#faeab0;--ink:#2b2410;
+ --muted:#4b4323;--gold:#3b3312;--gold-hi:#2b2410;--neon:#4a5a18;--cyan:#1f4d4a;--purple:#4a3b52;
+ --magenta:#7a2f3f;--line:#b8942f;--grid-neon:rgba(43,36,16,.08);--grid-gold:rgba(43,36,16,.14);
+ background:linear-gradient(130deg,#faeab0,#f0d070) fixed}
+:root[data-theme="yellow"] body{background:transparent}
+:root[data-theme="yellow"] #grid-gl{opacity:.055}
+:root[data-theme="yellow"] .vig{background:radial-gradient(ellipse at 50% 42%,transparent 45%,rgba(184,148,47,.20))}
+:root[data-theme="yellow"] .scan{background:repeating-linear-gradient(0deg,rgba(43,36,16,.022) 0 1px,transparent 1px 3px)}
+:root[data-theme="yellow"] :is(.log,.inrow,.reg-wrap,.rule,.door,.card,.screen,.facecover,.lpanel,.lpanel input){
+ background:rgba(250,234,176,.9);border-color:#b8942f}
+:root[data-theme="yellow"] .herotext h1{text-shadow:none}
+:root[data-theme="yellow"] .door .ax{color:var(--cyan)}
+:root[data-theme="yellow"] .plaeyr-banner{background:var(--frame)}
+:root[data-theme="yellow"] .hint{opacity:1}
+:root[data-theme="yellow"] .dot{box-shadow:none}
+
 /* Plæyr: compact, opt-in cinema entrance. The real player stays hosted by Hugging Face. */
 .plaeyr-banner{margin:12px 0 0;border:1px solid var(--line);border-radius:12px;background:linear-gradient(115deg,rgba(0,255,157,.055),rgba(212,175,55,.045) 60%,var(--frame));overflow:hidden}
 .plaeyr-banner[open]{border-color:rgba(0,255,157,.42)}
@@ -282,6 +299,7 @@ img.support-card:hover{border-color:var(--gold);box-shadow:0 0 26px rgba(212,175
         <option value="night">Night</option>
         <option value="day">Day</option>
         <option value="paeger">PÆGER GREEN 📟</option>
+        <option value="yellow">PÆGER YELLOW 💛</option>
       </select>
       <button id="label-open" type="button" title="white-label this surface with your own mark">◈ white-label</button></span>
   </div>
@@ -537,11 +555,11 @@ img.support-card:hover{border-color:var(--gold);box-shadow:0 0 26px rgba(212,175
 <script>
 (function(){'use strict';
 function $(id){return document.getElementById(id)}
-var _theme='night', _tt=$('theme-toggle');
-var THEME_COLORS={night:'#050505',day:'#f5f2ea',paeger:'#a8c57b'};
-try{_theme=localStorage.getItem('ae-theme')||'night'}catch(e){}
+var _theme='paeger', _tt=$('theme-toggle');
+var THEME_COLORS={night:'#050505',day:'#f5f2ea',paeger:'#a8c57b',yellow:'#f3dfa0'};
+try{_theme=localStorage.getItem('ae-theme')||'paeger'}catch(e){}
 function applyTheme(t){
-  if(!Object.prototype.hasOwnProperty.call(THEME_COLORS,t))t='night';
+  if(!Object.prototype.hasOwnProperty.call(THEME_COLORS,t))t='paeger';
   _theme=t;
   document.documentElement.setAttribute('data-theme',t);
   var meta=document.querySelector('meta[name="theme-color"]');
