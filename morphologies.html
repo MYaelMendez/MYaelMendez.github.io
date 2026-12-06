@@ -68,11 +68,32 @@ function place(){
   camera.lookAt(c.x, c.y, c.z);
   root.position.set(-c.x, -box.min.y, -c.z);
 }
+window.__debug = () => {
+  root.traverse(o => { if (o.isMesh) o.frustumCulled = false; });
+  renderer.render(scene, camera);
+  let sample = null, counts = [];
+  root.traverse(o => { if (o.isMesh) {
+    const n = o.geometry && o.geometry.attributes && o.geometry.attributes.position
+      ? o.geometry.attributes.position.count : -1;
+    counts.push(n);
+    if (!sample) sample = { type: o.type, pos: n, idx: o.geometry.index ? o.geometry.index.count : null,
+                            mat: o.material && o.material.type, inScene: (()=>{let p=o;while(p.parent)p=p.parent;return p===scene;})() };
+  }});
+  return { tris: renderer.info.render.triangles, calls: renderer.info.render.calls,
+           sceneChildren: scene.children.length, rootInScene: scene.children.includes(root),
+           rootParent: root.parent ? root.parent.type : null,
+           meshCount: counts.length, zeroVertex: counts.filter(c=>c===0).length,
+           sample };
+};
 window.__info = () => box ? {name:NAME, state:STATE,
-  span:+((box.max.y-box.min.y).toFixed(3)), tris:renderer.info.render.triangles} : null;
+  span:+((box.max.y-box.min.y).toFixed(3)), tris:renderer.info.render.triangles,
+  meshes:(()=>{let n=0,sk=0,vis=0,geo=0;root.traverse(o=>{if(o.isMesh){n++;if(o.isSkinnedMesh)sk++;if(o.visible)vis++;if(o.geometry&&o.geometry.attributes&&o.geometry.attributes.position)geo++;}});return{n,sk,vis,geo};})(),
+  rootPos:{x:+root.position.x.toFixed(2),y:+root.position.y.toFixed(2),z:+root.position.z.toFixed(2)},
+  cam:{x:+camera.position.x.toFixed(2),y:+camera.position.y.toFixed(2),z:+camera.position.z.toFixed(2)}} : null;
 
 loader.load(GLB, (g) => {
   root = g.scene;
+  scene.add(root);   // without this the model is never in the draw list
   root.traverse(o => { if(o.isMesh){ o.castShadow = true; o.receiveShadow = true;
     o.material = new THREE.MeshStandardMaterial({color:0x9aa0a8, roughness:.42, metalness:.72}); }});
   box = new THREE.Box3().setFromObject(root);

@@ -1,0 +1,520 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>film:// STUDIO — the director's console</title>
+<meta name="description" content="Edit the scene, see the shot, keep the hash. A static page cannot render or drive hardware — it produces the scene document and prints the gated command.">
+<style>
+:root{--void:#050505;--gold:#D4AF37;--green:#00ff9f;--cyan:#00ccff;--magenta:#ff2d78;
+ --ink:#e8e8e8;--dim:#8fa89c;--mut:#6f8579;--line:rgba(212,175,55,.22)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--void);color:var(--ink);
+ font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+ min-height:100vh;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+ background:radial-gradient(900px 620px at 50% 12%,rgba(212,175,55,.09),transparent 62%)}
+.bar{position:relative;z-index:2;display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+ padding:12px 18px;border-bottom:1px solid var(--line);background:rgba(5,5,5,.85)}
+.brand{font-size:.9rem;color:var(--gold);letter-spacing:.04em}
+.brand b{font-weight:700}
+.sub{color:var(--mut);font-size:.62rem;letter-spacing:.2em;text-transform:uppercase}
+.spacer{flex:1}
+.hashbox{display:flex;flex-direction:column;gap:2px;min-width:230px}
+.hashbox .k{font-size:.56rem;letter-spacing:.24em;color:var(--mut);text-transform:uppercase}
+.hashbox code{font-size:.68rem;color:var(--green);word-break:break-all}
+.act{background:transparent;border:1px solid var(--line);color:var(--gold);
+ font:inherit;font-size:.66rem;letter-spacing:.14em;padding:7px 11px;cursor:pointer;text-transform:uppercase}
+.act:hover{border-color:var(--gold);background:rgba(212,175,55,.08)}
+.act.big{padding:9px 16px;font-size:.72rem}
+.act.small{padding:5px 8px;font-size:.6rem}
+.filebtn{display:inline-block;border:1px solid var(--line);color:var(--gold);font-size:.66rem;
+ letter-spacing:.14em;padding:7px 11px;cursor:pointer;text-transform:uppercase}
+.filebtn:hover{border-color:var(--gold);background:rgba(212,175,55,.08)}
+.filebtn input{display:none}
+.grid{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);
+ gap:1px;background:var(--line);min-height:calc(100vh - 54px)}
+@media(max-width:960px){.grid{grid-template-columns:1fr}}
+.stage{background:#070706;padding:14px;display:flex;flex-direction:column;gap:10px}
+.canvaswrap{position:relative;width:100%;aspect-ratio:9/16;max-height:calc(100vh - 190px);
+ margin:0 auto;background:#000;border:1px solid var(--line);overflow:hidden}
+#gl{width:100%;height:100%;display:block}
+.shotlabel{position:absolute;left:0;right:0;bottom:0;padding:7px 9px;font-size:.58rem;
+ color:var(--gold);background:linear-gradient(0deg,rgba(5,5,5,.94),transparent);
+ letter-spacing:.04em}
+.beatlabel{position:absolute;left:0;right:0;top:0;padding:7px 9px;font-size:.6rem;
+ color:var(--green);background:linear-gradient(180deg,rgba(5,5,5,.94),transparent)}
+.transport{display:flex;align-items:center;gap:10px}
+.transport input[type=range]{flex:1;accent-color:var(--gold)}
+.time{font-size:.64rem;color:var(--mut);white-space:nowrap}
+.hint{font-size:.6rem;line-height:1.6;color:var(--mut);border-left:2px solid var(--line);
+ padding-left:9px;margin-top:4px}
+.panels{background:#070706;padding:14px;overflow-y:auto;max-height:calc(100vh - 54px)}
+.panel{border:1px solid var(--line);margin-bottom:12px;background:rgba(10,10,10,.6)}
+.panel summary{cursor:pointer;padding:10px 12px;font-size:.66rem;letter-spacing:.2em;
+ text-transform:uppercase;color:var(--gold);list-style:none;user-select:none}
+.panel summary::-webkit-details-marker{display:none}
+.panel summary::before{content:'▸ ';color:var(--mut)}
+.panel[open] summary::before{content:'▾ '}
+.count{float:right;color:var(--mut);letter-spacing:.05em}
+.rows{display:flex;flex-direction:column}
+.row{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:8px 10px;
+ border-top:1px solid rgba(212,175,55,.1);font-size:.66rem}
+.swatch{width:9px;height:9px;flex:0 0 9px}
+.row b{color:var(--gold);font-weight:400;min-width:66px}
+.row code{color:var(--cyan);font-size:.6rem;word-break:break-all;flex:1;min-width:90px}
+.mini{display:flex;align-items:center;gap:4px;color:var(--mut);font-size:.56rem;
+ letter-spacing:.08em;text-transform:uppercase}
+input[type=number],select{background:#0b0a07;border:1px solid var(--line);color:var(--ink);
+ font:inherit;font-size:.64rem;padding:4px 5px;width:58px}
+select{width:auto;max-width:120px}
+input[type=checkbox]{accent-color:var(--gold)}
+.x{background:transparent;border:0;color:var(--magenta);cursor:pointer;font:inherit;font-size:.8rem;
+ line-height:1;padding:2px 5px}
+.x:hover{background:rgba(255,45,120,.14)}
+.keys{display:flex;flex-direction:column}
+.keyhead,.keyrow{display:grid;align-items:center;gap:5px;padding:6px 8px;font-size:.6rem}
+.keyhead{grid-template-columns:52px 1fr 1fr 52px 26px;color:var(--mut);
+ letter-spacing:.1em;text-transform:uppercase;border-bottom:1px solid var(--line)}
+.keyrow{grid-template-columns:52px 1fr 1fr 52px 26px;border-top:1px solid rgba(212,175,55,.08);
+ flex-wrap:wrap}
+.xyz{display:flex;gap:3px}
+.xyz input{width:52px}
+.beats .keyhead,.beats .keyrow{grid-template-columns:52px 110px 70px 1fr 26px}
+.beatrow select,.beatrow input[type=text]{width:100%}
+.chk{display:flex;align-items:center;gap:7px;font-size:.62rem;color:var(--dim);
+ letter-spacing:.08em;text-transform:uppercase;padding:5px 10px}
+.cmd{background:#000;border:1px solid var(--line);border-left:3px solid var(--gold);
+ padding:10px;font-size:.62rem;color:var(--ink);overflow-x:auto;white-space:pre-wrap;
+ word-break:break-all;margin:8px 0}
+</style>
+<script type="importmap">
+{ "imports": { "three": "../assets/vendor/three.module.js", "three/addons/": "../assets/vendor/" } }
+</script>
+</head>
+<body>
+
+<header class="bar">
+  <div class="brand"><span>◉</span> film:// <b>STUDIO</b></div>
+  <div class="sub">edit the scene · see the shot · keep the hash</div>
+  <div class="spacer"></div>
+  <div class="hashbox">
+    <span class="k">scene hash · sha256</span>
+    <code id="sceneHash">—</code>
+  </div>
+  <label class="filebtn">LOAD<input type="file" id="fileIn" accept=".json,application/json"></label>
+  <button id="copyBtn" class="act">COPY JSON</button>
+  <button id="saveBtn" class="act">DOWNLOAD</button>
+</header>
+
+<main class="grid">
+
+  <section class="stage">
+    <div class="canvaswrap">
+      <canvas id="gl"></canvas>
+      <div class="beatlabel" id="beatLabel"></div>
+      <div class="shotlabel" id="shotLabel">loading…</div>
+    </div>
+    <div class="transport">
+      <button id="playBtn" class="act big">▶ PLAY</button>
+      <input id="scrub" type="range" min="0" max="11" step="0.04" value="0">
+      <div class="time"><span id="tcur">0.00</span> / <span id="ttot">11.00</span>s</div>
+    </div>
+    <div class="hint">
+      BLOCKING PREVIEW — camera path, layout and cue schedule. Body motion is applied
+      OFFLINE from traces; nothing here invents a pose.
+    </div>
+    <div class="hint" id="srcLine" style="border-color:var(--gold);color:var(--dim)"></div>
+  </section>
+
+  <section class="panels">
+    <details open class="panel">
+      <summary>ACTORS <span class="count" id="actorCount"></span></summary>
+      <div id="actorList" class="rows"></div>
+      <div class="chk"><span>rate = tempo · x/y = root offset · mir = mirror</span></div>
+    </details>
+
+    <details open class="panel">
+      <summary>CAMERA <span class="count" id="camCount"></span></summary>
+      <div class="keys">
+        <div class="keyhead"><span>t</span><span>pos x·y·z</span><span>target x·y·z</span><span>fov</span><span></span></div>
+        <div id="camKeys"></div>
+      </div>
+      <div style="display:flex;gap:10px;align-items:center;margin-top:8px;flex-wrap:wrap">
+        <button id="addKey" class="act small">+ ADD KEY</button>
+        <label class="chk">ease <select id="ease">
+          <option value="linear">linear</option>
+          <option value="inout" selected>inout</option>
+          <option value="in">in</option><option value="out">out</option>
+        </select></label>
+      </div>
+    </details>
+
+    <details open class="panel">
+      <summary>BEATS <span class="count" id="beatCount"></span></summary>
+      <div class="keys beats">
+        <div class="keyhead"><span>t</span><span>actor</span><span>verb</span><span>line</span><span></span></div>
+        <div id="beatList"></div>
+      </div>
+      <button id="addBeat" class="act small" style="margin-top:8px">+ ADD BEAT</button>
+    </details>
+
+    <details open class="panel">
+      <summary>STAGE</summary>
+      <label class="chk">ground <input type="checkbox" id="stGround" checked></label>
+      <label class="chk">backdrop <input type="checkbox" id="stBackdrop" checked></label>
+      <label class="chk">camera path <input type="checkbox" id="stPath" checked></label>
+    </details>
+
+    <details open class="panel">
+      <summary>RENDER — THIS PAGE CANNOT DO IT</summary>
+      <div class="hint">A static surface has no server and no secrets, and must never drive
+        hardware. It produces the scene document; the gated run happens locally.</div>
+      <pre class="cmd" id="cmdLine"></pre>
+      <button id="copyCmd" class="act small">COPY COMMAND</button>
+      <div class="hint" id="gateLine"></div>
+    </details>
+  </section>
+</main>
+
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/GLTFLoader.js';
+
+const FALLBACK = {
+  schema:'film.scene/1', title:'robot:// THE FLEET PERFORMS', tagline:'',
+  fps:24, size:[720,1280], seed:0, authority:'HUMAN://ROOT',
+  world:{source:'agents/robot_env_film.py#build_spec'},
+  actors:[
+    {id:'asimov',   root:[-0.42,0], colour:'#D4AF37', source:'verbs/out/walk.json',
+     verb:'walk', rate:1, policy:'Menlo/asimov1-locomotion-0818'},
+    {id:'reachy',   root:[0,0],     colour:'#00EAFF', source:'verbs/out/reachy-wave.json',
+     verb:'wave', rate:1, policy:'rollout/wave'},
+    {id:'microduck',root:[0.42,0],  colour:'#FF7357', source:'verbs/out/microduck-step.json',
+     verb:'step', rate:1, policy:'rollout/step'}
+  ],
+  camera:{model:'spline', ease:'inout', keys:[
+    {t:0,  pos:[0,-3.0,0.95],  target:[0,-0.05,0.45], fov:42},
+    {t:3,  pos:[0,-1.05,0.46], target:[0,0,0.26],    fov:40},
+    {t:6,  pos:[0.42,-0.78,0.34],target:[0.42,0,0.16],fov:40},
+    {t:9,  pos:[0,-3.4,0.90],  target:[0,-0.05,0.40], fov:42},
+    {t:11, pos:[0,-3.4,0.90],  target:[0,-0.05,0.40], fov:42}
+  ]},
+  beats:[
+    {t:0, actor:'asimov',    verb:'walk', line:'Every step is a policy.'},
+    {t:3, actor:'reachy',    verb:'wave', line:'Every tilt is a rollout.'},
+    {t:6, actor:'microduck', verb:'step', line:'Every bend is a rollout.'},
+    {t:9, actor:'authority', verb:'stand', line:'An address is not a permission.'}
+  ],
+  stage:{ground:{half:1.8}, backdrop:{on:true}, key:[0.40,-0.55,0.73]},
+  overlay:{},
+  gates:{luminance:20, contrast:8, motion:0.5, black_pct:5},
+  render:{command:'python agents/render_fleet_batches.py --scene robots/fleet-performs.scene.json',
+          offline:'aipodcast_me/fleet-performs.mp4'}
+};
+
+let SCENE = structuredClone(FALLBACK);
+let duration = 11, playing = false, tcur = 0, last = 0;
+const $ = id => document.getElementById(id);
+
+/* ── identity: sha256 of the canonical document ───────────────── */
+const sortDeep = o => Array.isArray(o) ? o.map(sortDeep)
+  : (o && typeof o === 'object')
+    ? Object.fromEntries(Object.keys(o).sort().map(k => [k, sortDeep(o[k])]))
+    : o;
+const canonical = o => JSON.stringify(sortDeep(o));
+async function hashScene() {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(canonical(SCENE)));
+  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2,'0')).join('');
+}
+
+/* ── camera spline: the JS reference implementation ───────────── */
+const EASE = { linear:t=>t, inout:t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2,
+               in:t=>t*t*t, out:t=>1-Math.pow(1-t,3) };
+function camAt(t) {
+  const ks = [...SCENE.camera.keys].sort((a,b)=>a.t-b.t);
+  if (!ks.length) return null;
+  let i = 0;
+  while (i < ks.length-2 && t > ks[i+1].t) i++;
+  const a = ks[i], b = ks[Math.min(i+1, ks.length-1)];
+  const u = (EASE[SCENE.camera.ease] || EASE.inout)(
+    Math.max(0, Math.min(1, (t-a.t)/Math.max(1e-6, b.t-a.t))));
+  const L = (p,q) => p.map((v,k)=>v+(q[k]-v)*u);
+  return { pos:new THREE.Vector3(...L(a.pos,b.pos)),
+           tgt:new THREE.Vector3(...L(a.target,b.target)),
+           fov:a.fov+(b.fov-a.fov)*u };
+}
+
+/* ── three.js stage ──────────────────────────────────────────── */
+const canvas = $('gl');
+const renderer = new THREE.WebGLRenderer({canvas, antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+const S = new THREE.Scene();
+S.background = new THREE.Color('#050505');
+const cam = new THREE.PerspectiveCamera(42, 9/16, .05, 100);
+S.add(new THREE.AmbientLight(0xffffff,.4));
+const keyL = new THREE.DirectionalLight(0xfff2cf,1.6);
+keyL.position.set(3,-4,6); S.add(keyL);
+const fill = new THREE.DirectionalLight(0x88bbff,.4); fill.position.set(-3,-2,2); S.add(fill);
+
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(3.6,3.6),
+  new THREE.MeshStandardMaterial({color:0x6B5723, roughness:.95}));
+ground.rotation.x = -Math.PI/2; ground.position.z = -.02; S.add(ground);
+const backdrop = new THREE.Mesh(new THREE.PlaneGeometry(5,2.5),
+  new THREE.MeshStandardMaterial({color:0x4D3D1A, roughness:1, side:THREE.DoubleSide}));
+backdrop.position.set(0,2,1.24); backdrop.rotation.y = Math.PI; S.add(backdrop);
+
+const pathMat = new THREE.LineBasicMaterial({color:0xD4AF37, transparent:true, opacity:.9});
+let pathLine = null;
+const camMark = new THREE.Mesh(new THREE.ConeGeometry(.05,.17,12),
+  new THREE.MeshBasicMaterial({color:0x00ff9f}));
+S.add(camMark);
+
+const MESHES = { asimov:'../assets/gltf/asimov-web.glb',
+                 microduck:'../threejs-curriculum/assets/microduck.glb' };
+const PROXY_H = { reachy:.39, kira:.42, Xbot:.62, Soldier:.72 };
+const actors3 = {};
+const loader = new GLTFLoader();
+
+async function loadActor(a) {
+  const g = new THREE.Group();
+  let real = false;
+  const src = MESHES[a.id];
+  if (src) {
+    try {
+      const gl = await loader.loadAsync(src);
+      const box = new THREE.Box3().setFromObject(gl.scene);
+      const h = Math.max(.05, box.max.y-box.min.y);
+      if (h > 0) {
+        const target = parseFloat(a.height) || (a.id==='asimov'?1.25:h);
+        gl.scene.scale.setScalar(target/h);
+        const nb = new THREE.Box3().setFromObject(gl.scene);
+        gl.scene.position.y = -nb.min.y;
+        g.add(gl.scene); real = true;
+      }
+    } catch(e) { /* fall through to an honest proxy */ }
+  }
+  if (!real) {
+    const h = PROXY_H[a.id] || .4;
+    const c = new THREE.Color(a.colour || '#888');
+    const box = new THREE.Mesh(new THREE.BoxGeometry(h*.5,h,h*.5),
+      new THREE.MeshStandardMaterial({color:c, roughness:.6}));
+    box.position.y = h/2; box.name = 'proxy';
+    const ring = new THREE.Mesh(new THREE.RingGeometry(h*.42,h*.52,32),
+      new THREE.MeshBasicMaterial({color:c, side:THREE.DoubleSide}));
+    ring.rotation.x = -Math.PI/2; ring.position.y = .006; ring.name = 'ring';
+    g.add(box, ring);
+  }
+  g.position.set(a.root?.[0]||0, 0, a.root?.[1]||0);
+  S.add(g);
+  actors3[a.id] = {group:g, real};
+}
+function rebuildPath() {
+  if (pathLine) { S.remove(pathLine); pathLine.geometry.dispose(); }
+  const pts = [];
+  for (let t=0; t<=duration+.001; t+=.04) { const c = camAt(t); if (c) pts.push(c.pos); }
+  pathLine = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), pathMat);
+  S.add(pathLine);
+}
+
+/* ── editors ─────────────────────────────────────────────────── */
+const el = (tag, attrs, kids) => {
+  const e = document.createElement(tag);
+  if (attrs) for (const [k,v] of Object.entries(attrs)) {
+    if (k==='class') e.className=v;
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else e.setAttribute(k,v);
+  }
+  (kids||[]).forEach(k => e.append(k));
+  return e;
+};
+const num = (v,step=.01) => el('input',{type:'number',step,value:v});
+
+function renderActors() {
+  const host = $('actorList'); host.innerHTML='';
+  $('actorCount').textContent = SCENE.actors.length;
+  SCENE.actors.forEach((a,i) => {
+    const sw = el('span',{class:'swatch'}); sw.style.background = a.colour||'#888';
+    const rate = num(a.rate??1,.05);
+    rate.addEventListener('input', ()=>{ a.rate=parseFloat(rate.value)||1; refresh(); });
+    const rx = num(a.root?.[0]??0), ry = num(a.root?.[1]??0);
+    rx.addEventListener('input', ()=>{ a.root=[parseFloat(rx.value)||0, a.root?.[1]||0]; place(a); refresh(); });
+    ry.addEventListener('input', ()=>{ a.root=[a.root?.[0]||0, parseFloat(ry.value)||0]; place(a); refresh(); });
+    const mir = el('input',{type:'checkbox'}); mir.checked = !!a.mirror;
+    mir.addEventListener('change', ()=>{ a.mirror=mir.checked; refresh(); });
+    const del = el('button',{class:'x',title:'remove actor'},['×']);
+    del.addEventListener('click', ()=>{ SCENE.actors.splice(i,1); refresh(); });
+    host.append(el('div',{class:'row'},[
+      sw, el('b',{},[a.id]), el('code',{},[a.source||'—']),
+      el('label',{class:'mini'},['rate',rate]),
+      el('label',{class:'mini'},['x',rx]),
+      el('label',{class:'mini'},['y',ry]),
+      el('label',{class:'mini'},['mir',mir]), del]));
+  });
+}
+const place = a => { const o = actors3[a.id]; if (o) o.group.position.set(a.root?.[0]||0,0,a.root?.[1]||0); };
+
+function renderCam() {
+  const host = $('camKeys'); host.innerHTML='';
+  $('camCount').textContent = SCENE.camera.keys.length;
+  SCENE.camera.keys.forEach((k,i) => {
+    const t = num(k.t,.1);
+    t.addEventListener('input', ()=>{ k.t=parseFloat(t.value)||0; duration=Math.max(duration,k.t); refresh(); });
+    const mk = (arr, label) => {
+      const wrap = el('span',{class:'xyz'});
+      arr.forEach((v,j) => {
+        const inp = num(v,.01);
+        inp.setAttribute('aria-label', `${label}${j}`);
+        inp.addEventListener('input', ()=>{ arr[j]=parseFloat(inp.value)||0; rebuildPath(); refresh(false); });
+        wrap.append(inp);
+      });
+      return wrap;
+    };
+    const fv = num(k.fov,1);
+    fv.addEventListener('input', ()=>{ k.fov=parseFloat(fv.value)||42; refresh(false); });
+    const del = el('button',{class:'x',title:'delete key'},['×']);
+    del.addEventListener('click', ()=>{ SCENE.camera.keys.splice(i,1); refresh(); });
+    host.append(el('div',{class:'keyrow'},[t, mk(k.pos,'pos'), mk(k.target,'tgt'), fv, del]));
+  });
+  $('ease').value = SCENE.camera.ease||'inout';
+  $('cmdLine').textContent =
+    (SCENE.render?.command || 'python agents/render_fleet_batches.py') +
+    `   # → ${SCENE.render?.offline || 'out.mp4'}`;
+  $('gateLine').textContent =
+    `gates: lum>${SCENE.gates.luminance} con>${SCENE.gates.contrast} `+
+    `mov>${SCENE.gates.motion} black<${SCENE.gates.black_pct}% — a FAIL writes a REFUSED receipt and publishes nothing.`;
+}
+
+function renderBeats() {
+  const host = $('beatList'); host.innerHTML='';
+  $('beatCount').textContent = SCENE.beats.length;
+  const ids = [...SCENE.actors.map(a=>a.id), 'authority'];
+  SCENE.beats.forEach((b,i) => {
+    const t = num(b.t,.1);
+    t.addEventListener('input', ()=>{ b.t=parseFloat(t.value)||0; duration=Math.max(duration,b.t); refresh(); });
+    const sel = el('select');
+    ids.forEach(id => sel.append(el('option',{value:id},[id])));
+    sel.value = b.actor; if (sel.value !== b.actor) sel.value = ids[0];
+    sel.addEventListener('change', ()=>{ b.actor=sel.value; refresh(false); });
+    const vb = el('input',{type:'text',value:b.verb||''}); vb.placeholder='verb';
+    vb.addEventListener('input', ()=>{ b.verb=vb.value; refresh(false); });
+    const ln = el('input',{type:'text',value:b.line||''}); ln.placeholder='line';
+    ln.addEventListener('input', ()=>{ b.line=ln.value; refresh(false); });
+    const del = el('button',{class:'x',title:'delete beat'},['×']);
+    del.addEventListener('click', ()=>{ SCENE.beats.splice(i,1); refresh(); });
+    host.append(el('div',{class:'keyrow'},[t, sel, vb, ln, del]));
+  });
+}
+
+/* ── loop ────────────────────────────────────────────────────── */
+function currentBeat() {
+  let hit = null;
+  for (const b of [...SCENE.beats].sort((a,b)=>a.t-b.t)) { if (b.t <= tcur+.001) hit=b; else break; }
+  return hit;
+}
+function draw() {
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  if (canvas.width!==w || canvas.height!==h) renderer.setSize(w,h,false);
+  cam.aspect = w/Math.max(1,h); cam.updateProjectionMatrix();
+  const c = camAt(tcur);
+  if (c) {
+    cam.position.copy(c.pos); cam.fov=c.fov; cam.updateProjectionMatrix(); cam.lookAt(c.tgt);
+    camMark.position.copy(c.pos); camMark.lookAt(c.tgt); camMark.rotateX(-Math.PI/2);
+  }
+  const beat = currentBeat();
+  for (const [id,o] of Object.entries(actors3)) {
+    const ring = o.group.getObjectByName('ring');
+    if (ring) ring.material.color.set(beat && beat.actor===id ? '#00ff9f'
+      : (SCENE.actors.find(a=>a.id===id)?.colour || '#D4AF37'));
+  }
+  if (pathLine) pathLine.visible = $('stPath').checked;
+  ground.visible = $('stGround').checked;
+  backdrop.visible = $('stBackdrop').checked;
+  $('shotLabel').textContent = c
+    ? `fov ${c.fov.toFixed(0)} · pos ${c.pos.toArray().map(v=>v.toFixed(2))} · tgt ${c.tgt.toArray().map(v=>v.toFixed(2))}`
+    : 'no camera keys';
+  $('beatLabel').textContent = beat ? `▸ ${beat.actor} · ${beat.verb} — “${beat.line}”` : '';
+  $('tcur').textContent = tcur.toFixed(2);
+  $('scrub').value = tcur;
+  renderer.render(S, cam);
+  requestAnimationFrame(draw);
+}
+function tick(ts) {
+  if (playing) { tcur += (ts-last)/1000; if (tcur>=duration){tcur=duration; setPlay(false);} }
+  else last = ts;
+  requestAnimationFrame(tick);
+}
+const setPlay = v => { playing=v; $('playBtn').textContent = v?'❚❚ PAUSE':'▶ PLAY'; if(v) last=performance.now(); };
+
+/* ── orchestration ───────────────────────────────────────────── */
+async function refresh(all = true) {
+  duration = Math.max(1, ...SCENE.camera.keys.map(k=>k.t), ...SCENE.beats.map(b=>b.t));
+  $('ttot').textContent = duration.toFixed(2);
+  $('scrub').max = duration;
+  rebuildPath();
+  if (all) { renderActors(); renderCam(); renderBeats(); }
+  $('sceneHash').textContent = await hashScene();
+}
+function loadScene(obj) {
+  if (!obj || !Array.isArray(obj.actors) || !obj.camera) throw new Error('not a film.scene/1 document');
+  SCENE = obj;
+  for (const id of Object.keys(actors3)) { S.remove(actors3[id].group); delete actors3[id]; }
+  renderActors(); renderCam(); renderBeats();
+  (async () => { for (const a of SCENE.actors) await loadActor(a); await refresh(); })();
+}
+$('ease').addEventListener('change', ()=>{ SCENE.camera.ease=$('ease').value; rebuildPath(); });
+$('addKey').addEventListener('click', ()=>{
+  const last = SCENE.camera.keys[SCENE.camera.keys.length-1];
+  SCENE.camera.keys.push(last ? {...last, t:last.t+1, pos:[...last.pos], target:[...last.target]}
+                               : {t:0,pos:[0,-3,.9],target:[0,0,.4],fov:42});
+  refresh();
+});
+$('addBeat').addEventListener('click', ()=>{
+  SCENE.beats.push({t:duration, actor:SCENE.actors[0]?.id||'authority', verb:'stand', line:''});
+  refresh();
+});
+$('playBtn').addEventListener('click', ()=>setPlay(!playing));
+$('scrub').addEventListener('input', ()=>{ tcur=parseFloat($('scrub').value); });
+$('stGround').addEventListener('change', e=>ground.visible=e.target.checked);
+$('stBackdrop').addEventListener('change', e=>backdrop.visible=e.target.checked);
+$('stPath').addEventListener('change', e=>{ if(pathLine) pathLine.visible=e.target.checked; });
+
+$('fileIn').addEventListener('change', async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try { loadScene(JSON.parse(await f.text())); } catch(err) { alert('load failed: '+err.message); }
+});
+$('copyBtn').addEventListener('click', async ()=>{
+  await navigator.clipboard.writeText(canonical(SCENE));
+  $('copyBtn').textContent='COPIED'; setTimeout(()=>$('copyBtn').textContent='COPY JSON',1400);
+});
+$('copyCmd').addEventListener('click', async ()=>{
+  await navigator.clipboard.writeText($('cmdLine').textContent.replace(/\s+#.*$/,''));
+  $('copyCmd').textContent='COPIED'; setTimeout(()=>$('copyCmd').textContent='COPY COMMAND',1400);
+});
+$('saveBtn').addEventListener('click', ()=>{
+  const blob = new Blob([canonical(SCENE)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = (SCENE.title||'scene').toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.scene.json';
+  a.click(); URL.revokeObjectURL(a.href);
+});
+
+(async function boot(){
+  let loaded = false;
+  try {
+    const r = await fetch('fleet-performs.scene.json', {cache:'no-store'});
+    if (r.ok) { loadScene(await r.json()); loaded = true; }
+  } catch(e) { /* missing file — fall through to the built-in scene */
+  }
+  if (!loaded) {
+    renderActors(); renderCam(); renderBeats();
+    for (const a of SCENE.actors) await loadActor(a);
+    await refresh();
+  }
+  $('srcLine').textContent = loaded ? 'scene · fleet-performs.scene.json'
+                                    : 'scene · built-in fallback (file not found)';
+  requestAnimationFrame(draw); requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

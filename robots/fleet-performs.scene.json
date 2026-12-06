@@ -1,0 +1,64 @@
+{
+  "schema": "film.scene/1",
+  "title": "robot:// THE FLEET PERFORMS",
+  "tagline": "six bodies, one stage — every move a trace, every word a line",
+  "fps": 24,
+  "size": [720, 1280],
+  "seed": 0,
+  "authority": "HUMAN://ROOT",
+
+  "world": {
+    "source": "agents/robot_env_film.py#build_spec",
+    "nbody": 64, "ngeom": 307, "nq": 125, "nu": 23
+  },
+
+  "actors": [
+    {"id": "asimov", "root": [-0.42, 0.0], "colour": "#D4AF37",
+     "source": "verbs/out/walk.json", "verb": "walk", "rate": 1.0,
+     "policy": "Menlo/asimov1-locomotion-0818"},
+    {"id": "reachy", "root": [0.0, 0.0], "colour": "#00EAFF",
+     "source": "verbs/out/reachy-wave.json", "verb": "wave", "rate": 1.0,
+     "policy": "rollout/wave"},
+    {"id": "microduck", "root": [0.42, 0.0], "colour": "#FF7357",
+     "source": "verbs/out/microduck-step.json", "verb": "step", "rate": 1.0,
+     "policy": "rollout/step"}
+  ],
+
+  "camera": {
+    "model": "spline",
+    "ease": "inout",
+    "keys": [
+      {"t": 0.0, "pos": [0.0, -3.0, 0.95],  "target": [0.0, -0.05, 0.45], "fov": 42},
+      {"t": 3.0, "pos": [0.0, -1.05, 0.46], "target": [0.0, 0.0, 0.26],   "fov": 40},
+      {"t": 6.0, "pos": [0.42, -0.78, 0.34],"target": [0.42, 0.0, 0.16],  "fov": 40},
+      {"t": 9.0, "pos": [0.0, -3.4, 0.90],  "target": [0.0, -0.05, 0.40],  "fov": 42},
+      {"t": 11.0,"pos": [0.0, -3.4, 0.90],  "target": [0.0, -0.05, 0.40],  "fov": 42}
+    ]
+  },
+
+  "beats": [
+    {"t": 0.0, "actor": "asimov",    "verb": "walk", "line": "Every step is a policy."},
+    {"t": 3.0, "actor": "reachy",    "verb": "wave", "line": "Every tilt is a rollout."},
+    {"t": 6.0, "actor": "microduck", "verb": "step", "line": "Every bend is a rollout."},
+    {"t": 9.0, "actor": "authority", "verb": "stand", "line": "An address is not a permission."}
+  ],
+
+  "stage": {
+    "ground": {"half": 1.8, "colour": "#6B5723"},
+    "backdrop": {"on": true, "half_x": 2.5, "height": 2.5, "y": 2.0, "colour": "#4D3D1A"},
+    "key": [0.40, -0.55, 0.73]
+  },
+
+  "overlay": {
+    "header": "robot:// — THE FLEET PERFORMS",
+    "caption": "{actor} · {verb} · {policy}",
+    "footer": "EVERY MOVE IS A TRACE"
+  },
+
+  "gates": {"luminance": 20, "contrast": 8, "motion": 0.5, "black_pct": 5},
+
+  "render": {
+    "command": "python agents/render_fleet_batches.py --scene github-pages/robots/fleet-performs.scene.json",
+    "offline": "C:/æ/github-pages/aipodcast_me/fleet-performs.mp4"
+  }
+}

@@ -78,6 +78,13 @@
     <div id="verbs"><div class="muted">select a robot</div></div>
   </section>
   <section>
+    <h2>Fleet</h2>
+    <div class="row">
+      <button id="doctor">doctor</button>
+      <button id="authority">authority</button>
+      <button id="ledger">ledger</button>
+    </div>
+    <div class="muted" id="fleetnote"></div>
     <h2>Address</h2>
     <div class="row">
       <select id="transport">
@@ -194,6 +201,22 @@ async function init() {
   });
 });
 document.getElementById('transport').addEventListener('change', () => {});
+[['doctor', 'doctor'], ['authority', 'fleet/authority'], ['ledger', 'fleet/ledger']].forEach(([id, raw]) => {
+  document.getElementById(id).addEventListener('click', async () => {
+    const r = await dispatch(raw);
+    show(r);
+    const note = document.getElementById('fleetnote');
+    if (id === 'doctor') {
+      note.textContent = r.ok
+        ? `ok · ${r.unregistered_dialects.length} unregistered dialect(s): ${r.unregistered_dialects.join(', ') || 'none'}`
+        : 'not ok';
+    } else if (id === 'authority') {
+      note.textContent = r.granted ? 'GRANTED' : 'grants nothing — reports the shape only';
+    } else {
+      note.textContent = `combined ${String(r.combined_sha256 || '').slice(0, 16)}`;
+    }
+  });
+});
 init().catch(e => {
   document.getElementById('out').textContent = 'bridge unreachable: ' + e +
     '\n\nStart it:  python C:/æ/agents/robot_bridge.py';

@@ -3873,6 +3873,28 @@ and Blender (review sheet only). Plugin `blender` remains disabled behind the
 unrelated `config_backends` admission error; Blender 5.3.0 + add-on v1.0.3 are
 installed and hash-verified but `blender.exe` is not on `PATH`.
 
+## 2026-11-24 — kænbæn 9:16 (single column)
+
+**Built.** `agents/kanban_mobile.py` reads `kanban-unified.json` read-only and
+emits `github-pages/kanban-mobile.html`. Five desktop lanes become scrollable
+chips; 466 cards become one thumb-scrollable stack; opening a card or
+`OPEN CONTROLS` reveals a bottom sheet with native status, evidence, source
+toggles and the content hash. No DB writes, no network calls, no external fonts.
+The desktop board now cross-links it (`9:16 MOBILE →`).
+
+**Measured.** 540×960; `ALL 466` chip = 466 DOM cards; `VERIFY` filter → 9
+cards; turning `tiny` off inside VERIFY → 2; card detail opens with
+`irl:audit:cuda-blueprint`; controls sheet shows `d8d0ab0f…` (that snapshot).
+After a concurrent writer grew Hermes to 466 cards, regenerated both surfaces:
+new content `6569c57aa0c39e3d`, `--check` OK.
+
+**Verdict drift is honest.** `fanin.py` moved from BLOCKED to **PASS**
+(`b30c966fff805a69`) because other agents resolved the flaky doctors — the gate
+did not change. `truth.json` was regenerated to match.
+
+**Remaining.** Not pushed; these are local github-pages artifacts. Blender's
+9:16 review sheet is still unbuilt.
+
 ## 102. pet: la transparencia ya estaba en el atlas; el fallo era la ruta (2026-11-24)
 
 **Medido antes de tocar nada:** `picoasimov-atlas.webp` es **1536×1872 con 91% de píxeles
