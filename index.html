@@ -216,6 +216,27 @@ img.support-card:hover{border-color:var(--gold);box-shadow:0 0 26px rgba(212,175
 :root[data-theme="day"] .scan{background:repeating-linear-gradient(0deg,rgba(0,0,0,.02) 0 1px,transparent 1px 3px)}
 :root[data-theme="day"] .vig{background:radial-gradient(ellipse at 50% 42%,transparent 45%,rgba(180,160,120,.16) 100%)}
 
+/* PÆGER GREEN: original Holomesh LCD glass, not a white-label identity. */
+.bar .theme-select{min-height:32px;max-width:100%;background:var(--frame);border:1px solid var(--line);
+ color:var(--ink);font:inherit;letter-spacing:.05em;padding:4px 7px;cursor:pointer}
+.bar .theme-select:focus-visible{outline:2px solid var(--neon);outline-offset:2px}
+@media(pointer:coarse){.bar .theme-select{min-height:44px}}
+:root[data-theme="paeger"]{color-scheme:light;--void:#a8c57b;--frame:#c7e397;--ink:#1a321b;
+ --muted:#304a28;--gold:#244820;--gold-hi:#1a321b;--neon:#285321;--cyan:#204f42;--purple:#4b3c56;
+ --magenta:#72243d;--line:#68894e;--grid-neon:rgba(26,50,27,.08);--grid-gold:rgba(26,50,27,.14);
+ background:linear-gradient(130deg,#c7e397,#a8c57b) fixed}
+:root[data-theme="paeger"] body{background:transparent}
+:root[data-theme="paeger"] #grid-gl{opacity:.055}
+:root[data-theme="paeger"] .vig{background:radial-gradient(ellipse at 50% 42%,transparent 45%,rgba(104,137,78,.18))}
+:root[data-theme="paeger"] .scan{background:repeating-linear-gradient(0deg,rgba(26,50,27,.022) 0 1px,transparent 1px 3px)}
+:root[data-theme="paeger"] :is(.log,.inrow,.reg-wrap,.rule,.door,.card,.screen,.facecover,.lpanel,.lpanel input){
+ background:rgba(199,227,151,.9);border-color:#68894e}
+:root[data-theme="paeger"] .herotext h1{text-shadow:none}
+:root[data-theme="paeger"] .door .ax{color:var(--cyan)}
+:root[data-theme="paeger"] .plaeyr-banner{background:var(--frame)}
+:root[data-theme="paeger"] .hint{opacity:1}
+:root[data-theme="paeger"] .dot{box-shadow:none}
+
 /* Plæyr: compact, opt-in cinema entrance. The real player stays hosted by Hugging Face. */
 .plaeyr-banner{margin:12px 0 0;border:1px solid var(--line);border-radius:12px;background:linear-gradient(115deg,rgba(0,255,157,.055),rgba(212,175,55,.045) 60%,var(--frame));overflow:hidden}
 .plaeyr-banner[open]{border-color:rgba(0,255,157,.42)}
@@ -247,7 +268,11 @@ img.support-card:hover{border-color:var(--gold);box-shadow:0 0 26px rgba(212,175
   <div class="bar">
     <span class="b1">&gt;_æ: OPENSOURCEWARE</span>
     <span class="live"><span class="dot"></span><span id="meshstate">estate loading</span></span>
-    <span><button id="theme-toggle" type="button">◐ theme</button>
+    <span><select id="theme-toggle" class="theme-select" aria-label="Homepage theme">
+        <option value="night">Night</option>
+        <option value="day">Day</option>
+        <option value="paeger">PÆGER GREEN 📟</option>
+      </select>
       <button id="label-open" type="button" title="white-label this surface with your own mark">◈ white-label</button></span>
   </div>
   <div class="lpanel" id="lpanel" role="dialog" aria-label="white-label this surface" hidden>
@@ -489,12 +514,23 @@ img.support-card:hover{border-color:var(--gold);box-shadow:0 0 26px rgba(212,175
 <script>
 (function(){'use strict';
 function $(id){return document.getElementById(id)}
-var _theme='night';
+var _theme='night', _tt=$('theme-toggle');
+var THEME_COLORS={night:'#050505',day:'#f5f2ea',paeger:'#a8c57b'};
 try{_theme=localStorage.getItem('ae-theme')||'night'}catch(e){}
-function applyTheme(t){document.documentElement.setAttribute('data-theme',t);try{localStorage.setItem('ae-theme',t)}catch(e){}}
+function applyTheme(t){
+  if(!Object.prototype.hasOwnProperty.call(THEME_COLORS,t))t='night';
+  _theme=t;
+  document.documentElement.setAttribute('data-theme',t);
+  var meta=document.querySelector('meta[name="theme-color"]');
+  if(meta)meta.setAttribute('content',THEME_COLORS[t]);
+  if(_tt)_tt.value=t;
+  try{localStorage.setItem('ae-theme',t)}catch(e){}
+}
 applyTheme(_theme);
-var _tt=$('theme-toggle');if(_tt)_tt.addEventListener('click',function(){
-  _theme=(_theme==='night')?'day':'night';applyTheme(_theme);tickPush('theme → '+_theme,'')});
+if(_tt)_tt.addEventListener('change',function(){
+  applyTheme(_tt.value);
+  tickPush('theme → '+_tt.options[_tt.selectedIndex].textContent.trim(),'');
+});
 
 /* ── white-label: the visitor wears the surface with their own mark ──
    Nothing defaults to æ. An empty glyph restores the institutional mark. */

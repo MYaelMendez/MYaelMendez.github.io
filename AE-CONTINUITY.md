@@ -4187,3 +4187,10 @@ Ahora el caret es solo `>_` y el campo completa. Verificado tras el fix.
 - Verified source read-back: banner markup, lazy iframe wiring, unload-on-close, existing `heroPet`, original `moh-masterpiece-916.mp4`, console and three tickers present.
 - GitHub Pages run `47568383478` was `in_progress` at inspection; public homepage returned the **previous** page (the banner was absent). Deployment and embedded browser interactions were not yet verified at this checkpoint.
 - This change does not touch the independent OpenAI Site or transfer session authority. It is a homepage access point to a separate existing player.
+
+## 2026-12-06 · PÆGER GREEN homepage theme candidate
+
+- Surface: GitHub Pages root `index.html`, based on `gh-pages` revision `0926adf6f1990f4a77890a8c48a81bdff3b3aea7`; fetched baseline matched the live HTML.
+- The theme picker retains Night (default) and Day, and adds the optional PÆGER GREEN preset with Holomesh LCD stops `#C7E397` and `#A8C57B` at 130°, ink `#1A321B` and border/shadow color `#68894E`. Theme selection stays in the browser and is independent of white-label identity.
+- Checks: JavaScript selection, stored preference, invalid/blocked storage fallback and theme-color metadata checked with Node. Browser rendering and post-deployment checks remain pending. No deployment or provider action performed.
+- Owner approval: “Publish the theme.” Scope: PÆGER GREEN on the GitHub Pages homepage only.
