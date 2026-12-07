@@ -4223,3 +4223,9 @@ Ahora el caret es solo `>_` y el campo completa. Verificado tras el fix.
 - Reuses the public Institute `aeee-lab/lab/home/space/` deployment as the sole embed and full-screen destination. The homepage does not mirror atlas data or pin a release. The upstream code fetches the Yæl and Institute atlas files without caching. There is no chat synchronization or new authority.
 - The frame mounts only on open and unmounts on collapse. The separate full-screen link works without JS. No private Studio atlas, local draft, or uploaded zip is included. Mobile/WebGL performance depends on the upstream app and the device.
 - Source and mount/unmount logic checked before publication. Pages and interaction verification are separate from this commit.
+
+## 2026-12-07 · Intentional first line and Faithful Cushion
+
+- Add one public read-only intent: `æ:///ver/filmreel-001`. The share URL loads the existing homepage with `#intent=ver/filmreel-001`, shows the allowlisted æ TV CH 23 destination, and performs no auto-navigation or provider execution. Existing console, theme, estate, ticker and GitHub TV stay independent.
+- Faithful Cushion: collapsed by default and silent until a play gesture. Matthew 6:9–13 in German (Lutherbibel 1912) and the five languages already in the æ selector (EN, ES, PT, FR, 中文); each language's own public-domain edition and eSpeak NG recording are identified in `assets/faithful-cushion/prayers.json`. Native controls, static transcript, stop and reduced-motion support. No voice or tracking requests at runtime.
+- Preview checks: Chrome started all six local MP3s unmuted on Recite; unknown command was rejected and the exact command resolved without leaving the homepage. Existing site dependencies outside the preview are unchanged. iPhone playback of this new rail is not yet attested.
