@@ -10,8 +10,15 @@ LAYER = ["public", "published", "operator", "custody"]
 
 sm = json.loads((ROOT / "surface-manifest.json").read_text(encoding="utf-8"))
 cats = [c["id"] for c in sm["categories"]]
+# An explicit x reserves a lane outside the combined personal/Institute grid.
+cat_x = {c["id"]: c.get("atlas_x", i) for i, c in enumerate(sm["categories"], 1)}
+if any(type(x) is not int or x < 1 for x in cat_x.values()) or len(set(cat_x.values())) != len(cat_x):
+    raise ValueError("Atlas categories need distinct positive integer x coordinates")
 
-def x_of(cat): return (cats.index(cat) + 1) if cat in cats else len(cats) + 1
+def x_of(cat):
+    if cat in cat_x:
+        return cat_x[cat]
+    return next(x for x in range(len(cats) + 1, max(cat_x.values(), default=0) + 2) if x not in cat_x.values())
 def authority(s):
     if "layer" in s: return max(0, min(3, int(s["layer"])))
     cat = s.get("category", "")
