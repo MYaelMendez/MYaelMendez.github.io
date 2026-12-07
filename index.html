@@ -285,12 +285,62 @@ img.support-card:hover{border-color:var(--gold);box-shadow:0 0 26px rgba(212,175
 .space-module iframe{display:block;width:100%;height:clamp(430px,74vh,760px);border:1px solid var(--line);border-radius:6px;margin-bottom:10px;background:#080c09}
 .space-module .space-link{display:inline-flex;align-items:center;min-height:44px;color:var(--cyan);font-size:12px}
 .space-module .space-meta{font-size:11px;color:var(--muted);line-height:1.55;margin:0 0 9px}
+/* First-line intent and opt-in rails; reuse existing theme colors. */
+.ih-first{order:-2;display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap;border-bottom:1px solid var(--line);font-size:clamp(.77rem,2.8vw,1rem);min-height:44px}
+.ih-first a,.ih-inner a{color:var(--gold);text-decoration:underline;text-underline-offset:.18em}.ih-first a{padding:.55rem 0}.ih-first span{color:var(--ink)}
+.ih-result{border-bottom:1px solid var(--line);padding:.55rem 0;color:var(--ink);font-size:.8rem}.ih-result[hidden],.ih-first [hidden]{display:none}
+.ih-details{border-bottom:1px solid var(--line);font-size:.8rem;color:var(--ink)}
+.ih-details summary{color:var(--gold);cursor:pointer;padding:.6rem 0}.ih-inner{padding:.25rem 0 .75rem;display:grid;align-items:center;justify-items:start;gap:.5rem}
+.ih-inner label{font-weight:700}.ih-inner form{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;width:100%}
+.ih-inner input,.ih-inner select,.ih-inner button{border:1px solid var(--line);min-height:38px;padding:.45rem .6rem;background:var(--frame);color:var(--ink);font:inherit}
+.ih-inner input{width:min(100%,20rem);font-size:16px}.ih-inner button{cursor:pointer}.ih-inner button:disabled{opacity:.55;cursor:default}
+.ih-meta,.ih-verses{line-height:1.6}.ih-verses p{margin:.45rem 0}.ih-inner audio{width:min(100%,23rem)}
+.ih-rail{width:100%;overflow:hidden;border-block:1px solid var(--line);padding:.5rem 0;color:var(--ink);line-height:1.65}
+.ih-rail.rolling span{display:inline-block;white-space:nowrap;animation:ih-drift 14s linear infinite}
+@keyframes ih-drift{0%,12%{transform:translateX(0)}100%{transform:translateX(-100%)}}
+@media(prefers-reduced-motion:reduce){.ih-rail.rolling span{white-space:normal;animation:none}}
 </style>
 </head>
 <body>
 <canvas id="grid"></canvas>
 <div class="scan"></div><div class="vig"></div>
 <div class="wrap">
+
+  <!-- Intentional home: finite, read-only routes. No automatic navigation. -->
+  <div class="ih-first" aria-label="First intention">
+    <a href="#intent=ver/filmreel-001"><b>æ:///ver/filmreel-001</b> <span>Watch Film Reel 001</span></a>
+    <a id="ih-watch" href="https://commandprompt-ae.static.hf.space/tv.html?ch=23">Open in æ TV</a>
+  </div>
+  <p id="ih-result" class="ih-result" role="status" hidden></p>
+  <details class="ih-details" id="ih-cushion">
+    <summary>Faithful Cushion</summary>
+    <div class="ih-inner">
+      <p class="ih-meta">The Lord’s Prayer · no autoplay. German uses Lutherbibel 1912; every other edition is named.</p>
+      <label for="ih-language">Language</label>
+      <select id="ih-language" disabled><option>Deutsch</option></select>
+      <button id="ih-recite" type="button" disabled>Recite</button>
+      <button id="ih-stop" type="button">Stop</button>
+      <button id="ih-motion" type="button" aria-pressed="false">Freeze ticker</button>
+      <div class="ih-rail" id="ih-rail" aria-hidden="true"><span id="ih-track"></span></div>
+      <audio id="ih-audio" controls preload="none" aria-label="Lord’s Prayer audio"></audio>
+      <p id="ih-note" class="ih-meta" role="status"></p>
+      <details><summary>Read the prayer</summary><div id="ih-verses" class="ih-verses"></div></details>
+      <a id="ih-source" href="https://ebible.org/deu1912/MAT06.htm" target="_blank" rel="noopener">Lutherbibel 1912 · Matthew 6:9–13</a>
+    </div>
+  </details>
+  <details class="ih-details" id="ih-codemode">
+    <summary>Code Mode</summary>
+    <div class="ih-inner">
+      <form id="ih-code">
+        <label for="ih-command">Intent</label>
+        <input id="ih-command" type="text" maxlength="120" autocomplete="off" spellcheck="false" placeholder="æ:///ver/filmreel-001">
+        <button type="submit">Resolve</button>
+      </form>
+      <p class="ih-meta">Read-only. Resolving shows the destination; you decide whether to open it.</p>
+      <a href="/aipodcast_me/code-mode.html">aiPODCAST.me · Code Mode</a>
+    </div>
+  </details>
+  <script type="module" src="/assets/intentional-home.mjs"></script>
 
   <div class="bar">
     <span class="b1">&gt;_æ: OPENSOURCEWARE</span>
