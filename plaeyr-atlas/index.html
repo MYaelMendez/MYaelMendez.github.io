@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0a110a"><title>PLÆYR · æ://space Atlas</title>
+<style>
+:root{color-scheme:dark;--ink:#e2edcf;--dim:#adbd9a;--p:#bad090;--line:#3a5135;--bg:#0a130a}
+*{box-sizing:border-box}body{margin:0;background:#060b07;color:var(--ink);font:15px/1.42 system-ui,sans-serif;padding:10px}main{max-width:620px;margin:auto;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:9px}a{color:var(--p)}
+header{display:flex;align-items:center;justify-content:space-between;gap:5px;min-height:38px;white-space:nowrap;color:var(--p);font:700 10px ui-monospace,monospace;padding:0 6px}
+.map{position:relative;border:1px solid #59724c;border-radius:12px;overflow:hidden;background:#0b170e;min-height:320px;height:clamp(320px,53dvh,525px)}
+canvas{display:block;width:100%;height:100%;touch-action:pan-y}.cap{position:absolute;top:10px;left:11px;right:11px;pointer-events:none}h1{margin:2px 0;color:#e3f0cb;font-size:clamp(23px,7vw,39px);letter-spacing:-.045em;line-height:1.1}.e{color:var(--p);font:700 10px ui-monospace,monospace;letter-spacing:.12em}.legend{position:absolute;bottom:8px;left:9px;right:9px;display:flex;flex-wrap:wrap;gap:8px;font-size:10px;pointer-events:none;color:var(--dim)}.legend b{color:var(--p)}.legend .i{color:#74c9c7}
+.rail{display:grid;grid-template-columns:62px 1fr 40px;gap:6px;align-items:center;margin:3px 0;font-size:12px;min-height:37px}input[type=range]{width:100%;min-width:0;accent-color:var(--p);height:34px}output{color:var(--p)}
+input[type=search],select,button{min-height:44px;font:inherit;color:var(--ink);border:1px solid var(--line);border-radius:7px;background:#152013;padding:5px 8px}select,input[type=search]{width:100%;min-width:0;font-size:16px}button{cursor:pointer;font-size:12px}button:hover,button[aria-pressed=true]{background:var(--p);color:#10180b}button:disabled{opacity:.6;cursor:default}:focus-visible{outline:2px solid #f4ca86;outline-offset:2px}.controls{padding:3px 2px}.row{display:flex;gap:5px;flex-wrap:wrap}.row>*{flex:1}.find{display:grid;grid-template-columns:1fr minmax(98px,.5fr);gap:5px;margin:6px 0}.nodes{max-height:145px;overflow:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:2px}.nodes button{text-align:left;overflow-wrap:anywhere}.status,.fine{font-size:11px;color:var(--dim);margin:5px}
+#detail{border:1px solid #5c7550;border-radius:8px;padding:9px;margin:7px 0;background:#101b0e}#detail h2{margin:0;font-size:18px}#detail p{margin:5px 0}#detail [data-k]{font:700 11px ui-monospace,monospace;color:var(--p)}#send{margin-top:9px;border-top:1px solid var(--line);padding-top:8px}#send summary{cursor:pointer;color:var(--p);padding:9px 0}#send textarea{width:100%;min-height:60px;font:16px system-ui,sans-serif;border-radius:8px;background:#0b140b;color:var(--ink);padding:8px;border:1px solid var(--line);resize:vertical}#send label{display:block;margin:7px 0 4px}#replyText{white-space:pre-wrap;overflow-wrap:anywhere}
+#detail dd{margin:0 0 5px;overflow-wrap:anywhere}.action{display:inline-flex;min-height:44px;align-items:center;padding:0 7px}
+</style></head><body><main>
+<header><span>📟 PLÆYR · æ://space · RAW</span><span id="engine">LOADING</span></header>
+<div class="map"><canvas id="map" aria-label="Projection of source atlas nodes. Use the node list for keyboard selection."></canvas><div class="cap"><div class="e">👁️🌴👁️ · ONE ATLAS / TWO ESTATES</div><h1>Bring it into view.</h1></div><div class="legend"><b>● YÆL</b><b class="i">● Institute</b><span>Drag to orbit · tap a node</span></div></div>
+<div class="controls">
+<div class="rail"><label for="axis">æ rotate</label><input id="axis" type="range" min="-180" max="180" value="0"><output id="aText">0°</output></div>
+<div class="rail"><label for="yaw">Camera</label><input id="yaw" type="range" min="-180" max="180" value="-17"><output id="yText">−17°</output></div>
+<div class="row"><button type="button" id="reset">Atlas overview</button><button type="button" disabled id="focus" aria-pressed="false">🔬 Focus node</button></div>
+<div class="find"><input id="search" type="search" placeholder="Find a node" aria-label="Find a node"><select id="estate" aria-label="Estate"><option value="">Both estates</option><option>YÆL</option><option>Institute</option></select></div>
+<p class="status" id="state" role="status">Loading atlas snapshot…</p>
+<div id="nodes" class="nodes" aria-label="Atlas nodes"></div>
+</div>
+<section id="detail" hidden aria-labelledby="title"><div class="e">🔬 INSPECT NODE</div><h2 id="title"></h2><p id="desc"></p><dl>
+<dt data-k>ADDRESS · x : y : z : æ</dt><dd id="coords"></dd><dt data-k>ESTATE / CATEGORY</dt><dd id="where"></dd><dt data-k>DECLARED ACCESS / AUTHORITY CLASS</dt><dd id="authority"></dd><dt data-k>EVIDENCE</dt><dd>Source atlas entry. No permissions tested or granted.</dd></dl>
+<div class="row"><a class="action" id="open" target="_blank" rel="noopener noreferrer">Open original ↗</a><a class="action" id="source" target="_blank" rel="noopener noreferrer">Source data ↗</a><button type="button" id="receipt">Save inspection receipt</button><button type="button" id="share">Copy node link</button></div><output id="saved" role="status"></output>
+<details id="send"><summary>🧮 æbacus · Agent Connect</summary>
+<p class="fine">Choose an adapter and review the node and camera snapshot before you copy it. No agent is connected. Nothing is sent automatically.</p>
+<form id="handoffForm">
+<label for="agent">Agent</label><select id="agent"><option value="openclaw">OpenClaw</option><option value="hermes">Hermes Agent</option><option value="codex">Codex</option><option value="opencode">OpenCode</option></select>
+<a class="action" id="agentDocs" target="_blank" rel="noopener noreferrer">Agent setup ↗</a>
+<label for="ask">Your review request</label><textarea id="ask" maxlength="500" required></textarea>
+<button type="submit">Prepare node brief</button>
+</form>
+<div id="reviewPanel" hidden><label for="brief">Read before sharing</label><textarea id="brief" readonly rows="6"></textarea>
+<div class="row"><button type="button" id="copy">Copy brief</button><button type="button" id="briefFile">Download brief</button></div>
+<label for="reply">Optional JSON reply</label><textarea id="reply" maxlength="12000"></textarea><button type="button" id="verify">Check reply</button><p id="replyText"></p></div>
+<output id="witness" role="status"></output></details>
+</section>
+<p class="fine">Read-only snapshot · 2026-12-08 · <a href="https://github.com/MYaelMendez/MYaelMendez.github.io/tree/gh-pages/plaeyr-atlas">Forkable source ↗</a> · <a href="https://lutheraninstitute.github.io/aeee-lab/lab/home/space/">Original æ://space LAB ↗</a></p>
+</main><script type="module" src="app.js"></script></body></html>
