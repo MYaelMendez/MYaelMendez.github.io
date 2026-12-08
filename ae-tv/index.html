@@ -1,0 +1,174 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101712"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="description" content="La portada 🦞, radio de Minnesota, æCiudad y æArc. Un pager Diva que nunca hace scroll. 🦀 Molt: tu propio æ TV."><meta property="og:type" content="website"><meta property="og:title" content="æ TV · 23 canales en vivo"><meta property="og:description" content="La portada 🦞, radio de Minnesota, æCiudad y æArc. Un pager Diva que nunca hace scroll. 🦀 Molt: tu propio æ TV."><meta property="og:url" content="https://myaelmendez.github.io/ae-tv/"><meta property="og:image" content="https://myaelmendez.github.io/ae-tv/og-tv.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="æ TV · 23 canales en vivo"><meta name="twitter:description" content="La portada 🦞, radio de Minnesota, æCiudad y æArc. Un pager Diva que nunca hace scroll. 🦀 Molt: tu propio æ TV."><meta name="twitter:image" content="https://myaelmendez.github.io/ae-tv/og-tv.png"><title>æ TV · la parrilla completa</title><style>
+/* ═══ æ TV — DIVA VIEWPORT ═══ Every live æ world is a channel. One frame, 100vw × 100dvh, never scrolls.
+   PILA: screen + now/next + remote · DÍPTICO: screen | guide + remote · TRÍPTICO: guide | screen | now + remote */
+:root{--lcd:#bdd999;--ink:#1d321d;--glow:65;--deep:#0a130c;--bezel2:#2b3a2e;
+  --lcd2:color-mix(in srgb,var(--lcd) 86%,#000);--hi:color-mix(in srgb,var(--lcd) 70%,#fff);--dim:color-mix(in srgb,var(--ink) 62%,var(--lcd));--mono:"JetBrains Mono","SF Mono",ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}[hidden]{display:none!important}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;background:#050805}
+body{font:700 14px/1.35 var(--mono);color:var(--ink)}
+.frame{container-type:size;position:relative;width:100vw;height:100vh;height:100dvh;overflow:hidden;--u:min(1cqw,calc(.5625cqh));
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+  background:radial-gradient(90% 45% at 50% 0%,var(--bezel2),transparent 70%),linear-gradient(145deg,#253328,#0d130f);
+  display:grid;gap:calc(2.2*var(--u));padding-bottom:env(safe-area-inset-bottom);
+  grid-template-columns:minmax(0,1fr);grid-template-rows:calc(6.4*var(--u)) minmax(0,1.5fr) minmax(0,1fr) auto calc(6.4*var(--u));
+  grid-template-areas:"top" "screen" "guide" "remote" "bot"}
+.tk.top{grid-area:top}.tk.bot{grid-area:bot}#tv{grid-area:screen}#guide{grid-area:guide}.remote{grid-area:remote}
+#tv,#guide,.remote{margin:0 calc(3*var(--u))}
+/* GLASS */
+.glass{position:relative;min-height:0;min-width:0;overflow:hidden;display:grid;grid-template-rows:auto minmax(0,1fr);gap:calc(1.6*var(--u));padding:calc(2.4*var(--u));
+  border:calc(1.6*var(--u)) solid var(--deep);border-radius:calc(4*var(--u));color:var(--ink);
+  background:radial-gradient(120% 80% at 30% 15%,var(--hi),transparent 60%),linear-gradient(180deg,var(--lcd),var(--lcd2));
+  box-shadow:0 0 0 calc(.6*var(--u)) var(--bezel2),inset 0 0 calc(var(--glow)*.35px) #fff8,0 0 calc(var(--glow)*.3px) color-mix(in srgb,var(--lcd) 45%,transparent),inset 0 calc(.6*var(--u)) calc(2.4*var(--u)) color-mix(in srgb,var(--ink) 35%,transparent)}
+.glass::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+  background:repeating-linear-gradient(0deg,color-mix(in srgb,var(--ink) 5%,transparent) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,color-mix(in srgb,var(--ink) 4%,transparent) 0 1px,transparent 1px 3px)}
+.status{display:flex;align-items:center;gap:calc(1.4*var(--u));font:800 calc(3*var(--u))/1 var(--mono);text-transform:uppercase;white-space:nowrap;min-width:0}
+.status .cnt{overflow:hidden;text-overflow:ellipsis;min-width:0}
+.vp{margin-left:auto;padding:calc(.5*var(--u)) calc(1*var(--u));border:calc(.35*var(--u)) solid var(--ink);font-size:.78em}
+.sig{display:flex;align-items:flex-end;gap:calc(.35*var(--u));height:calc(3*var(--u))}.status>.sig:nth-child(2){margin-left:auto}
+.sig i{width:calc(1.1*var(--u));background:var(--ink)}.sig i:nth-child(1){height:30%}.sig i:nth-child(2){height:52%}.sig i:nth-child(3){height:76%}.sig i:nth-child(4){height:100%}
+.batt{position:relative;width:calc(3*var(--u));height:calc(3*var(--u));border:calc(.45*var(--u)) solid var(--ink);display:grid;place-items:center;cursor:pointer;background:none;color:inherit}
+.batt::before{content:"";width:calc(1.2*var(--u));height:calc(1.2*var(--u));background:var(--ink)}.batt::after{content:"";position:absolute;inset:calc(-2.6*var(--u))}
+/* SCREEN: the channel is live, interactive, one iframe at a time */
+.tube{position:relative;min-height:0;background:#000;border:calc(.5*var(--u)) solid var(--ink);border-radius:calc(1.6*var(--u));overflow:hidden}
+.tube iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
+.snow{position:absolute;inset:0;z-index:3;pointer-events:none;opacity:0;background:repeating-radial-gradient(circle at 17% 32%,#fff 0 1px,#000 1px 2px),repeating-linear-gradient(0deg,#ccc 0 1px,#111 1px 3px);background-size:7px 5px,100% 3px;mix-blend-mode:screen}
+.snow.on{animation:snow .55s steps(7) forwards}@keyframes snow{0%{opacity:1;background-position:0 0}50%{opacity:.9;background-position:13px 7px}100%{opacity:0;background-position:3px 11px}}
+.osd{position:absolute;z-index:4;top:calc(2*var(--u));right:calc(2*var(--u));text-align:right;pointer-events:none;color:var(--lcd);font:900 calc(7*var(--u))/1 var(--mono);text-shadow:0 0 6px #000,0 0 2px #000;opacity:0;transition:opacity .25s}
+.osd small{display:block;font-size:.38em;letter-spacing:.06em;margin-top:.3em}.osd.on{opacity:1}
+.edge{position:absolute;z-index:5;left:0;right:0;height:calc(7*var(--u));touch-action:none}.edge.t{top:0}.edge.b{bottom:0}
+.card{position:absolute;inset:0;display:grid;place-content:center;gap:calc(2*var(--u));text-align:center;color:var(--lcd);padding:calc(4*var(--u));font:800 calc(3.4*var(--u))/1.4 var(--mono)}
+.card b{font-size:calc(14*var(--u));line-height:1}
+/* GUIDE: the full lineup */
+.list{min-height:0;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none;display:grid;align-content:start;gap:calc(.8*var(--u));touch-action:pan-y}
+.list::-webkit-scrollbar{display:none}
+.row{scroll-snap-align:start;display:grid;grid-template-columns:calc(7*var(--u)) calc(5*var(--u)) minmax(0,1fr);align-items:center;gap:calc(1.4*var(--u));padding:calc(1.2*var(--u)) calc(1.4*var(--u));border-radius:calc(.9*var(--u));cursor:pointer;min-height:44px;border:calc(.35*var(--u)) solid transparent}
+.row .n{font:900 calc(4*var(--u))/1 var(--mono)}.row .e{font-size:calc(4*var(--u));filter:grayscale(1) contrast(1.2)}
+.row .t{display:grid;min-width:0}.row .t b{font:900 calc(3.3*var(--u))/1.15 var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.row .t span{font:700 calc(2.6*var(--u))/1.25 var(--mono);color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row:hover{border-color:var(--ink)}.row.on{background:var(--ink);color:var(--lcd)}.row.on .t span{color:var(--lcd)}.row.on .e{filter:grayscale(1) invert(1)}
+.grp{font:900 calc(2.6*var(--u))/1 var(--mono);letter-spacing:.1em;color:var(--dim);padding:calc(1.4*var(--u)) calc(1.4*var(--u)) calc(.4*var(--u));scroll-snap-align:start}
+#guide{grid-template-rows:auto minmax(0,1fr) auto}#molt{min-height:44px}
+.card audio{margin-top:calc(1*var(--u))}
+/* NOW panel (tríptico only) */
+#now{display:none}
+#now .body{display:grid;align-content:start;gap:calc(2*var(--u))}
+.big{font:900 calc(9*var(--u))/1 var(--mono);letter-spacing:-.04em;overflow-wrap:anywhere}.desc{font:700 calc(3.4*var(--u))/1.45 var(--mono)}.route{font:700 calc(2.8*var(--u))/1.4 var(--mono);color:var(--dim);overflow-wrap:anywhere}
+.btn{background:none;border:calc(.45*var(--u)) solid var(--ink);color:inherit;border-radius:calc(1*var(--u));padding:calc(2*var(--u)) calc(2.4*var(--u));text-decoration:none;font:800 calc(2.8*var(--u))/1 var(--mono);min-height:44px;display:inline-flex;align-items:center;cursor:pointer}
+/* REMOTE */
+.remote{display:grid;grid-template-columns:repeat(5,1fr);gap:calc(1.8*var(--u))}
+.remote button,.remote a{font:800 calc(4.2*var(--u))/1 var(--mono);color:color-mix(in srgb,var(--lcd) 82%,#000 0%);background:linear-gradient(180deg,#24382a,#16231a);border:1px solid #657866;border-bottom-width:calc(.9*var(--u));border-radius:calc(3.2*var(--u));min-height:max(44px,calc(11*var(--u)));cursor:pointer;display:grid;place-items:center;text-decoration:none}
+.remote button small,.remote a small{font-size:.5em;display:block;margin-top:.25em;letter-spacing:.06em}
+.remote button:active{transform:translateY(calc(.5*var(--u)));border-bottom-width:1px}
+.remote .pw{color:var(--deep);background:var(--lcd)}
+/* TICKERS */
+.tk{overflow:hidden;display:flex;align-items:center;white-space:nowrap;background:var(--deep);color:color-mix(in srgb,var(--lcd) 82%,#000 0%);font:800 calc(2.6*var(--u))/1 var(--mono);letter-spacing:.06em;text-transform:uppercase}
+.tk>span{display:inline-block;padding-left:100%;animation:tick var(--d,40s) linear infinite}.tk.bot{--d:70s}
+.tk b{color:var(--hi)}.tk i{font-style:normal;padding:0 1.1em;opacity:.55}.tk.paused>span{animation-play-state:paused}
+@keyframes tick{to{transform:translateX(-100%)}}
+@media (prefers-reduced-motion:reduce){.tk>span{animation:none;padding-left:2em}.snow.on{animation:none}}
+button:focus-visible,a:focus-visible,.row:focus-visible{outline:3px solid #f9ac59;outline-offset:2px}
+
+/* DÍPTICO */
+@media (min-aspect-ratio:2/3) and (max-aspect-ratio:6/5) and (min-width:600px){
+  .frame{--u:min(.56cqw,calc(.42cqh));grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);grid-template-rows:calc(5*var(--u)) minmax(0,1fr) auto calc(5*var(--u));
+    grid-template-areas:"top top" "screen guide" "screen remote" "bot bot"}
+  #tv{margin-right:0}#guide,.remote{margin-left:0}
+}
+/* TRÍPTICO */
+@media (min-aspect-ratio:6/5){
+  .frame{--u:min(.34cqw,calc(.74cqh));grid-template-columns:minmax(0,.9fr) minmax(0,2.2fr) minmax(0,.9fr);grid-template-rows:calc(5*var(--u)) minmax(0,1fr) auto calc(5*var(--u));
+    grid-template-areas:"top top top" "guide screen now" "guide screen remote" "bot bot bot";column-gap:calc(3*var(--u))}
+  #guide{margin-right:0}#tv{margin:0}.remote{margin-left:0;grid-template-columns:repeat(3,1fr)}
+  #now{display:grid;grid-area:now;margin-right:calc(3*var(--u))}
+}
+@media (min-aspect-ratio:6/5) and (max-height:500px){.frame{--u:min(.3cqw,calc(.95cqh))}#now .desc{display:none}}
+
+/* MAXIMIZE: double-tap the screen's status line or press ⛶ */
+.frame.max{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important;grid-template-areas:"screen"!important;padding:0}
+.frame.max>:not(#tv):not(.toast){display:none!important}.frame.max #tv{margin:0;border-radius:0;border-width:0}
+/* CHARGER */
+html.carga .glass{animation:backlight .7s steps(6,end)}@keyframes backlight{0%{filter:brightness(.25) saturate(.3)}35%{filter:brightness(1.35)}55%{filter:brightness(.6)}100%{filter:none}}
+.toast{position:absolute;left:50%;top:18%;transform:translate(-50%,-50%) scale(.9);z-index:60;pointer-events:none;opacity:0;font:800 max(13px,calc(3.4*var(--u)))/1 var(--mono);letter-spacing:.06em;padding:calc(2.6*var(--u)) calc(3.4*var(--u));background:var(--deep);color:var(--lcd);border:calc(.6*var(--u)) solid var(--lcd);border-radius:4px;white-space:nowrap;transition:opacity .2s,transform .2s}
+.toast.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+</style></head><body>
+<div class="frame" id="frame">
+  <div class="tk top" id="tkTop"><span id="tkNow"></span></div>
+
+  <section class="glass" id="tv" aria-label="Pantalla">
+    <div class="status" id="tvStatus"><span class="cnt" id="chLabel">æ TV · CH 01</span><span class="vp" id="vp">PILA</span><span class="sig"><i></i><i></i><i></i><i></i></span><button class="batt" id="batt" aria-label="Cargar otro cristal LCD"></button></div>
+    <div class="tube" id="tube"><div class="card" id="off"><b>æ TV</b>Pulsa ⏻ o elige un canal.<br>Cada canal es un mundo æ en vivo.</div><div class="card" id="radio" hidden><b id="raE">📻</b><span id="raN"></span><span id="raQ" style="opacity:.75"></span><audio id="raA" controls preload="none" style="width:100%"></audio></div><div class="snow" id="snow"></div><div class="osd" id="osd"></div><div class="edge t" id="edgeT"></div><div class="edge b" id="edgeB"></div></div>
+  </section>
+
+  <section class="glass" id="guide" aria-label="Guía de canales">
+    <div class="status"><span class="cnt" id="guideLabel">GUÍA · 23 CANALES</span><span class="sig"><i></i><i></i><i></i><i></i></span></div>
+    <div class="list" id="list" role="listbox" aria-label="Canales"></div>
+    <a class="btn" id="molt" href="https://huggingface.co/spaces/CommandPrompt/ae?duplicate=true" target="_top" rel="noopener" style="justify-content:center">🦀 MOLT · TU PROPIO æ TV</a>
+  </section>
+
+  <section class="glass" id="now" aria-label="Ahora">
+    <div class="status"><span class="cnt">AHORA · EN VIVO</span><span class="sig"><i></i><i></i><i></i><i></i></span></div>
+    <div class="body"><div class="big" id="nowName"></div><div class="desc" id="nowDesc"></div><div class="route" id="nowRoute"></div><div><a class="btn" id="nowOpen" target="_blank" rel="noopener">ABRIR ↗</a></div></div>
+  </section>
+
+  <div class="remote">
+    <button class="pw" id="pw" aria-label="Encender">⏻<small>POWER</small></button>
+    <button id="up" aria-label="Canal siguiente">▲<small>CH+</small></button>
+    <button id="dn" aria-label="Canal anterior">▼<small>CH−</small></button>
+    <button id="last" aria-label="Canal anterior visto">↺<small>ÚLTIMO</small></button>
+    <button id="mx" aria-label="Pantalla completa">⛶<small>LLENO</small></button>
+  </div>
+
+  <div class="tk bot" id="tkBot"><span><b>CONTROL</b><i>◆</i>▲▼ O DESLIZA ↕ EN EL BORDE DE LA PANTALLA = CAMBIAR CANAL<i>◆</i>TECLAS 0–9 = SINTONIZAR · ←→ = CANAL<i>◆</i>DOBLE TOQUE EN LA BARRA = PANTALLA LLENA<i>◆</i>▣ = OTRO CRISTAL<i>◆</i>?ch=3 ENLAZA UN CANAL<i>◆</i>CADA CANAL ES UN SPACE PÚBLICO: TOCA Y JUEGA DENTRO<i>◆</i>#OSW · OPENSOURCEWARE<i>◆</i>HUMAN://ROOT · CONTEXT MAY PROPAGATE; AUTHORITY DOES NOT.</span></div>
+  <div class="toast" id="toast"></div>
+</div>
+<script>
+(()=>{"use strict";const $=id=>document.getElementById(id),H=document.documentElement,frame=$("frame"),p2=n=>String(n).padStart(2,"0");
+const S=(o,n)=>`https://${o}-${n}.static.hf.space/index.html`,P=(o,n)=>`https://huggingface.co/spaces/${o}/${n}`;
+// The lineup: every public, static æ world. [group, emoji, name, what's on, embed, page]
+// The lineup lives in canales.json (🦀 molt: edit that one file). This copy is the fallback. [group, emoji, name, what's on, embed, page, audio]
+let CH=[["PORTADA", "🦞", "Why the lobster emojis?", "CLI🏪LLC · la portada, en autoplay sin sonido", "https://www.youtube.com/embed/en6Ls_7XCzU?playsinline=1&autoplay=1&mute=1", "https://youtu.be/en6Ls_7XCzU", ""], ["CINE", "📺", "PLÆYR · Enquiridión", "Teología.ai · cuatro películas 9:16 selladas", "https://teologia-plaeyr.static.hf.space/index.html", "https://huggingface.co/spaces/Teologia/plaeyr", ""], ["CINE", "🎬", "PLÆYR", "Rust × WASM dibuja cada píxel", "https://commandprompt-plaeyr.static.hf.space/index.html", "https://huggingface.co/spaces/CommandPrompt/plaeyr", ""], ["CINE", "🏙️", "æCiudad · Seúl", "Ciudades por receta en Rust/WASM", "https://commandprompt-plaeyr.static.hf.space/files/city.html", "https://huggingface.co/spaces/CommandPrompt/plaeyr", ""], ["CINE", "🧠", "æArc · el vado", "Agentes con autoridad æ0–æ3 y recibos", "https://commandprompt-plaeyr.static.hf.space/files/arc.html", "https://huggingface.co/spaces/CommandPrompt/plaeyr", ""], ["CINE", "📜", "ScrollGenius 3000", "Teleprompter para la voz de los films 9:16", "https://commandprompt-scrollgenius-3000-pro-max-deluxe.static.hf.space/index.html", "https://huggingface.co/spaces/CommandPrompt/scrollgenius-3000-pro-max-deluxe", ""], ["RADIO", "📻", "MPR News", "Minnesota Public Radio · KNOW 91.1", "", "https://www.mprnews.org/listen", "https://nis.stream.publicradio.org/nis.mp3"], ["RADIO", "🎸", "The Current", "Minnesota Public Radio · KCMP 89.3", "", "https://www.thecurrent.org/", "https://current.stream.publicradio.org/current.aac"], ["RADIO", "🎻", "YourClassical MPR", "Minnesota Public Radio · clásica", "", "https://www.yourclassical.org/", "https://cms.stream.publicradio.org/cms.mp3"], ["RADIO", "📻", "NPR · Texas Public Radio", "KSTX · radio en vivo", "", "https://www.tpr.org/tpr-app", "https://playerservices.streamtheworld.com/api/livestream-redirect/KSTXFM.mp3"], ["PÆGR", "📟", "PÆGR Holomesh", "Pager 4D OpenSourceWare, sin GPU", "https://commandprompt-paegr-holomesh.static.hf.space/index.html", "https://huggingface.co/spaces/CommandPrompt/paegr-holomesh", ""], ["PÆGR", "📟", "PÆGR Sideways", "Gira un teléfono viejo y ponlo a trabajar", "https://commandprompt-paegr-sideways.static.hf.space/index.html", "https://huggingface.co/spaces/CommandPrompt/paegr-sideways", ""], ["SÍMBOLOS", "😊", "æ.store", "Rosetta Unicode del registro de emoji Æ", "https://commandprompt-ae-emoji-store.static.hf.space/index.html", "https://huggingface.co/spaces/CommandPrompt/ae-emoji-store", ""], ["SÍMBOLOS", "🗣️", "Neuromitosis · Voz", "La voz para Unicode", "https://commandprompt-neuromitosis-voice.static.hf.space/index.html", "https://huggingface.co/spaces/CommandPrompt/neuromitosis-voice", ""], ["SÍMBOLOS", "🏛️", "Algebræ", "El Álgebra de Yael · siete estructuras", "https://commandprompt-algebrae.static.hf.space/index.html", "https://huggingface.co/spaces/CommandPrompt/algebrae", ""], ["ESTÁNDARES", "📦", "llm.store", "Agentes .llm llm/1 firmados con OMS", "https://commandprompt-llm-store.static.hf.space/index.html", "https://huggingface.co/spaces/CommandPrompt/llm.store", ""], ["ESTÁNDARES", "🧿", "æ ontology", "El hub æ://: mundos, principios, relaciones", "https://commandprompt-ae-ontology.static.hf.space/index.html", "https://huggingface.co/spaces/CommandPrompt/ae-ontology", ""], ["ESTÁNDARES", "📐", "Design Viewport", "La pantalla manda: el recetario Diva", "https://teologia-design-viewport.static.hf.space/index.html", "https://huggingface.co/spaces/Teologia/design-viewport", ""], ["CASA", "🧿", "NEUROMITOSIS", "La puerta de entrada pública a æ Home", "https://commandprompt-neuromitosis-com.static.hf.space/index.html", "https://huggingface.co/spaces/CommandPrompt/NEUROMITOSIS.com", ""], ["CASA", "🧩", "æ Advent", "12 días · 24 estrellas · acertijos de computación", "https://lutheraninstitute.github.io/ae-advent/", "https://lutheraninstitute.github.io/ae-advent/", ""], ["CASA", "🛸", "æ Studio", "El estudio de Yæl Méndez · the æ boy", "https://myaelmendez.github.io/", "https://myaelmendez.github.io/", ""], ["CASA", "⚙️", "Agentic Environments", "Haz tuyo tu entorno · cabina de skills æ", "https://myaelmendez.github.io/ae/", "https://myaelmendez.github.io/ae/", ""]];
+let c=0,prev=0,on=false,osdT;
+const vista=()=>{const a=innerWidth/innerHeight;return a>=1.2?"tríptico":a>=2/3&&innerWidth>=600?"díptico":"pila"};
+const vpRead=()=>{const v=vista();H.dataset.vista=v;$("vp").textContent=`${innerWidth}×${innerHeight} · ${v.toUpperCase()}`};
+// guide
+function guide(){let g0="";$("list").innerHTML=CH.map((x,k)=>{const h=x[0]!==g0?`<div class="grp">${(g0=x[0])}</div>`:"";return h+`<div class="row" role="option" tabindex="0" data-k="${k}"><span class="n">${p2(k+1)}</span><span class="e">${x[1]}</span><span class="t"><b>${x[2]}</b><span>${x[3]}</span></span></div>`}).join("");
+$("guideLabel").textContent=`GUÍA · ${CH.length} CANALES`}
+function ticker(){const x=CH[c],n=CH[(c+1)%CH.length];$("tkNow").innerHTML=`<b>æ TV</b><i>◆</i>${on?"AHORA":"EN ESPERA"} · CH ${p2(c+1)} · ${x[2]}<i>◆</i>${x[3]}<i>◆</i>DESPUÉS · CH ${p2((c+1)%CH.length+1)} · ${n[2]}<i>◆</i>${CH.length} CANALES EN VIVO · TODOS #OSW`}
+function tune(k,fx=true){if(k!==c)prev=c;c=(k+CH.length)%CH.length;const x=CH[c];on=true;$("pw").classList.remove("pw");
+  $("off").hidden=true;let f=$("tube").querySelector("iframe");const ra=$("radio");
+  if(x[6]){if(f)f.remove();ra.hidden=false;$("raE").textContent=x[1];$("raN").textContent=x[2];$("raQ").textContent=x[3];const au=$("raA");if(au.getAttribute("src")!==x[6]){au.src=x[6]}const pl=au.play();if(pl&&pl.catch)pl.catch(()=>{$("raQ").textContent=x[3]+" · toca ▶"})}
+  else{stopRadio();if(!f){f=document.createElement("iframe");f.allow="autoplay; fullscreen; clipboard-write; encrypted-media; picture-in-picture";f.setAttribute("referrerpolicy","strict-origin-when-cross-origin");$("tube").prepend(f)}
+  f.title=`CH ${p2(c+1)} · ${x[2]}`;f.src=x[4]}
+  $("chLabel").textContent=`æ TV · CH ${p2(c+1)} · ${x[2]}`;$("nowName").textContent=x[2];$("nowDesc").textContent=x[3];$("nowRoute").textContent=`CH ${p2(c+1)} · ${x[0]} · ${x[5].replace("https://","")}`;$("nowOpen").href=x[5];
+  document.querySelectorAll(".row").forEach(r=>{const m=+r.dataset.k===c;r.classList.toggle("on",m);r.setAttribute("aria-selected",m);if(m)r.scrollIntoView({block:"nearest",behavior:"smooth"})});
+  $("osd").innerHTML=`${p2(c+1)}<small>${x[2].toUpperCase()}</small>`;$("osd").classList.add("on");clearTimeout(osdT);osdT=setTimeout(()=>$("osd").classList.remove("on"),2200);
+  if(fx){const s=$("snow");s.classList.remove("on");void s.offsetWidth;s.classList.add("on")}
+  try{history.replaceState(null,"",`?ch=${c+1}${location.search.match(/tema=[^&]*/)?"&"+location.search.match(/tema=[^&]*/)[0]:""}`)}catch{}
+  ticker()}
+function stopRadio(){const au=$("raA");if(au.getAttribute("src")){au.pause();au.removeAttribute("src");au.load()}$("radio").hidden=true}
+function power(){if(on){on=false;const f=$("tube").querySelector("iframe");f&&f.remove();stopRadio();$("off").hidden=false;$("pw").classList.add("pw");$("chLabel").textContent="æ TV · EN ESPERA";ticker()}else tune(c)}
+$("pw").onclick=power;$("up").onclick=()=>tune(c+1);$("dn").onclick=()=>tune(c-1);$("last").onclick=()=>tune(prev);
+const maxi=()=>{frame.classList.toggle("max");$("mx").blur()};$("mx").onclick=maxi;
+$("list").addEventListener("click",e=>{const r=e.target.closest(".row");if(r)tune(+r.dataset.k)});
+$("list").addEventListener("keydown",e=>{const r=e.target.closest(".row");if(r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();tune(+r.dataset.k)}});
+// keyboard: numbers tune, arrows surf, f = full
+let num="",numT;addEventListener("keydown",e=>{if(/^[0-9]$/.test(e.key)){num+=e.key;clearTimeout(numT);$("osd").innerHTML=num.padEnd(2,"–");$("osd").classList.add("on");numT=setTimeout(()=>{const k=+num-1;num="";if(k>=0&&k<CH.length)tune(k);else $("osd").classList.remove("on")},900)}
+  else if(e.key==="ArrowUp"||e.key==="ArrowRight"||e.key==="PageUp"){e.preventDefault();tune(c+1)}else if(e.key==="ArrowDown"||e.key==="ArrowLeft"||e.key==="PageDown"){e.preventDefault();tune(c-1)}
+  else if(e.key==="f")maxi();else if(e.key==="Escape"&&frame.classList.contains("max"))maxi();else if(e.key==="p")power()});
+// swipe ↕ on the screen's edges (the channel itself keeps its own touch), double-tap the status bar = full
+for(const el of [$("edgeT"),$("edgeB"),$("tvStatus")]){let y0=null,x0=0,t=0;el.addEventListener("pointerdown",e=>{y0=e.clientY;x0=e.clientX});
+  el.addEventListener("pointerup",e=>{if(y0==null)return;const dy=e.clientY-y0,dx=e.clientX-x0;y0=null;if(Math.abs(dy)>34&&Math.abs(dy)>Math.abs(dx)){tune(dy<0?c+1:c-1);return}
+    if(e.target.closest(".batt"))return;const n=Date.now();if(n-t<320){maxi();t=0}else t=n})}
+// tickers: tap = pause
+for(const tk of [$("tkTop"),$("tkBot")])tk.onclick=()=>tk.classList.toggle("paused");
+// ▣ charger — same 11 glasses and storage as PÆGR
+const themes=[["LCD · ORIGINAL","#bdd999","#1d321d"],["HUGGING FACE 🤗","#f6dc6e","#2b2207"],["ÁMBAR","#efb553","#302009"],["ADVIENTO · AZUL","#a9c4e6","#0f2140"],["NAVIDAD · ORO","#f4efe0","#3a2a06"],["PENTECOSTÉS","#f5a58c","#3a0c04"],["GAME BOY · 1989","#9bbc0f","#0f380f"],["NOCHE · NEGATIVO","#0e140b","#b8f27a"],["VIOLETA","#380a99","#ffffff"],["CIAN","#75dee8","#10383f"],["PAPEL","#e6eceb","#1d292b"]];
+let v={background:"#bdd999",ink:"#1d321d",backlight:65};try{const s=JSON.parse(localStorage.getItem("ae-pager-lcd"));if(/^#[a-f\d]{6}$/i.test(s.background)&&/^#[a-f\d]{6}$/i.test(s.ink))v=s}catch{}
+const qs=new URLSearchParams(location.search),qt=qs.get("tema");if(qt){const k=themes.findIndex(t=>t[0].toLowerCase().startsWith(qt.toLowerCase()));if(k>=0)v={...v,background:themes[k][1],ink:themes[k][2]}}
+const paint=()=>{H.style.setProperty("--lcd",v.background);H.style.setProperty("--ink",v.ink);H.style.setProperty("--glow",v.backlight)};paint();
+$("batt").onclick=()=>{let k=themes.findIndex(t=>t[1].toLowerCase()===v.background.toLowerCase());k=(k+1)%themes.length;v={...v,background:themes[k][1],ink:themes[k][2]};paint();try{localStorage.setItem("ae-pager-lcd",JSON.stringify(v))}catch{}
+  H.classList.remove("carga");void H.offsetWidth;H.classList.add("carga");const t=$("toast");t.textContent=`▣ ${k+1}/${themes.length} · ${themes[k][0]}`;t.classList.add("on");clearTimeout(t._t);t._t=setTimeout(()=>{t.classList.remove("on");H.classList.remove("carga")},1100)};
+addEventListener("resize",vpRead);vpRead();
+const start=()=>{guide();const q=qs.has("ch")?+qs.get("ch"):20;tune(q>=1&&q<=CH.length?q-1:0,false)};
+fetch("canales.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(j=>{const L=j&&Array.isArray(j.canales)?j.canales.filter(x=>x&&x.nombre&&(x.embed||x.audio)).map(x=>[x.grupo||"",x.emoji||"📺",x.nombre,x.que||"",x.embed||"",x.pagina||x.embed||x.audio,x.audio||""]):[];if(L.length)CH=L}).catch(()=>{}).finally(start);
+})();
+</script></body></html>
