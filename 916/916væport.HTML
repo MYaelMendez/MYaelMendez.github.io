@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#090907">
+<meta name="description" content="Three Pæger-inspired instruments in one 9:16 Væport.">
+<title>916 VÆPORT · 📟 📟 📟</title>
+<style>
+:root {
+  color-scheme: dark;
+  --glass: #b6d288;
+  --highlight: #c1dd93;
+  --edge: #acc87e;
+  --ink: #1b3319;
+  --bezel: #253420;
+  --gold: #dbb06c;
+  --void: #090907;
+}
+* { box-sizing: border-box; }
+html, body { min-height: 100%; margin: 0; }
+body {
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: var(--void);
+  color: #e5efd0;
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+}
+.frame {
+  width: min(100vw, calc(100svh * 9 / 16));
+  container-type: inline-size;
+}
+.viewport {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 9 / 16;
+  display: flex;
+  flex-direction: column;
+  padding: 5.3cqw 6cqw;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% 42%, #253a20 0%, transparent 58%),
+    linear-gradient(160deg, #121b11, #080c08 72%);
+  border: 1px solid #536a43;
+  container-type: inline-size;
+}
+.viewport::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: .13;
+  background: repeating-linear-gradient(0deg, transparent 0 3px, #000 4px);
+}
+.header, .footer { position: relative; display: flex; justify-content: space-between; align-items: center; }
+.header { color: #d3e6ba; font-size: 2.8cqw; letter-spacing: .13em; }
+.header strong { color: var(--gold); font-weight: 700; }
+.intro { position: relative; margin: auto 0 0; }
+.eyebrow { color: var(--gold); font-size: 2.5cqw; letter-spacing: .2em; }
+h1 { margin: 2cqw 0 1.5cqw; font-size: 11cqw; line-height: .94; letter-spacing: -.08em; }
+.subtitle { margin: 0; color: #a7bd91; font-size: 2.5cqw; letter-spacing: .08em; }
+.stack { position: relative; display: grid; gap: 3cqw; margin: auto 0; }
+.pager {
+  position: relative;
+  padding: 2.2cqw 2.8cqw 2.5cqw;
+  border: 1px solid #728661;
+  border-radius: 3.8cqw;
+  background: linear-gradient(135deg, #35472e, var(--bezel) 50%, #121b12);
+  box-shadow: 0 1.7cqw 2.4cqw #0009, inset 0 1px #ffffff38;
+}
+.pager::after {
+  content: "";
+  position: absolute;
+  inset: .9cqw;
+  border: 1px solid #ffffff0f;
+  border-radius: 3cqw;
+  pointer-events: none;
+}
+.pager-top, .pager-bottom { display: flex; align-items: center; justify-content: space-between; }
+.pager-top { padding: .3cqw .8cqw 1.4cqw; color: #bbcca7; font-size: 2cqw; letter-spacing: .15em; }
+.pager-top b { color: var(--gold); }
+.lcd {
+  position: relative;
+  min-height: 21cqw;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 2cqw;
+  padding: 2.3cqw 3cqw;
+  overflow: hidden;
+  border: 1px solid #718a57;
+  border-radius: 1.4cqw;
+  background: linear-gradient(135deg, var(--highlight), var(--glass) 55%, var(--edge));
+  box-shadow: inset 0 1cqw 1.8cqw #1b33192b, 0 0 2cqw #b6d28814;
+  color: var(--ink);
+}
+.lcd::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(0deg, transparent 0 2px, #1b331910 3px);
+}
+.lcd-label { font-size: 2cqw; letter-spacing: .18em; font-weight: 700; }
+.lcd-main { margin-top: 1.6cqw; font-size: 5.5cqw; line-height: 1; letter-spacing: -.07em; font-weight: 800; }
+.lcd-small { margin-top: 1.4cqw; font-size: 2.1cqw; letter-spacing: .1em; }
+.symbol { font-size: 12cqw; line-height: 1; font-weight: 800; opacity: .85; }
+.dots { display: grid; grid-template-columns: repeat(5, 1.1cqw); gap: .8cqw; transform: rotate(-12deg); }
+.dots i { width: 1.1cqw; height: 1.1cqw; background: var(--ink); opacity: .7; }
+.dots i:nth-child(3n) { opacity: .2; }
+.bars { display: flex; align-items: end; gap: 1cqw; height: 10cqw; }
+.bars i { width: 1.2cqw; background: var(--ink); height: var(--h); opacity: .8; }
+.pager-bottom { padding: 1.6cqw 1cqw 0; color: #829675; font-size: 1.8cqw; letter-spacing: .14em; }
+.controls { display: flex; align-items: center; gap: 1.2cqw; }
+.controls i { width: 2.2cqw; height: 2.2cqw; border-radius: 50%; background: #10180f; border: 1px solid #6c805f; }
+.controls i:first-child { background: var(--gold); border-color: #e5ca96; }
+.footer { color: #8ca17c; font-size: 2cqw; letter-spacing: .1em; }
+.footer strong { color: var(--gold); }
+@media (prefers-reduced-motion: no-preference) {
+  .pager { animation: arrive .7s both; }
+  .pager:nth-child(2) { animation-delay: .12s; }
+  .pager:nth-child(3) { animation-delay: .24s; }
+  @keyframes arrive { from { opacity: 0; transform: translateY(2cqw); } to { opacity: 1; transform: none; } }
+}
+</style>
+</head>
+<body>
+<div class="frame">
+<main class="viewport" aria-labelledby="title">
+  <header class="header"><strong>📟 &gt;_æ://</strong><span>916 / VÆPORT</span></header>
+  <div class="intro">
+    <div class="eyebrow">OPENSOURCEWARE · 9:16</div>
+    <h1 id="title">Three<br>in view.</h1>
+    <p class="subtitle">ONE VÆPORT · THREE PÆGERS</p>
+  </div>
+  <section class="stack" aria-label="Three Pæger-inspired visual panels">
+    <article class="pager">
+      <div class="pager-top"><b>📟 PÆGER</b><span>01 / 03</span></div>
+      <div class="lcd"><div><div class="lcd-label">VÆPORT / 01</div><div class="lcd-main">æ://</div><div class="lcd-small">A PLACE TO BEGIN</div></div><div class="symbol" aria-hidden="true">æ</div></div>
+      <div class="pager-bottom"><span>916 · OPEN SOURCEWARE</span><span class="controls" aria-hidden="true"><i></i><i></i><i></i></span></div>
+    </article>
+    <article class="pager">
+      <div class="pager-top"><b>📟 PÆGER</b><span>02 / 03</span></div>
+      <div class="lcd"><div><div class="lcd-label">VÆPORT / 02</div><div class="lcd-main">IN THE FRAME</div><div class="lcd-small">LIGHT · SPACE · MOTION</div></div><div class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+      <div class="pager-bottom"><span>916 · OPEN SOURCEWARE</span><span class="controls" aria-hidden="true"><i></i><i></i><i></i></span></div>
+    </article>
+    <article class="pager">
+      <div class="pager-top"><b>📟 PÆGER</b><span>03 / 03</span></div>
+      <div class="lcd"><div><div class="lcd-label">VÆPORT / 03</div><div class="lcd-main">MAKE IT YOURS</div><div class="lcd-small">ONE HUMAN · MANY AGENTS</div></div><div class="bars" aria-hidden="true"><i style="--h:35%"></i><i style="--h:68%"></i><i style="--h:48%"></i><i style="--h:100%"></i><i style="--h:72%"></i></div></div>
+      <div class="pager-bottom"><span>916 · OPEN SOURCEWARE</span><span class="controls" aria-hidden="true"><i></i><i></i><i></i></span></div>
+    </article>
+  </section>
+  <footer class="footer"><strong>HUMAN://ROOT</strong><span>📟 &nbsp; 📟 &nbsp; 📟</span><span>æ / 916</span></footer>
+</main>
+</div>
+</body>
+</html>
