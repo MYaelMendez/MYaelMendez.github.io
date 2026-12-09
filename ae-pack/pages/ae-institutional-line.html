@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>æ · institutional line</title>
+<meta name="claude:search" content="A 1500 by 500 animated banner in institutional line minimalism: a hand-drawn boy bust and a hand-drawn ae, the text ae:///agentic-environments, and three padlocks labelled public, private and sovereign, with the caption context may propagate, authority does not, human://root. Lines wobble like boiling hand-drawn animation. Has REC and PNG buttons.">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;background:#03050a;overflow:hidden;font-family:ui-monospace,Menlo,monospace}
+#stage{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#05080e}
+canvas{width:100%;height:100%;display:block}
+.b{position:fixed;bottom:calc(14px + env(safe-area-inset-bottom,0px));font:11px ui-monospace,monospace;color:#8fa3b5;background:rgba(0,0,0,.5);border:1px solid rgba(160,190,210,.3);border-radius:3px;padding:6px 10px;cursor:pointer;opacity:.75}
+#rec{right:14px}#png{right:90px}
+</style></head><body>
+<div id="stage"><canvas id="c"></canvas></div>
+<button class="b" id="png">PNG</button><button class="b" id="rec">REC</button>
+<script>
+(function(){
+const cv=document.getElementById('c'),ctx=cv.getContext('2d'),st=document.getElementById('stage'),W=1500,H=500,DUR=14;cv.width=W;cv.height=H;
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),ss=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
+let T=0,last=0,playing=true,recOn=false,mr=null,chunks=[];
+function layout(){const w=Math.min(innerWidth,1500);st.style.width=w+'px';st.style.height=(w/3)+'px'}
+addEventListener('resize',layout);layout();
+function parse(d){const t=d.match(/[MCL]|-?\d*\.?\d+/g);let i=0,o=[],cx=0,cy=0,cmd;while(i<t.length){if(/[MCL]/.test(t[i]))cmd=t[i++];if(cmd==='M'||cmd==='L'){cx=+t[i++];cy=+t[i++];o.push([cx,cy])}else{const x1=+t[i++],y1=+t[i++],x2=+t[i++],y2=+t[i++],x3=+t[i++],y3=+t[i++];for(let k=1;k<=14;k++){const u=k/14,v=1-u;o.push([v*v*v*cx+3*v*v*u*x1+3*v*u*u*x2+u*u*u*x3,v*v*v*cy+3*v*v*u*y1+3*v*u*u*y2+u*u*u*y3])}cx=x3;cy=y3}}return o}
+const rrp=(x,y,w,h,r)=>{const o=[];[[x+w-r,y+r,-90],[x+w-r,y+h-r,0],[x+r,y+h-r,90],[x+r,y+r,180]].forEach(c=>{for(let k=0;k<=6;k++){const a=(c[2]+k*15)*Math.PI/180;o.push([c[0]+r*Math.cos(a),c[1]+r*Math.sin(a)])}});o.push(o[0]);return o};
+const arcp=(cx,cy,r,a0,a1,n)=>{const o=[];for(let i=0;i<=n;i++){const a=a0+(a1-a0)*i/n;o.push([cx+r*Math.cos(a),cy+r*Math.sin(a)])}return o};
+const INK='#dbe7ef',CY='#4de6ff',SV='#cfd3dc',GD='#e8b94a',DIM='#5d6b7a';
+const ST=[],FILL=[];
+const B=(d,s,tx,ty,t0,dur,col,w,amp)=>d.split(/(?=M)/).forEach(q=>{const p=parse(q);if(p.length>1)ST.push({p:p.map(a=>[tx+a[0]*s,ty+a[1]*s]),t0,d:dur,col,w,amp:amp||1})});
+const P=(p,t0,dur,col,w,amp)=>ST.push({p,t0,d:dur,col,w,amp:amp||.7});
+const BOYP='M 40 395 C 60 355 100 335 150 322 C 152 305 150 292 140 282 C 118 276 96 270 84 262 C 80 252 78 246 76 240 C 76 236 72 234 72 230 C 74 226 78 224 78 222 C 70 220 62 216 60 212 C 66 204 76 196 80 186 C 80 176 78 170 80 160 C 82 150 84 140 88 132 C 70 135 55 130 40 125 C 62 118 85 112 108 108 C 110 95 150 90 195 95 C 225 100 245 125 250 150 C 252 165 248 180 238 190 C 236 200 232 212 226 222 C 210 215 200 225 202 240 C 204 255 216 258 222 248 C 225 262 222 280 215 300 C 225 310 250 320 262 340 C 270 360 280 380 285 395';
+const EXP='M 100 182 C 108 174 118 176 120 184 C 112 190 104 188 100 182 M 92 165 Q 108 158 124 164 M 120 120 C 140 125 160 125 175 118 M 150 140 C 170 135 190 140 205 150 M 160 322 C 190 305 235 308 262 330 M 108 108 C 120 100 135 98 150 100 M 205 120 C 222 125 235 140 240 160';
+const AE=['M152 150 C168 100 225 76 290 82 C340 88 364 122 360 170 C358 215 340 262 300 285','M358 205 C300 200 190 196 160 240 C140 278 200 306 262 292 C320 278 350 240 358 205','M365 212 C365 140 420 90 490 90 C550 92 570 140 548 180 C535 200 500 205 470 208 L365 212','M365 212 C368 270 420 310 490 300 C520 295 540 280 550 262'];
+// human: boy bust + hand-drawn ae
+B(BOYP.replace(/Q/g,'Q'),.85,110,75,1,3.2,INK,2.4);
+B(EXP.replace(/Q 108 158 124 164/,'C 100 160 112 160 124 164'),.85,110,75,3.6,1.3,INK,2);
+AE.forEach((d,i)=>B(d,.5,310,82,2.6+i*.7,1,INK,2.6));
+// locks: public (open), private, sovereign (filled)
+const LK=[[800,CY,'PUBLIC',true],[960,SV,'PRIVATE',false],[1120,GD,'SOVEREIGN',false]];
+LK.forEach((l,i)=>{const cx=l[0],by=180,t0=5.4+i*1.3,op=l[3],up=op?20:0;
+const sh=[[cx-30,by]].concat([[cx-30,by-34-up]],arcp(cx,by-34-up,30,Math.PI,2*Math.PI,16),[[cx+30,by-34-up+(op?0:0)],[cx+30,op?by-34-up+16:by]]);
+P(sh,t0,.8,l[1],3);const body=rrp(cx-52,by,104,86,16);
+if(i===2)FILL.push({p:body,t0:t0+.9,col:GD});P(body,t0+.4,1,l[1],3);
+AE.forEach((d,k)=>B(d,.12,cx-350*.12,by+43-193*.12,t0+1.2+k*.15,.5,i===2?'#2a1c05':l[1],1.9,.35))});
+const CH=['00 / PREMISE','01 / SCALE'];
+function hand(p,seed,amp){return p.map((q,i)=>[q[0]+amp*(Math.sin(i*.31+seed*1.7+q[1]*.02)+.6*Math.sin(i*.77+seed*3.1)),q[1]+amp*(Math.cos(i*.27+seed*2.3+q[0]*.02)+.6*Math.cos(i*.69+seed*1.3))])}
+function tx(s,x,y,size,col,a,tr,al){ctx.save();ctx.globalAlpha=a==null?1:a;ctx.font='500 '+size+'px ui-monospace,Menlo,monospace';ctx.fillStyle=col;ctx.textBaseline='middle';tr=tr||0;let w=0;const cs=[...s],ws=cs.map(c=>{const m=ctx.measureText(c).width+tr;w+=m;return m});let px=al==='l'?x:al==='r'?x-w:x-w/2+tr/2;cs.forEach((c,i)=>{ctx.fillText(c,px,y);px+=ws[i]});ctx.restore()}
+const typed=(s,t,t0,cps)=>s.slice(0,Math.max(0,Math.min(s.length,Math.floor((t-t0)*cps))));
+function frame(t){
+ctx.globalAlpha=1;ctx.setLineDash([]);ctx.shadowBlur=0;
+const g=ctx.createRadialGradient(750,250,60,750,250,900);g.addColorStop(0,'#0b121c');g.addColorStop(1,'#03050a');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+const fo=ss(0,1,t);ctx.strokeStyle='rgba(180,205,225,'+(.14*fo)+')';ctx.lineWidth=1;ctx.strokeRect(24.5,24.5,W-49,H-49);
+ctx.strokeStyle='rgba(180,205,225,'+(.5*fo)+')';[[24,24,1,1],[W-24,24,-1,1],[24,H-24,1,-1],[W-24,H-24,-1,-1]].forEach(c=>{ctx.beginPath();ctx.moveTo(c[0],c[1]+16*c[3]);ctx.lineTo(c[0],c[1]);ctx.lineTo(c[0]+16*c[2],c[1]);ctx.stroke()});
+const vh=ss(1,2.2,t)*160;ctx.strokeStyle='rgba(180,205,225,.2)';ctx.beginPath();ctx.moveTo(650,250-vh);ctx.lineTo(650,250+vh);ctx.stroke();
+const seed=Math.floor(t*6)*.9;
+FILL.forEach(f=>{const a=ss(f.t0,f.t0+.8,t);if(a<=0)return;ctx.globalAlpha=.92*a;ctx.fillStyle=f.col;ctx.beginPath();f.p.forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));ctx.fill()});ctx.globalAlpha=1;
+ctx.lineCap='round';ctx.lineJoin='round';
+ST.forEach(s=>{const pg=clamp((t-s.t0)/s.d,0,1);if(pg<=0)return;const n=Math.max(2,Math.floor(s.p.length*pg)),sl=s.p.slice(0,n);let head=null;
+[[s.amp,0,1,s.w],[s.amp*1.7,7,.4,s.w*.55]].forEach((m,k)=>{const q=hand(sl,seed+m[1],m[0]);ctx.beginPath();q.forEach((a,i)=>i?ctx.lineTo(a[0],a[1]):ctx.moveTo(a[0],a[1]));ctx.strokeStyle=s.col;ctx.globalAlpha=m[2];ctx.lineWidth=m[3];ctx.stroke();if(k===0)head=q[q.length-1]});
+if(pg<1){ctx.globalAlpha=.9;ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(head[0],head[1],3,0,6.283);ctx.fill()}ctx.globalAlpha=1});
+// pixel-style address
+ctx.save();ctx.shadowColor=CY;ctx.shadowBlur=6;tx(typed('\u00e6:///',t,4.4,10),370,300,22,CY,1,1,'l');tx(typed('agentic-environments',t,5,18),370,332,20,CY,1,0,'l');ctx.restore();
+LK.forEach((l,i)=>{const a=ss(5.4+i*1.3+1.6,5.4+i*1.3+2.3,t);tx(l[2],l[0],330,17,l[1],a,3)});
+tx(typed('CONTEXT MAY PROPAGATE \u00b7 AUTHORITY DOES NOT \u00b7 HUMAN://ROOT',t,9,34),960,420,13,DIM,1,2);
+tx('\u00e6://',64,56,12,DIM,fo,3,'l');
+}
+function stopRec(){recOn=false;if(mr&&mr.state!=='inactive')mr.stop();document.getElementById('rec').textContent='REC'}
+document.getElementById('rec').addEventListener('click',e=>{e.stopPropagation();if(recOn)return stopRec();
+try{const s=cv.captureStream(30),mt=['video/webm;codecs=vp9','video/webm'].find(m=>window.MediaRecorder&&MediaRecorder.isTypeSupported(m));
+mr=new MediaRecorder(s,{mimeType:mt,videoBitsPerSecond:8e6});chunks=[];mr.ondataavailable=ev=>ev.data.size&&chunks.push(ev.data);
+mr.onstop=()=>{const b=new Blob(chunks,{type:mt}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='ae_institutional_line.webm';a.click()};
+T=0;playing=true;mr.start();recOn=true;document.getElementById('rec').textContent='stop'}catch(err){document.getElementById('rec').textContent='n/a'}});
+document.getElementById('png').addEventListener('click',e=>{e.stopPropagation();const k=T;frame(12);const a=document.createElement('a');a.href=cv.toDataURL('image/png');a.download='ae_banner_1500x500.png';a.click();T=k});
+st.addEventListener('click',()=>{playing=!playing});
+function loop(now){requestAnimationFrame(loop);const dt=Math.min((now-(last||now))/1000,.05);last=now;if(playing){T+=dt;if(T>=DUR){if(recOn)stopRec();T=0}}frame(T)}
+requestAnimationFrame(loop);
+})();
+</script></body></html>
