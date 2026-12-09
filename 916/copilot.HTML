@@ -2,22 +2,106 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#030709">
-<meta name="description" content="Drive Ræcær inside the 9:16 VÆPORT.">
-<title>📟 VÆPORT · Ræcær</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#090907">
+<meta name="description" content="Play Ræcær or open your on-device WebLLM copilot inside the 9:16 VÆPORT.">
+<title>📟 VÆPORT · Local Copilot</title>
 <style>
-:root{color-scheme:dark;--bar:44px;--top:env(safe-area-inset-top,0px);--bottom:env(safe-area-inset-bottom,0px);--slot:calc(100dvh - var(--bar) - var(--top) - var(--bottom));background:#030709;color:#b6d288;font:13px ui-monospace,Menlo,monospace}
-*{box-sizing:border-box}body{margin:0;padding-block:var(--top) var(--bottom)}main{width:min(100%,calc(var(--slot) * 9 / 16));margin:auto}
-nav{height:var(--bar);display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 9px;background:#06100e}
-a{display:inline-flex;min-height:44px;align-items:center;color:#d8e9bd;text-underline-offset:3px;white-space:nowrap}a:focus-visible{outline:2px solid #b6d288;outline-offset:-2px}
-iframe{display:block;width:100%;aspect-ratio:9/16;border:0;background:#030709}
+:root{color-scheme:dark;--glass:#b6d288;--ink:#1b3319;--gold:#dbb06c;--line:#536a43}
+*{box-sizing:border-box}
+html,body{min-height:100%;margin:0}
+body{min-height:100svh;display:grid;place-items:center;background:#090907;color:#e5efd0;font-family:ui-monospace,Menlo,Consolas,monospace}
+.frame{width:min(100%,calc(100svh * 9 / 16));container-type:inline-size}
+main{min-height:min(100svh,calc(100vw * 16 / 9));display:flex;flex-direction:column;gap:3cqw;padding:5cqw;background:radial-gradient(ellipse at 50% 35%,#253a20,transparent 65%),linear-gradient(160deg,#121b11,#080c08 72%);border:1px solid var(--line)}
+header,footer,.device-head,.device-foot{display:flex;justify-content:space-between;align-items:center;gap:8px}
+header,footer{font-size:clamp(10px,2.4cqw,14px);letter-spacing:.08em}
+a{color:#d8e9bd}a:focus-visible,button:focus-visible,textarea:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.gold{color:var(--gold)}
+h1{font-size:clamp(28px,8cqw,48px);letter-spacing:-.07em;line-height:1;margin:2cqw 0 1cqw}
+.intro{margin:0;color:#b9c9a8;font-size:clamp(12px,2.7cqw,15px);line-height:1.5}
+.pager{flex:1;display:flex;flex-direction:column;min-height:0;padding:3cqw;border:1px solid #728661;border-radius:4cqw;background:linear-gradient(135deg,#35472e,#253420 50%,#121b12);box-shadow:0 12px 25px #0008,inset 0 1px #ffffff38}
+.device-head,.device-foot{color:#d2dfc3;font-size:clamp(10px,2.2cqw,13px);letter-spacing:.1em}
+.device-head{padding:1cqw 1cqw 2cqw}.device-foot{padding:2cqw 1cqw 1cqw}
+.lcd{flex:1;display:flex;flex-direction:column;gap:9px;min-height:0;padding:3cqw;background:linear-gradient(135deg,#c1dd93,var(--glass) 55%,#acc87e);border:1px solid #718a57;border-radius:6px;color:var(--ink);box-shadow:inset 0 4px 12px #1b33192b}
+.status{font-size:clamp(11px,2.5cqw,14px);font-weight:700;line-height:1.35;overflow-wrap:anywhere}
+.hint{font:clamp(11px,2.5cqw,14px)/1.4 system-ui,sans-serif;margin:0}
+.history{flex:1;min-height:90px;max-height:40svh;overflow:auto;overscroll-behavior:contain;border-block:1px solid #1b33194d;padding:8px 0;font:clamp(13px,3cqw,16px)/1.45 system-ui,sans-serif;overflow-wrap:anywhere}
+.history p{margin:0 0 12px;white-space:pre-wrap}.history strong{display:block;font:700 10px ui-monospace,monospace;letter-spacing:.08em;margin-bottom:3px}
+form{display:flex;flex-direction:column;gap:8px}label{font-size:11px;font-weight:700}
+textarea{resize:vertical;min-height:60px;max-height:120px;padding:8px;font:16px/1.35 system-ui,sans-serif;color:var(--ink);background:#e2edca;border:1px solid #526c42;border-radius:4px}
+button{min-height:44px;padding:8px 12px;border:1px solid #253e20;border-radius:5px;background:#1b3319;color:#eff8dc;font:700 12px ui-monospace,monospace;cursor:pointer}
+button:disabled,textarea:disabled{opacity:.55;cursor:not-allowed}.buttons{display:flex;gap:8px}.buttons button{flex:1}
+.notice{color:#c6d6b7;font:clamp(11px,2.4cqw,13px)/1.45 system-ui,sans-serif;margin:0}
+footer{margin-top:auto;color:#aabd98}
+@media(max-height:570px){body{display:block}.frame{width:min(100%,560px);margin:auto}main{min-height:100svh}.history{max-height:40vh}}
+[hidden]{display:none!important}
+.modes{display:flex;gap:6px;margin:0;padding:0}
+.modes a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;flex:1;border:1px solid #536a43;border-radius:5px;text-decoration:none}
+.modes a[aria-current]{background:#b6d288;color:#172718;font-weight:700}
+.race-mode .frame{width:min(100%,calc((100dvh - 78px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)) * 9 / 16))}
+.race-mode main{padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);min-height:0;gap:0}
+.race-mode header{height:32px;padding-inline:8px}
+.race-mode .modes{height:46px;align-items:center;padding-inline:4px}
+#race-frame iframe{display:block;width:100%;aspect-ratio:9/16;border:0;background:#030709}
 </style>
 </head>
 <body>
-<main>
-<nav aria-label="VÆPORT"><a href="./916v%C3%A6port.HTML">← 📟 VÆPORT</a><a href="../games/raecaer/demo/">Open game ↗</a></nav>
-<iframe title="Ræcær · Formula æ1" src="../games/raecaer/demo/"></iframe>
-</main>
+<div class="frame"><main>
+<header><strong class="gold">📟 &gt;_æ://</strong><a href="./916v%C3%A6port.HTML">← VÆPORT</a></header>
+<nav class="modes" aria-label="VÆPORT modes"><a id="race-mode" href="#race">🏎️ Ræcær</a><a id="chat-mode" href="#chat">📟 Local Chat</a></nav>
+<section id="race-frame" aria-label="Ræcær game" hidden></section>
+<section id="chat-panel" style="display:flex;flex:1;flex-direction:column;gap:2cqw">
+<div><h1>Local copilot.</h1><p class="intro">One Pæger. A language model running on your device.</p></div>
+<section class="pager" aria-label="Local language model chat">
+  <div class="device-head"><strong class="gold">📟 PÆGER</strong><span>916 / 01</span></div>
+  <div class="lcd">
+    <div id="status" class="status" role="status" aria-live="polite">NOT LOADED</div>
+    <p class="hint">Load Qwen 2.5 0.5B (~0.4 GB). Requires WebGPU; the first load downloads model files from Hugging Face and runtime files from GitHub.</p>
+    <div id="history" class="history" role="log" aria-label="Conversation" aria-live="polite"><p>Load the model to begin.</p></div>
+    <form id="form">
+      <label for="prompt">YOUR MESSAGE</label>
+      <textarea id="prompt" maxlength="4000" placeholder="Ask something… or type /race" disabled required></textarea>
+      <div class="buttons"><button id="load" type="button">LOAD MODEL</button><button id="send" type="submit" disabled>SEND</button></div>
+    </form>
+  </div>
+  <div class="device-foot"><span>LOCAL INFERENCE</span><span class="gold">● ○ ○</span></div>
+</section>
+<p class="notice">Messages stay in this page’s memory and are processed on-device. This is not Microsoft Copilot or the Copilot SDK; it has no tools or access to your accounts.</p>
+<footer><span class="gold">HUMAN://ROOT</span><span>📟 · 9:16</span></footer>
+</section>
+</main></div>
+<script>
+(() => {
+  const el = id => document.getElementById(id);
+  const race = el('race-frame'), chat = el('chat-panel');
+  function showMode() {
+    const racing = location.hash !== '#chat';
+    document.documentElement.classList.toggle('race-mode', racing);
+    chat.hidden = racing;
+    race.hidden = !racing;
+    el(racing ? 'race-mode' : 'chat-mode').setAttribute('aria-current','page');
+    el(racing ? 'chat-mode' : 'race-mode').removeAttribute('aria-current');
+    if (racing && !race.firstElementChild) {
+      const frame = document.createElement('iframe');
+      frame.title = 'Ræcær · Formula æ1';
+      frame.src = '../games/raecaer/demo/';
+      race.append(frame);
+    } else if (!racing) {
+      race.replaceChildren();
+    }
+  }
+  el('form').addEventListener('submit', e => {
+    if (el('prompt').value.trim().toLowerCase() !== '/race') return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    el('prompt').value = '';
+    location.hash = 'race';
+    el('race-mode').focus();
+  }, true);
+  addEventListener('hashchange', showMode);
+  showMode();
+})();
+</script>
+<script type="module" src="./copilot.js"></script>
 </body>
 </html>
