@@ -31,3 +31,30 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();promptEvent=e;by('
 by('install').onclick=async()=>{if(!promptEvent)return;const p=promptEvent;promptEvent=null;by('install').hidden=true;try{await p.prompt();}catch{status('Use your browser’s install menu.');}};
 load(read());
 if('serviceWorker' in navigator) addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+
+const copyStatus=s=>{by('copy-status').textContent=s;};
+function copyProfile(){
+  return normalize({...form(),glyph:form().glyph.trim()||'æ'});
+}
+by('open-plaeyr').onclick=()=>{
+  const p=copyProfile();
+  if(!p){copyStatus('Enter a valid name, glyph and color first.');return;}
+  if(save(p)){location.assign('./ae.html');return;}
+  copyStatus('Browser storage is blocked. Download your copy to take the profile with you.');
+};
+by('download-plaeyr').onclick=async()=>{
+  const p=copyProfile();if(!p){copyStatus('Enter a valid name, glyph and color first.');return;}
+  const btn=by('download-plaeyr');btn.disabled=true;
+  try{
+    const r=await fetch('./ae.html');if(!r.ok)throw Error();
+    const template=await r.text(),marker='<script id="brand-profile" type="application/json">null</'+'script>';
+    if(!template.includes(marker))throw Error();
+    const json=JSON.stringify(p).replace(/[<>&]/g,c=>'\\u'+c.charCodeAt(0).toString(16).padStart(4,'0'));
+    const file=template.replace(marker,()=>marker.replace('>null<','>'+json+'<'));
+    const u=URL.createObjectURL(new Blob([file],{type:'text/html'}));
+    const a=document.createElement('a');a.href=u;a.download='ae.html';document.body.append(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(u),30000);
+    copyStatus('Your copy is ready. No profile or video was uploaded.');
+  }catch{copyStatus('Could not prepare the download. Try again.');}
+  finally{btn.disabled=false;}
+};
