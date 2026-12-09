@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SuperIntelligence365</title>
+<meta name="claude:search" content="A 30-second vertical film titled SuperIntelligence365 about teaching compute globally. Sparse monospace typography on near-black, a population dot field, a single-line systems diagram, and a one-line neon portrait of a boy in an ae frame. Has a REC button to export video.">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;background:#020305;overflow:hidden;font-family:ui-monospace,Menlo,monospace}
+#stage{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#05070a}
+canvas{width:100%;height:100%;display:block}
+#rec{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));right:10px;font:11px ui-monospace,monospace;color:#8fb4c4;background:rgba(0,0,0,.5);border:1px solid rgba(143,250,255,.3);border-radius:3px;padding:6px 10px;cursor:pointer;opacity:.7}
+</style></head><body>
+<div id="stage"><canvas id="c"></canvas><button id="rec">REC 30s</button></div>
+<script>
+(function(){
+const cv=document.getElementById('c'),ctx=cv.getContext('2d'),st=document.getElementById('stage'),W=720,H=1280;cv.width=W;cv.height=H;
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),ss=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
+let seed=365;const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
+const DUR=30,CY='#8fe8f5',DIM='#4f7d90',TX='#d4e6ee';let T=0,last=0,playing=true,recOn=false,mr=null,chunks=[];
+function layout(){const w=Math.min(innerWidth,innerHeight*9/16);st.style.width=w+'px';st.style.height=(w*16/9)+'px'}
+addEventListener('resize',layout);layout();
+function tx(s,x,y,size,col,a,tr,al){ctx.save();ctx.globalAlpha=a==null?1:a;ctx.font='500 '+size+'px ui-monospace,Menlo,monospace';ctx.fillStyle=col;ctx.textBaseline='middle';tr=tr||0;let w=0;const cs=[...s],ws=cs.map(c=>{const m=ctx.measureText(c).width+tr;w+=m;return m});let px=al==='l'?x:al==='r'?x-w:x-w/2+tr/2;cs.forEach((c,i)=>{ctx.fillText(c,px,y);px+=ws[i]});ctx.restore()}
+function ln(p,len,pr,w,col){if(pr<=0)return;ctx.save();ctx.lineCap='round';ctx.lineJoin='round';ctx.setLineDash([len*pr,len*3]);ctx.strokeStyle=col||CY;ctx.lineWidth=w||2;ctx.shadowColor=col||CY;ctx.shadowBlur=10;ctx.stroke(p);ctx.shadowBlur=0;ctx.stroke(p);ctx.restore()}
+const fmt=t=>'00:'+String(Math.min(30,Math.floor(t))).padStart(2,'0');
+const win=(t,a,b,f)=>ss(a,a+f,t)*(1-ss(b-f,b,t));
+// data
+const COLS=100,ROWS=80,HI=Array.from({length:14},()=>Math.floor(rnd()*COLS*ROWS));
+const P2=new Path2D('M180 380 C360 380 360 560 540 560 C360 560 360 740 180 740 C360 740 360 920 540 920');
+const NODES=[[180,380,'HUMAN://ROOT','you decide'],[540,560,'MODEL://LOCAL','open weights, your hardware'],[180,740,'AGENT://EXECUTE','tools act on your behalf'],[540,920,'LEDGER://SYNC','every action receipted']];
+const FR=new Path2D();{const x=90,y=230,w=540,h=710,r=30;FR.moveTo(x+r,y);FR.arcTo(x+w,y,x+w,y+h,r);FR.arcTo(x+w,y+h,x,y+h,r);FR.arcTo(x,y+h,x,y,r);FR.arcTo(x,y,x+w,y,r);FR.closePath()}
+const BOYP=new Path2D('M 40 395 C 60 355 100 335 150 322 C 152 305 150 292 140 282 C 118 276 96 270 84 262 C 80 252 78 246 76 240 C 76 236 72 234 72 230 C 74 226 78 224 78 222 C 70 220 62 216 60 212 C 66 204 76 196 80 186 C 80 176 78 170 80 160 C 82 150 84 140 88 132 C 70 135 55 130 40 125 C 62 118 85 112 108 108 C 110 95 150 90 195 95 C 225 100 245 125 250 150 C 252 165 248 180 238 190 C 236 200 232 212 226 222 C 210 215 200 225 202 240 C 204 255 216 258 222 248 C 225 262 222 280 215 300 C 225 310 250 320 262 340 C 270 360 280 380 285 395');
+const EXP=new Path2D('M 100 182 C 108 174 118 176 120 184 C 112 190 104 188 100 182 M 92 165 Q 108 158 124 164 M 120 120 C 140 125 160 125 175 118 M 150 140 C 170 135 190 140 205 150 M 160 322 C 190 305 235 308 262 330 M 108 108 C 120 100 135 98 150 100 M 205 120 C 222 125 235 140 240 160');
+const CH=['00 / PREMISE','01 / SCALE','02 / METHOD','03 / THE HUMAN LINE','04 / ROOT'];
+function frame(t){
+ctx.globalAlpha=1;ctx.setLineDash([]);ctx.shadowBlur=0;ctx.fillStyle='#05070a';ctx.fillRect(0,0,W,H);
+ctx.strokeStyle='rgba(143,232,245,.04)';ctx.lineWidth=1;ctx.beginPath();for(let x=0;x<=W;x+=60){ctx.moveTo(x,0);ctx.lineTo(x,H)}for(let y=0;y<=H;y+=60){ctx.moveTo(0,y);ctx.lineTo(W,y)}ctx.stroke();
+ctx.strokeStyle='rgba(143,232,245,.3)';[[40,40,1,1],[W-40,40,-1,1],[40,H-40,1,-1],[W-40,H-40,-1,-1]].forEach(c=>{ctx.beginPath();ctx.moveTo(c[0],c[1]+22*c[3]);ctx.lineTo(c[0],c[1]);ctx.lineTo(c[0]+22*c[2],c[1]);ctx.stroke()});
+tx('\u00e6://SUPERINTELLIGENCE365',64,76,12,DIM,1,3,'l');tx(fmt(t)+' / 00:30',W-64,76,12,DIM,1,2,'r');
+const ci=t<4.5?0:t<11?1:t<19?2:t<26.5?3:4;tx(CH[ci],64,H-76,12,DIM,1,3,'l');
+ctx.fillStyle='rgba(143,232,245,.15)';ctx.fillRect(64,H-52,W-128,1);ctx.fillStyle=CY;ctx.fillRect(64,H-52,(W-128)*t/DUR,1);
+// 0 premise
+let a=1-ss(4,4.8,t);if(a>0){ctx.globalAlpha=a;ctx.strokeStyle=CY;ctx.lineWidth=1.5;const h=240*ss(.4,2,t);ctx.beginPath();ctx.moveTo(360-h,640);ctx.lineTo(360+h,640);ctx.stroke();
+tx('\u00e6://',360,540,22,CY,ss(1,2,t),4);tx('SUPERINTELLIGENCE365',360,600,28,TX,ss(1.5,2.6,t),6);tx('TEACHING COMPUTE, GLOBALLY',360,690,14,DIM,ss(2.4,3.4,t),5);ctx.globalAlpha=1}
+// 1 scale
+a=win(t,4.5,11,.8);if(a>0){ctx.globalAlpha=a;const rv=ss(4.8,7,t),n=Math.floor(8e9*rv);
+tx(n.toLocaleString('en-US'),360,250,46,TX,1,2);tx('PEOPLE  \u00b7  EACH DOT = 1,000,000',360,305,13,DIM,1,3);
+const cs=5.4,ox=(W-COLS*cs)/2,oy=380;ctx.fillStyle=CY;
+for(let i=0;i<COLS*ROWS;i++){const c=i%COLS,r=(i/COLS)|0,v=clamp(rv*1.7-c/COLS*.7,0,1);ctx.globalAlpha=a*v*(.2+.08*Math.sin(t*2+c*.3+r*.2));ctx.fillRect(ox+c*cs,oy+r*cs,2.6,2.6)}
+const hl=ss(8,9,t);if(hl>0)HI.forEach(i=>{const c=i%COLS,r=(i/COLS)|0,x=ox+c*cs+1.3,y=oy+r*cs+1.3,p=.5+.5*Math.sin(t*3+i);ctx.globalAlpha=a*hl;ctx.fillStyle='#fff';ctx.fillRect(x-2,y-2,5.2,5.2);ctx.strokeStyle=CY;ctx.globalAlpha=a*hl*(.7-.5*p);ctx.beginPath();ctx.arc(x,y,6+8*p,0,6.283);ctx.stroke();ctx.fillStyle=CY});
+ctx.globalAlpha=a;tx('Local, open, sovereign compute remains rare.',360,880,17,TX,ss(8.4,9.6,t),0);tx('ILLUSTRATIVE  \u00b7  NOT A MEASUREMENT',360,920,11,DIM,ss(8.4,9.6,t),3);ctx.globalAlpha=1}
+// 2 method
+a=win(t,11,19,.8);if(a>0){ctx.globalAlpha=a;tx('ARCHITECTURE OF SOVEREIGNTY',360,230,14,DIM,1,6);tx('One line, person to protocol.',360,285,26,TX,1,0);
+const pr=ss(11.6,17,t);ln(P2,1800,pr,2,CY);
+NODES.forEach((n,i)=>{const f=i/3;if(pr<f-.01)return;const k=ss(f-.01,f+.07,pr);ctx.globalAlpha=a*k;ctx.strokeStyle=CY;ctx.lineWidth=2;ctx.fillStyle='#05070a';ctx.fillRect(n[0]-9,n[1]-9,18,18);ctx.strokeRect(n[0]-9,n[1]-9,18,18);
+const L=n[0]<360;tx(n[2],n[0],n[1]-(L?44:-44),17,TX,a*k,3);tx(n[3],n[0],n[1]-(L?22:-22),11,DIM,a*k,1)});
+ctx.globalAlpha=a;tx('Human at the root. Agents execute. The ledger remembers.',360,1040,16,TX,ss(16,17.4,t),0);ctx.globalAlpha=1}
+// 3 human line
+a=win(t,19,26.5,.8);if(a>0){ctx.globalAlpha=a;tx('HUMAN LINE RECOGNITION',360,150,13,DIM,1,6);
+ctx.save();ln(FR,2400,ss(19.4,21.2,t),2,'#3d8bff');ctx.restore();
+ctx.save();ctx.translate(135,340);ctx.scale(1.5,1.5);ln(BOYP,2300,clamp((t-20.6)/3.2,0,1),2,CY);ln(EXP,700,ss(23.4,24.6,t),1.5,CY);ctx.restore();
+ctx.globalAlpha=a;tx('\u00e6',360,350,110,CY,a*ss(23.8,24.8,t),0);
+tx('Teach the ontology.',360,1030,22,TX,ss(24,25,t),1);tx('Open the door.',360,1076,22,CY,ss(24.6,25.6,t),1);ctx.globalAlpha=1}
+// 4 root
+a=ss(26.5,27.3,t)*(1-ss(29.6,30,t));if(a>0){ctx.globalAlpha=a;ctx.strokeStyle=CY;ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(240,610);ctx.lineTo(480,610);ctx.stroke();
+tx('SUPERINTELLIGENCE365',360,660,28,TX,1,6);tx('AGENTIC ENVIRONMENTS',360,712,14,DIM,1,6);
+tx('human://root'+(Math.floor(t*2)%2?'_':' '),360,880,18,CY,ss(27.6,28.6,t),2);ctx.globalAlpha=1}
+}
+function stopRec(){recOn=false;if(mr&&mr.state!=='inactive')mr.stop();document.getElementById('rec').textContent='REC 30s'}
+document.getElementById('rec').addEventListener('click',e=>{e.stopPropagation();if(recOn)return stopRec();
+try{const s=cv.captureStream(30),mt=['video/webm;codecs=vp9','video/webm'].find(m=>window.MediaRecorder&&MediaRecorder.isTypeSupported(m));
+mr=new MediaRecorder(s,{mimeType:mt,videoBitsPerSecond:10e6});chunks=[];mr.ondataavailable=ev=>ev.data.size&&chunks.push(ev.data);
+mr.onstop=()=>{const b=new Blob(chunks,{type:mt}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='superintelligence365_9x16.webm';a.click()};
+T=0;playing=true;mr.start();recOn=true;document.getElementById('rec').textContent='recording...'}catch(err){document.getElementById('rec').textContent='REC unsupported'}});
+st.addEventListener('click',()=>{playing=!playing});
+function loop(now){requestAnimationFrame(loop);const dt=Math.min((now-(last||now))/1000,.05);last=now;if(playing){T+=dt;if(T>=DUR){if(recOn)stopRec();T=0}}frame(T)}
+requestAnimationFrame(loop);
+})();
+</script></body></html>
