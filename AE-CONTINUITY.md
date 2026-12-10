@@ -4229,3 +4229,10 @@ Ahora el caret es solo `>_` y el campo completa. Verificado tras el fix.
 - Add one public read-only intent: `æ:///ver/filmreel-001`. The share URL loads the existing homepage with `#intent=ver/filmreel-001`, shows the allowlisted æ TV CH 23 destination, and performs no auto-navigation or provider execution. Existing console, theme, estate, ticker and GitHub TV stay independent.
 - Faithful Cushion: collapsed by default and silent until a play gesture. Matthew 6:9–13 in German (Lutherbibel 1912) and the five languages already in the æ selector (EN, ES, PT, FR, 中文); each language's own public-domain edition and eSpeak NG recording are identified in `assets/faithful-cushion/prayers.json`. Native controls, static transcript, stop and reduced-motion support. No voice or tracking requests at runtime.
 - Preview checks: Chrome started all six local MP3s unmuted on Recite; unknown command was rejected and the exact command resolved without leaving the homepage. Existing site dependencies outside the preview are unchanged. iPhone playback of this new rail is not yet attested.
+
+## 2026-12-10 · æ TV channel 26 on GitHub Pages
+
+- Surface: GitHub Pages root `index.html`; implementation and lifecycle test are in source revision `6e51181fbb317337e16fc6b49d0be96b512a6cfe`.
+- Adds a collapsed, opt-in channel 26 section using `https://commandprompt-ae.static.hf.space/tv.html?ch=26`. The iframe mounts only when opened and is removed when collapsed; a direct full-screen provider link remains available. The homepage's existing channel 23 intent and local `/tv/` tuner are unchanged.
+- Verification: focused iframe lifecycle test passed; secret scan found no secrets. The existing six-suite test command had 24 passes and two failures on pre-existing homepage expectations (`base href="./work/"` and root/work nested-view IDs); those expectations are absent from the pre-change root source. CodeQL performed no analysis because the changes contain no analyzable languages.
+- Browser embedding, live provider playback and post-deployment checks were not performed. No deployment or change to the original OpenAI-hosted Site was made.
