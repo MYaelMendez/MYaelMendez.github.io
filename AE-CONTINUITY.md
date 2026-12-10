@@ -4236,3 +4236,10 @@ Ahora el caret es solo `>_` y el campo completa. Verificado tras el fix.
 - Adds a collapsed, opt-in channel 26 section using `https://commandprompt-ae.static.hf.space/tv.html?ch=26`. The iframe mounts only when opened and is removed when collapsed; a direct full-screen provider link remains available. The homepage's existing channel 23 intent and local `/tv/` tuner are unchanged.
 - Verification: focused iframe lifecycle test passed; secret scan found no secrets. The existing six-suite test command had 24 passes and two failures on pre-existing homepage expectations (`base href="./work/"` and root/work nested-view IDs); those expectations are absent from the pre-change root source. CodeQL performed no analysis because the changes contain no analyzable languages.
 - Browser embedding, live provider playback and post-deployment checks were not performed. No deployment or change to the original OpenAI-hosted Site was made.
+
+## 2026-12-10 · Homepage test and channel 26 follow-up
+
+- Source revision `e872bb59e1998829b48e816a591f4c73c452b929` corrects stale tests that expected the current estate homepage to duplicate `/work/`. The tests still check the separate workspace's lanes, contributions, store, palettes, origin and optional Site links, and check the root estate entry independently. No production page was changed in this follow-up.
+- The six-suite `origin-home.yml` command passed 27/27 under Node v24.22.1. The earlier failed CI run was [47897740021](https://github.com/MYaelMendez/MYaelMendez.github.io/actions/runs/47897740021); no new CI result is asserted.
+- Local HTTP preview in Playwright: the channel 26 disclosure began closed without an iframe, opening displayed the provider's channel 26 TV with its nested atlas, and closing removed the iframe. The provider was also opened directly. These observations do not verify all channel interactions, mobile devices, or a deployed homepage.
+- No deployment or merge was performed. Post-deployment verification remains pending approval.
