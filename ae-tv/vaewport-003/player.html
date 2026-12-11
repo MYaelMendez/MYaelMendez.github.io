@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hermes Desktop · 0.17</title>
+<style>
+  :root{
+    --void:#050505; --gold:#D4AF37; --paper:#F4EBD8; --muted:#B9AE96;
+    --line:rgba(212,175,55,.28); --panel:rgba(212,175,55,.06);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%}
+  body{
+    background:
+      radial-gradient(1200px 700px at 70% -10%, rgba(212,175,55,.10), transparent 60%),
+      radial-gradient(900px 600px at 10% 110%, rgba(212,175,55,.06), transparent 60%),
+      var(--void);
+    color:var(--paper);
+    font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding:26px 22px 54px}
+  header{display:flex;justify-content:space-between;gap:18px;align-items:flex-start;border-bottom:1px solid var(--line);padding-bottom:18px}
+  .kicker{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--gold)}
+  h1{font-family:Orbitron,"Trebuchet MS",system-ui,sans-serif;font-size:clamp(24px,4.4vw,52px);line-height:1.02;margin:10px 0 8px;letter-spacing:-.01em}
+  .sub{margin:0;color:var(--muted);max-width:70ch;line-height:1.5}
+  .badge{border:1px solid var(--line);background:var(--panel);padding:8px 10px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap}
+  .grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gap:22px;margin-top:22px;align-items:start}
+  .stage{border:1px solid var(--line);background:linear-gradient(180deg,rgba(255,255,255,.025),rgba(0,0,0,.18));padding:14px}
+  .stage video{display:block;width:100%;height:auto;max-height:72vh;background:#000;aspect-ratio:9/16;object-fit:contain}
+  .controls{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;margin-top:12px}
+  button{font:inherit;color:var(--paper);background:#111;border:1px solid var(--line);padding:9px 12px;cursor:pointer}
+  button:hover{border-color:var(--gold);color:var(--gold)}
+  .seek{height:26px;accent-color:var(--gold);width:100%}
+  .time{font-size:12px;color:var(--muted);min-width:110px;text-align:right}
+  .side{border:1px solid var(--line);background:var(--panel);padding:16px}
+  .side h2{font-family:Orbitron, system-ui, sans-serif;font-size:14px;letter-spacing:.12em;text-transform:uppercase;margin:0 0 10px;color:var(--gold)}
+  .side dl{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;margin:0;font-size:12px}
+  .side dt{color:var(--muted)}
+  .side dd{margin:0;text-align:right;overflow-wrap:anywhere}
+  .receipt{margin-top:18px;border:1px solid var(--line);padding:14px;background:rgba(0,0,0,.22)}
+  .receipt .row{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px solid rgba(212,175,55,.14);font-size:12px}
+  .receipt .row:first-child{border-top:0}
+  .receipt .k{color:var(--muted)}
+  .receipt .v{text-align:right;overflow-wrap:anywhere}
+  .qr{width:180px;max-width:100%;display:block;margin:12px auto 0;border:1px solid var(--line);background:#050505}
+  .foot{margin-top:22px;border-top:1px solid var(--line);padding-top:14px;color:var(--muted);font-size:11px;line-height:1.6;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  a{color:var(--gold)}
+  .msg{color:#FFB3A7;min-height:18px;font-size:12px}
+  @media(max-width:820px){.grid{grid-template-columns:1fr}.stage video{max-height:62vh}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="kicker">hermes-desktop-017 · offline delivery receipt</div>
+      <h1>The New<br>Shell</h1>
+      <p class="sub">Ten seconds · one shell · RTX 3050</p>
+    </div>
+    <div class="badge" id="gateBadge">PASS — lum 21.16 · con 27.64 · mov 2.773 · black 0.0%</div>
+  </header>
+
+  <main class="grid">
+    <section class="stage">
+      <video id="v" playsinline preload="metadata" poster="poster-hermes-desktop-017.png">
+        <source src="hermes-desktop-017.mp4" type="video/mp4">
+      </video>
+      <div class="controls">
+        <button id="play" type="button">Play</button>
+        <input id="seek" class="seek" type="range" min="0" max="1000" value="0" step="1" aria-label="Seek">
+        <div class="time"><span id="cur">0:00</span> / <span id="dur">0:00</span></div>
+      </div>
+      <div class="controls" style="grid-template-columns:auto 1fr auto;margin-top:8px">
+        <button id="mute" type="button">Sound</button>
+        <input id="vol" type="range" min="0" max="100" value="100" style="accent-color:var(--gold)" aria-label="Volume">
+        <button id="fs" type="button">Fullscreen</button>
+      </div>
+      <div class="msg" id="msg"></div>
+    </section>
+
+    <aside class="side">
+      <h2>The receipt</h2>
+      <dl>
+        <dt>Frames</dt><dd id="frames">—</dd>
+        <dt>Rate</dt><dd id="fps">—</dd>
+        <dt>Container</dt><dd id="container">1080×1920 · 24 fps · 10 s · h264 · 0 audio</dd>
+        <dt>Gate</dt><dd id="gate">—</dd>
+        <dt>Sealed SHA-256</dt><dd id="sha">0416a878f6547b75ceae2bde08a54eda338e05af1e88d8b818b12a041b88a8c8 (4907425 bytes)</dd>
+        <dt>Contract</dt><dd>æ://film/hermes-desktop-017 · sha256:0416a878f6547b75ceae2bde08a54eda338e05af1e88d8b818b12a041b88a8c8</dd>
+        <dt>QR</dt><dd>hermes-desktop-017.qr.png</dd>
+        <dt>Receipt</dt><dd><a href="hermes-desktop-017.receipt.json" download>hermes-desktop-017.receipt.json</a></dd>
+      </dl>
+      <img class="qr" id="qr" src="hermes-desktop-017.qr.png" alt="QR seal for æ://film/hermes-desktop-017 · sha256:0416a878f6547b75ceae2bde08a54eda338e05af1e88d8b818b12a041b88a8c8">
+    </aside>
+  </main>
+
+  <section class="receipt">
+    <div class="row"><span class="k">Offline build</span><span class="v">hermes-desktop-017</span></div>
+    <div class="row"><span class="k">Network calls</span><span class="v">0</span></div>
+    <div class="row"><span class="k">Verification</span><span class="v">frame count · fps · duration · geometry · audio count · faststart · gate</span></div>
+    <div class="row"><span class="k">Footer</span><span class="v">240 frames · 1080×1920 · 24 fps · h264_nvenc</span></div>
+  </section>
+
+  <footer class="foot">
+    <span>Hermes Desktop · 0.17 · Ten seconds · one shell · RTX 3050</span>
+    <span>Gate at seal, after verify. Nothing is published by this pipeline.</span>
+  </footer>
+</div>
+
+<script>
+(function(){
+  const v = document.getElementById('v');
+  const play = document.getElementById('play');
+  const seek = document.getElementById('seek');
+  const cur = document.getElementById('cur');
+  const dur = document.getElementById('dur');
+  const mute = document.getElementById('mute');
+  const vol = document.getElementById('vol');
+  const fs = document.getElementById('fs');
+  const msg = document.getElementById('msg');
+  const fmt = s => {
+    if (!Number.isFinite(s) || s < 0) s = 0;
+    const m = Math.floor(s / 60), sec = Math.floor(s % 60);
+    return m + ':' + String(sec).padStart(2, '0');
+  };
+  function setMsg(t){ msg.textContent = t || ''; }
+
+  function paint(){
+    if (!isFinite(v.duration)) return;
+    seek.value = String(Math.round((v.currentTime / v.duration) * 1000));
+    cur.textContent = fmt(v.currentTime);
+    dur.textContent = fmt(v.duration);
+    play.textContent = v.paused ? 'Play' : 'Pause';
+  }
+  play.addEventListener('click', async () => {
+    try {
+      if (v.paused) { await v.play(); setMsg(''); }
+      else { v.pause(); }
+    } catch (e) { setMsg('Play blocked: ' + e.message); }
+  });
+  seek.addEventListener('input', () => {
+    if (isFinite(v.duration) && v.duration > 0) {
+      v.currentTime = (Number(seek.value) / 1000) * v.duration;
+    }
+  });
+  vol.addEventListener('input', () => { v.volume = Number(vol.value) / 100; v.muted = v.volume === 0; });
+  mute.addEventListener('click', () => { v.muted = !v.muted; mute.textContent = v.muted ? 'Muted' : 'Sound'; });
+  fs.addEventListener('click', async () => {
+    try {
+      if (!document.fullscreenElement) {
+        await document.documentElement.requestFullscreen();
+      } else {
+        await document.exitFullscreen();
+      }
+    } catch (e) { setMsg('Fullscreen blocked: ' + e.message); }
+  });
+  v.addEventListener('timeupdate', paint);
+  v.addEventListener('loadedmetadata', paint);
+  v.addEventListener('play', paint);
+  v.addEventListener('pause', paint);
+  v.addEventListener('ended', () => { play.textContent = 'Replay'; });
+  v.addEventListener('error', () => setMsg('Video error: ' + (v.error ? v.error.message : 'unknown')));
+
+  fetch('hermes-desktop-017.index.json', {cache:'no-store'})
+    .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then(idx => {
+      const g = idx.gate || {};
+      const p = idx.probe || {};
+      const s = idx.spec || {};
+      const seal = idx.sealed || {};
+      document.getElementById('gateBadge').textContent = (g.verdict || 'BLOCKED') + ' · ' + (g.ok ? 'ok' : 'failed');
+      document.getElementById('gate').textContent = (g.verdict || 'BLOCKED') + (g.failed && g.failed.length ? ' — ' + g.failed.join(', ') : '');
+      document.getElementById('frames').textContent = String(s.frames ?? '—');
+      document.getElementById('fps').textContent = s.fps != null ? Number(s.fps).toFixed(3) + ' fps' : '—';
+      document.getElementById('container').textContent =
+        (s.width ?? '?') + 'x' + (s.height ?? '?') + ' · ' + (p.fps ?? '?') + ' fps · ' + (p.duration_s ?? '?') + ' s · ' + (p.audio_streams ?? 0) + ' audio';
+      document.getElementById('sha').textContent = (seal.sha256 || '—') + ' (' + (seal.size_bytes ?? '?') + ' bytes)';
+      setMsg('Receipt loaded: ' + (idx.cite || ''));
+    })
+    .catch(e => setMsg('Receipt load failed: ' + e.message));
+})();
+</script>
+</body>
+</html>

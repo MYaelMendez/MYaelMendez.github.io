@@ -4229,3 +4229,12 @@ Ahora el caret es solo `>_` y el campo completa. Verificado tras el fix.
 - Add one public read-only intent: `æ:///ver/filmreel-001`. The share URL loads the existing homepage with `#intent=ver/filmreel-001`, shows the allowlisted æ TV CH 23 destination, and performs no auto-navigation or provider execution. Existing console, theme, estate, ticker and GitHub TV stay independent.
 - Faithful Cushion: collapsed by default and silent until a play gesture. Matthew 6:9–13 in German (Lutherbibel 1912) and the five languages already in the æ selector (EN, ES, PT, FR, 中文); each language's own public-domain edition and eSpeak NG recording are identified in `assets/faithful-cushion/prayers.json`. Native controls, static transcript, stop and reduced-motion support. No voice or tracking requests at runtime.
 - Preview checks: Chrome started all six local MP3s unmuted on Recite; unknown command was rejected and the exact command resolved without leaving the homepage. Existing site dependencies outside the preview are unchanged. iPhone playback of this new rail is not yet attested.
+## 2026-12-11 · VÆWPORT 003 — Hermes Desktop published
+
+- Surface: `ae-tv/vaewport-003/` (new), linked from `ae-tv/index.html` and `ae-tv/canales.json`.
+- Film: `film.mp4` — 1080×1920, 24 fps, 240 frames, 10.0s, H.264/yuv420p, no audio; SHA-256 `0416a878f6547b75ceae2bde08a54eda338e05af1e88d8b818b12a041b88a8c8`.
+- Gate: PASS — luminance 21.16, contrast 27.64, motion 2.773, black frames 0.0%.
+- Local verification: the page loaded `film.mp4` in Electron/Chromium; duration 10.0, advanced currentTime, readyState 4, poster correct. Page QR decodes to `https://myaelmendez.github.io/ae-tv/vaewport-003/`. `surface-receipt.json` covers 13 shipped files.
+- Deploy: via `kanban_push.py` to `gh-pages`; the pushed commit is the deploy receipt. Live URL follows GitHub Pages/CDN lag.
+- Not superseded: VÆWPORT 002, the front door, and the rest of the estate are unchanged by this entry.
+
