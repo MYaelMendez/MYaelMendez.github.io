@@ -279,6 +279,16 @@ img.support-card:hover{border-color:var(--gold);box-shadow:0 0 26px rgba(212,175
 .plaeyr-panel .pl-note{text-align:center;color:var(--muted);font-size:10px;line-height:1.6;margin-top:10px}
 @media(max-width:480px){.plaeyr-banner summary{padding:10px;gap:8px}.plaeyr-banner .pl-heading strong{font-size:11px}.plaeyr-banner .pl-heading small{font-size:9px}.plaeyr-banner .pl-toggle{font-size:9px;padding:6px}.plaeyr-panel iframe{height:72svh;min-height:420px}}
 
+/* One shared VÆWPORT: the featured film, Discover, and the public launch kit. */
+.plaeyr-panel .pl-console{display:flex;align-items:center;gap:8px;max-width:560px;margin:0 auto 6px;min-height:45px;color:var(--ink);border-bottom:1px solid var(--line);font:700 10px ui-monospace,monospace}
+.pl-console>a:first-child{flex:1;min-width:0;color:var(--neon);white-space:nowrap}
+.pl-console>button,.pl-console>a:not(:first-child){font:inherit;white-space:nowrap;color:var(--ink);background:transparent;border:0;min-height:44px;padding:0 3px;cursor:pointer;display:inline-flex;align-items:center}
+.pl-console>button[aria-pressed=true]{color:var(--neon);box-shadow:inset 0 -2px var(--neon)}
+.pl-console>#pl-copy-action{color:var(--gold)}
+.pl-console>[hidden]{display:none!important}
+.pl-console>button:focus-visible{outline:2px solid var(--neon);outline-offset:-3px}
+.plaeyr-panel .pl-links[hidden]{display:none}
+@media(max-width:380px){.plaeyr-panel{padding-inline:7px}.plaeyr-panel .pl-console{gap:4px}}
 /* Live public Institute atlas: no homepage copy and no load until opened. */
 .space-module{scroll-margin-top:1rem}
 .space-module details{border:1px solid var(--line);background:var(--frame);border-radius:10px}
@@ -402,7 +412,13 @@ img.support-card:hover{border-color:var(--gold);box-shadow:0 0 26px rgba(212,175
       <span class="pl-toggle" aria-hidden="true">▶ OPEN</span>
     </summary>
     <div class="plaeyr-panel" id="plaeyr-panel">
-      <div class="pl-meta"><span>PLÆYR · RUST × WASM</span><span>Film 19 · experimental · awaiting human approval</span></div>
+      <nav class="pl-console" aria-label="Væwport controls">
+        <a href="./aipodcast_me/discover.html">aiPODCAST.me</a>
+        <button type="button" data-view="watch" aria-controls="plaeyr-frame" aria-pressed="true">Watch</button>
+        <button type="button" data-view="tune" aria-controls="plaeyr-frame" aria-pressed="false">Tune</button>
+        <button type="button" data-view="copy" aria-controls="plaeyr-frame" aria-pressed="false">Copy kit</button>
+        <a id="pl-copy-action" href="https://huggingface.co/spaces/CommandPrompt/ae?duplicate=true" target="_blank" rel="noopener noreferrer" hidden>Fork ↗</a>
+      </nav>
       <div class="pl-stage">
         <iframe id="plaeyr-frame" title="Plæyr — Film 19, La película que aprendió a caminar"
           data-src="https://commandprompt-plaeyr.static.hf.space/?v=https%3A%2F%2Flutheraninstitute.github.io%2Fmolt-photos%2Fexperiments%2Fplaeyr-film19%2Ffilm19.mp4&amp;ae"
@@ -414,7 +430,7 @@ img.support-card:hover{border-color:var(--gold);box-shadow:0 0 26px rgba(212,175
         <a href="https://lutheraninstitute.github.io/molt-photos/" target="_blank" rel="noopener noreferrer">🎬 Institute cinema</a>
         <a href="https://huggingface.co/CommandPrompt/motion-pictures-19.llm" target="_blank" rel="noopener noreferrer">♧ Film provenance</a>
       </nav>
-      <p class="pl-note">Playback loads only when opened. Closing the banner stops the player. Evidence ≠ Authority.</p>
+
     </div>
   </details>
 
@@ -1041,21 +1057,49 @@ if(!THREE || !webglOK()){
 </script>
 
 <script>
-/* Preserve the homepage's existing player and controls; mount Plæyr only on demand. */
+/* Mount only the active view. Switching or closing unloads the previous signal. */
 (function(){
   'use strict';
   const banner=document.getElementById('plaeyr-banner');
   const frame=document.getElementById('plaeyr-frame');
-  if(!banner||!frame)return;
-  banner.addEventListener('toggle',function(){
-    const label=banner.querySelector('.pl-toggle');
-    if(label)label.textContent=banner.open?'✕ CLOSE':'▶ OPEN';
-    if(banner.open){
-      if(!frame.getAttribute('src'))frame.setAttribute('src',frame.dataset.src);
-    }else if(frame.getAttribute('src')){
-      frame.removeAttribute('src'); // unload the remote player and stop sound
-    }
+  const rail=banner.querySelector('.pl-console');
+  const links=banner.querySelector('.pl-links');
+  const fork=document.getElementById('pl-copy-action');
+  const hf='https://commandprompt-ae.static.hf.space';
+  const featuredTitle=frame.title;
+  let view='watch',channel=null;
+  function sync(){
+    banner.querySelector('.pl-toggle').textContent=banner.open?'✕ CLOSE':'▶ OPEN';
+    if(!banner.open){frame.removeAttribute('src');return;}
+    links.hidden=view!=='watch'||channel!==null;
+    fork.hidden=view!=='copy';
+    for(const b of rail.querySelectorAll('button[data-view]'))b.setAttribute('aria-pressed',String(b.dataset.view===view));
+    const watch=rail.querySelector('[data-view="watch"]');
+    watch.textContent=channel!==null?'Featured':'Watch';
+    if(view==='watch'&&channel!==null)watch.setAttribute('aria-pressed','false');
+    let url,title;
+    if(view==='tune'){url=hf+'/tv-field.html?embed=home&ch='+(channel||26);title='Væwport · Discover Field';}
+    else if(view==='copy'){url=hf+'/channel-launch/index.html';title='Væwport · Copy the æ TV launch kit';}
+    else if(channel!==null){url=hf+'/tv.html?ch='+channel;title='Væwport · æ TV channel '+channel;}
+    else{url=frame.dataset.src;title=featuredTitle;}
+    frame.title=title;
+    if(frame.getAttribute('src')!==url)frame.setAttribute('src',url);
+  }
+  rail.addEventListener('click',e=>{
+    const b=e.target.closest('button[data-view]');
+    if(!b)return;
+    if(b.dataset.view==='watch')channel=null;
+    view=b.dataset.view;sync();
   });
+  window.addEventListener('message',e=>{
+    if(!banner.open||view!=='tune'||e.origin!==hf||e.source!==frame.contentWindow)return;
+    const packet=e.data;
+    if(!packet||packet.type!=='ae-tv-tune/v1'||!Number.isInteger(packet.channel)||packet.channel<1||packet.channel>400)return;
+    channel=packet.channel;view='watch';sync();
+    frame.focus({preventScroll:true});
+  });
+  banner.addEventListener('toggle',sync);
+  sync();
 })();
 </script>
 
