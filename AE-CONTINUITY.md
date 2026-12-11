@@ -4262,3 +4262,14 @@ Ahora el caret es solo `>_` y el campo completa. Verificado tras el fix.
 - Deploy: via `kanban_push.py` to `gh-pages`; the pushed content commit and `deploy.json` stamp are recorded; the task records the content SHA. Live URL verification follows GitHub Pages/CDN lag.
 - Not superseded: the rest of the estate is unchanged by this entry.
 
+## 2026-12-11 · Live check — petdex-ae and the new static pages
+
+- Pages build: `built` at commit `27abdfbee` (content `c456d4e9b704`); `/pages` status built.
+- Live HTTP 200 with the new bytes:
+  - `/petdex-ae/` — 14,411 bytes; receipt hash `1963ee54…` and `165,024` present.
+  - `/aipodcast_me/c2-console.html` — 18,637 bytes; `NO LEDGER` present (local-only shell; `/api/c2` unavailable on Pages).
+  - `/aipodcast_me/tiny-voca-latam-demo.html` — 22,549 bytes; `tiny-voca-latam` title marker present.
+  - `/privateclient/mobile/index.html` — 382,260 bytes; `broker not probed` present (local-only vault shell; broker is `127.0.0.1:7890`).
+- Earlier 404s were the Pages build window; the build API now reports `built` for `27abdfbee`; no re-push.
+- Deploy: `kanban_push.py` task `t_af1f7c9a`; content `c456d4e9b704`, stamp `27abdfbeeeb2`.
+
