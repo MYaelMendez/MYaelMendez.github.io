@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>TEKNIUM 001 · the agent that builds itself</title>
+<meta name="description" content="TEKNIUM / the agent that builds itself — a ten-second 9:16 film about the agent that built itself. Gold on void, sealed only after gate.">
+<meta property="og:type" content="video.other">
+<meta property="og:site_name" content="TEKNIUM 001">
+<meta property="og:title" content="TEKNIUM 001 · the agent that builds itself">
+<meta property="og:description" content="A ten-second 9:16 film about the agent that builds itself. Gold on void.">
+<style>
+  :root{
+    --void:#050505; --gold:#D4AF37; --gold-hi:#f0d878; --paper:#F4EBD8;
+    --muted:#B9AE96; --dim:#8F8774; --line:rgba(212,175,55,.28);
+    --panel:rgba(212,175,55,.06); --ok:#7dff9b; --bad:#ff8f8f;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%}
+  body{
+    background:
+      radial-gradient(1100px 700px at 75% -10%, rgba(212,175,55,.12), transparent 60%),
+      radial-gradient(900px 600px at 8% 110%, rgba(212,175,55,.06), transparent 60%),
+      var(--void);
+    color:var(--paper);
+    font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    -webkit-font-smoothing:antialiased;
+  }
+  body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:50;
+    background:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 4px);
+    opacity:.45;
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding:24px 22px 46px}
+  header.top{display:flex;align-items:center;justify-content:space-between;gap:18px;border-bottom:1px solid var(--line);padding-bottom:16px}
+  .brand{display:inline-flex;align-items:center;gap:10px;color:var(--paper);text-decoration:none;font-size:12px;letter-spacing:.18em;text-transform:uppercase}
+  .mark{width:34px;height:34px;display:grid;place-items:center;border:1px solid var(--gold);color:var(--gold);font-weight:900;font-size:18px}
+  .brand strong{font-weight:700}
+  .top-meta{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+  .hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(300px,.95fr);gap:28px;align-items:center;margin-top:26px}
+  .frame{position:relative;border:1px solid var(--line);background:#000;overflow:hidden;box-shadow:0 24px 80px rgba(0,0,0,.55);max-width:440px;margin:0 auto;width:100%}
+  .frame::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 90px rgba(0,0,0,.75)}
+  .frame video{display:block;width:100%;height:auto;aspect-ratio:9/16;object-fit:contain;background:#000}
+  .copy{padding:6px 0}
+  .kicker{margin:0 0 12px;color:var(--gold);font-size:11px;letter-spacing:.22em;text-transform:uppercase}
+  h1{font-family:Orbitron,"Trebuchet MS",system-ui,sans-serif;font-size:clamp(36px,6vw,68px);line-height:.98;letter-spacing:-.02em;margin:0 0 16px}
+  h1 span{color:var(--gold-hi)}
+  .sub{margin:0 0 22px;color:var(--muted);line-height:1.6;max-width:62ch;font-size:14px}
+  .actions{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 24px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:11px 16px;border:1px solid var(--gold);background:var(--gold);color:#141008;text-decoration:none;font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:700}
+  .btn:hover{background:var(--gold-hi);border-color:var(--gold-hi)}
+  .btn.ghost{background:transparent;color:var(--paper);border-color:var(--line)}
+  .btn.ghost:hover{border-color:var(--gold);color:var(--gold-hi)}
+  dl.specs{display:grid;grid-template-columns:1fr 1fr;gap:0 24px;margin:0;border-top:1px solid var(--line)}
+  dl.specs div{display:flex;justify-content:space-between;gap:14px;padding:10px 0;border-bottom:1px solid rgba(212,175,55,.14);font-size:12px}
+  dl.specs dt{color:var(--dim);text-transform:uppercase;letter-spacing:.1em}
+  dl.specs dd{margin:0;text-align:right;color:var(--paper);overflow-wrap:anywhere}
+  dl.specs dd.long{font-size:11px}
+  .receipt{border:1px solid var(--line);background:var(--panel);padding:22px;margin-top:28px}
+  .receipt-top{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;flex-wrap:wrap;margin-bottom:16px}
+  .receipt-top h2{font-family:Orbitron,"Trebuchet MS",system-ui,sans-serif;font-size:22px;letter-spacing:.06em;margin:0}
+  .status{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);border:1px solid var(--line);padding:8px 12px;white-space:nowrap}
+  .status[data-state="pass"]{color:var(--ok);border-color:rgba(125,255,155,.4)}
+  .status[data-state="fail"]{color:var(--bad);border-color:rgba(255,143,143,.4)}
+  .receipt-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:0 24px;margin:0;border-top:1px solid rgba(212,175,55,.18)}
+  .receipt-grid .r{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid rgba(212,175,55,.14);font-size:12px}
+  .receipt-grid dt{color:var(--dim);text-transform:uppercase;letter-spacing:.08em}
+  .receipt-grid dd{margin:0;text-align:right;color:var(--paper);overflow-wrap:anywhere;max-width:62%}
+  .receipt-note{margin:14px 0 0;color:var(--muted);line-height:1.6;font-size:13px}
+  .receipt-foot{margin:10px 0 0;color:var(--dim);font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+  .receipt-foot a{color:var(--gold);text-decoration:none}
+  .receipt-foot a:hover{color:var(--gold-hi)}
+  .qr{display:grid;grid-template-columns:220px 1fr;gap:22px;align-items:center;border:1px solid var(--line);background:var(--panel);padding:20px;margin-top:28px}
+  .qr img{width:220px;max-width:100%;height:auto;display:block;background:#f4ebd0}
+  .qr h2{font-family:Orbitron,"Trebuchet MS",system-ui,sans-serif;font-size:22px;letter-spacing:.06em;margin:0 0 8px}
+  .qr p{margin:0 0 8px;color:var(--muted);line-height:1.6}
+  .qr .url{word-break:break-all;color:var(--gold-hi);font-size:13px}
+  footer{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;border-top:1px solid var(--line);margin-top:28px;padding-top:16px;color:var(--dim);font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+  footer a{color:var(--gold);text-decoration:none}
+  footer a:hover{color:var(--gold-hi)}
+  @media (max-width:820px){
+    .hero{grid-template-columns:1fr}
+    .top-meta{display:none}
+    .qr{grid-template-columns:1fr}
+    .qr img{width:180px;margin:0 auto}
+  }
+  @media (max-width:520px){
+    .receipt-grid{grid-template-columns:1fr}
+    dl.specs{grid-template-columns:1fr}
+    .receipt-grid .r{flex-direction:column;gap:2px}
+    .receipt-grid dd{text-align:left;max-width:100%}
+    .status{white-space:normal;text-align:right}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="../"><span class="mark" aria-hidden="true">æ</span><span><strong>TEKNIUM</strong> 001</span></a>
+    <span class="top-meta">1080×1920 · 24 fps · 10.0s</span>
+  </header>
+
+  <section class="hero" aria-labelledby="film-title">
+    <div class="frame">
+      <video id="film" controls playsinline preload="metadata" poster="./poster.jpg" aria-label="TEKNIUM — the agent that builds itself">
+        <source src="./film.mp4" type="video/mp4">
+        <source src="./film.webm" type="video/webm">
+        Your browser does not support this video.
+      </video>
+    </div>
+
+    <div class="copy">
+      <p class="kicker">NOUS RESEARCH / HERMES AGENT</p>
+      <h1 id="film-title">TEKNIUM<br><span>the agent that builds itself</span></h1>
+      <p class="sub">Teknium builds the agents that build itself. This ten-second film follows the report: 1,393 subagents, 34.4% less non-test Python, about 19 hours. As published on teknium.io — no independent measurement claimed.</p>
+      <div class="actions">
+        <a class="btn" href="./film.mp4" download>Download film</a>
+        <a class="btn ghost" href="./film.receipt.json">Receipt</a>
+      </div>
+      <dl class="specs">
+        <div><dt>Format</dt><dd>1080×1920 · 24 fps</dd></div>
+        <div><dt>Duration</dt><dd>10.0s · 240 frames</dd></div>
+        <div><dt>Codec</dt><dd>H.264 · yuv420p · no audio</dd></div>
+        <div><dt>Delivery</dt><dd>GitHub Pages · gh-pages</dd></div>
+        <div><dt>Gate</dt><dd id="spec-gate">GATE PENDING — AFTER VERIFY</dd></div>
+        <div><dt>SHA-256</dt><dd id="spec-sha" class="long">—</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="receipt" id="receipt" aria-labelledby="receipt-title">
+    <div class="receipt-top">
+      <div>
+        <p class="kicker">The seal</p>
+        <h2 id="receipt-title">Receipt &amp; gate</h2>
+      </div>
+      <p class="status" id="receipt-status" data-state="pending" role="status" aria-live="polite">GATE PENDING — AFTER VERIFY</p>
+    </div>
+    <dl class="receipt-grid">
+      <div class="r"><dt>SHA-256 · whole MP4</dt><dd id="r-sha">—</dd></div>
+      <div class="r"><dt>Gate verdict</dt><dd id="r-gate">—</dd></div>
+      <div class="r"><dt>Failed checks</dt><dd id="r-failed">—</dd></div>
+      <div class="r"><dt>Luminance</dt><dd id="r-lum">—</dd></div>
+      <div class="r"><dt>Contrast</dt><dd id="r-contrast">—</dd></div>
+      <div class="r"><dt>Motion</dt><dd id="r-motion">—</dd></div>
+      <div class="r"><dt>Black frames</dt><dd id="r-black">—</dd></div>
+      <div class="r"><dt>Frames · encoded / expected</dt><dd id="r-frames">—</dd></div>
+      <div class="r"><dt>Duration</dt><dd id="r-duration">—</dd></div>
+      <div class="r"><dt>Size</dt><dd id="r-bytes">—</dd></div>
+      <div class="r"><dt>Created at</dt><dd id="r-created">—</dd></div>
+    </dl>
+    <noscript><p class="receipt-note">JavaScript is disabled — the gate remains pending.</p></noscript>
+    <p class="receipt-note" id="receipt-note">No receipt is available yet. Gate values appear only after the verifier runs on the exact bytes that ship.</p>
+    <p class="receipt-foot">Source: <a href="./film.receipt.json">film.receipt.json</a> · fetched on load · no value is estimated or invented.</p>
+  </section>
+
+  <section class="qr" aria-labelledby="qr-title">
+    <img src="./qr.png" alt="QR code for the TEKNIUM 001 surface">
+    <div>
+      <p class="kicker">Scan for the page</p>
+      <h2 id="qr-title">One code, one surface</h2>
+      <p>Point a camera at the code to open this page. The film seal above verifies the rendered MP4.</p>
+      <p class="url" id="qr-url">—</p>
+    </div>
+  </section>
+
+  <footer>
+    <span>#OSW · agent-rendered · human-owned</span>
+    <span>
+      <a href="./film.mp4">Film MP4</a> ·
+      <a href="./poster.jpg">Poster</a> ·
+      <a href="./qr.png">QR</a> ·
+      <a href="./film.receipt.json">Receipt</a> ·
+      <a href="../">← æ TV</a>
+    </span>
+  </footer>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var RECEIPT_URL = './film.receipt.json';
+  var VALUE_IDS = ['r-sha', 'r-gate', 'r-failed', 'r-lum', 'r-contrast', 'r-motion',
+                  'r-black', 'r-frames', 'r-duration', 'r-bytes', 'r-created'];
+
+  function setText(id, value) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    el.textContent = (value === undefined || value === null || value === '') ? '—' : String(value);
+  }
+
+  function formatBytes(value) {
+    var n = Number(value);
+    if (!isFinite(n)) return '—';
+    return n.toLocaleString('en-US') + ' bytes';
+  }
+
+  function resetValues() {
+    VALUE_IDS.forEach(function (id) { setText(id, '—'); });
+    setText('spec-sha', '—');
+    setText('spec-gate', 'GATE PENDING — AFTER VERIFY');
+  }
+
+  function showPending(reason) {
+    resetValues();
+    var status = document.getElementById('receipt-status');
+    if (status) {
+      status.textContent = 'GATE PENDING — AFTER VERIFY';
+      status.setAttribute('data-state', 'pending');
+    }
+    var note = document.getElementById('receipt-note');
+    if (note) {
+      note.textContent = reason
+        ? 'No receipt is available (' + reason + '). Gate values appear only after the verifier runs on the exact bytes that ship.'
+        : 'No receipt is available yet. Gate values appear only after the verifier runs on the exact bytes that ship.';
+    }
+  }
+
+  function render(data) {
+    var gm = data.gate_metrics || {};
+    var pixels = gm.pixels || {};
+    var failed = Array.isArray(gm.failed) ? gm.failed : [];
+    var hasGate = !!data.gate_metrics && typeof gm.ok === 'boolean';
+    var pass = hasGate && gm.ok === true && failed.length === 0;
+
+    var sha = data.sha256_whole_mp4 || data.sha256 || '—';
+    setText('r-sha', sha);
+    setText('spec-sha', sha);
+
+    var verdict = hasGate ? (gm.ok === true ? 'PASS' : 'FAIL') : '—';
+    setText('r-gate', verdict);
+    setText('spec-gate', verdict === '—' ? 'GATE PENDING — AFTER VERIFY' : verdict);
+
+    setText('r-failed', failed.length ? failed.join(', ') : (hasGate && gm.ok === true ? 'none' : '—'));
+
+    setText('r-lum', pixels.luminance);
+    setText('r-contrast', pixels.contrast);
+    setText('r-motion', pixels.motion);
+    setText('r-black', pixels.black_pct === undefined ? '—' : String(pixels.black_pct) + '%');
+
+    var frames = '';
+    if (data.encoded_frames_read !== undefined) frames += String(data.encoded_frames_read);
+    if (data.expected_frames !== undefined) frames += (frames ? ' / ' : '') + String(data.expected_frames);
+    setText('r-frames', frames || '—');
+
+    var duration = data.encoded_duration_s !== undefined ? data.encoded_duration_s : data.expected_duration_s;
+    setText('r-duration', duration === undefined ? '—' : String(duration) + ' s');
+
+    var size = data.size_bytes !== undefined ? data.size_bytes : data.bytes;
+    setText('r-bytes', size === undefined ? '—' : formatBytes(size));
+
+    setText('r-created', data.created_at || '—');
+
+    var status = document.getElementById('receipt-status');
+    if (status) {
+      status.textContent = pass ? 'GATE PASS — RECEIPT VERIFIED'
+                    : (hasGate ? 'GATE FAIL — SEE RECEIPT' : 'GATE PENDING — AFTER VERIFY');
+      status.setAttribute('data-state', pass ? 'pass' : (hasGate ? 'fail' : 'pending'));
+    }
+
+    var note = document.getElementById('receipt-note');
+    if (note) {
+      note.textContent = pass
+        ? 'Read from film.receipt.json after the gate ran on the exact bytes that ship. Every value above is a receipt field, not an estimate.'
+        : 'The receipt is present but the gate did not pass. Check the failed checks above; the film is not sealed.';
+    }
+  }
+
+  function boot() {
+    var qrUrl = document.getElementById('qr-url');
+    if (qrUrl) qrUrl.textContent = window.location.href;
+
+    fetch(RECEIPT_URL, { cache: 'no-store' })
+      .then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+      })
+      .then(function (data) {
+        if (!data || typeof data !== 'object') throw new Error('receipt is not a JSON object');
+        render(data);
+      })
+      .catch(function (err) {
+        showPending(err && err.message ? err.message : 'unavailable');
+      });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
+})();
+</script>
+</body>
+</html>

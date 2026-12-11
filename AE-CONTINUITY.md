@@ -4229,6 +4229,18 @@ Ahora el caret es solo `>_` y el campo completa. Verificado tras el fix.
 - Add one public read-only intent: `æ:///ver/filmreel-001`. The share URL loads the existing homepage with `#intent=ver/filmreel-001`, shows the allowlisted æ TV CH 23 destination, and performs no auto-navigation or provider execution. Existing console, theme, estate, ticker and GitHub TV stay independent.
 - Faithful Cushion: collapsed by default and silent until a play gesture. Matthew 6:9–13 in German (Lutherbibel 1912) and the five languages already in the æ selector (EN, ES, PT, FR, 中文); each language's own public-domain edition and eSpeak NG recording are identified in `assets/faithful-cushion/prayers.json`. Native controls, static transcript, stop and reduced-motion support. No voice or tracking requests at runtime.
 - Preview checks: Chrome started all six local MP3s unmuted on Recite; unknown command was rejected and the exact command resolved without leaving the homepage. Existing site dependencies outside the preview are unchanged. iPhone playback of this new rail is not yet attested.
+## 2026-12-11 · TEKNIUM / the agent that builds itself
+
+- Surface: `ae-tv/teknium-001/` (new), linked from `ae-tv/index.html` and `ae-tv/canales.json` (27 channels).
+- Film: `film.mp4` — 1080×1920, 24 fps, 240 frames, 10.0s, H.264/yuv420p, no audio; 1,124,759 bytes; SHA-256 `ce9ffcdca5cc370e8f3b1b85d54470e612a047ce448a5cd5b273a711cfcb0507`.
+- WebM fallback: `film.webm` — VP9, 1080×1920, 24 fps, 240 frames, 10.0s, 441,630 bytes.
+- Gate: PASS — luminance 24.93, contrast 11.87, motion 1.28, black frames 0.0% (12/12 sampled).
+- Exposure repair: first render was refused 12/12 black (luminance 9.13). The background was lifted to `#0E1522 → #1A2436`; the same gate then passed. The gate threshold was not changed.
+- Fleet: fixed `storyboard.json`/`copy.json`; `render.py` and `index.html` built in parallel; `seal.py` ran the gate on the shipped MP4 and wrote the receipts, poster, OG card, and README. QR decodes to `https://myaelmendez.github.io/ae-tv/teknium-001/`.
+- Local page check: the receipt panel renders `GATE PASS — RECEIPT VERIFIED`, the SHA, 24.93 / 11.87 / 1.28, 240/240 frames, 10s, and 1,124,759 bytes. The preview and Playwright runtimes did not decode the video (readyState 0 / fallback text), so playback is not claimed in those runtimes; the container and gate are verified.
+- Deploy: via `kanban_push.py` to `gh-pages`; the pushed commit is the deploy receipt. Live URL follows GitHub Pages/CDN lag.
+- Not superseded: VÆWPORT 003, VÆWPORT 002, the front door, and the rest of the estate are unchanged by this entry.
+
 ## 2026-12-11 · VÆWPORT 003 — Hermes Desktop published
 
 - Surface: `ae-tv/vaewport-003/` (new), linked from `ae-tv/index.html` and `ae-tv/canales.json`.
