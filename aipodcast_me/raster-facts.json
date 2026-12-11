@@ -1,0 +1,72 @@
+{
+  "schema": "ae/rtx-raster-facts/1",
+  "device": {
+    "name": "NVIDIA GeForce RTX 3050 6GB Laptop GPU",
+    "vram_mib": 6144,
+    "compute_capability": "8.6",
+    "cupy": "14.2.0",
+    "cuda_runtime": 13020,
+    "driver": "592.27",
+    "nvenc_api": "13.0",
+    "ffmpeg": "7.1-nvenc (API 13.0 target)"
+  },
+  "first_frame": {
+    "triangles": 9216,
+    "resolution": [720, 720],
+    "raster_ms_per_frame": 3.13,
+    "fps": 320.0,
+    "orbit_frames": 24,
+    "first_frame_lit_pct": 35.77,
+    "source": "C:/æ/tinyfilmmemory/explainer/rtx_raster_torus.py probe, 2026-12-11"
+  },
+  "ladder_720x1280": [
+    {"triangles": 1000, "ms": 2.49, "fps": 402},
+    {"triangles": 10000, "ms": 2.55, "fps": 393},
+    {"triangles": 100000, "ms": 4.22, "fps": 237},
+    {"triangles": 1000000, "ms": 19.0, "fps": 52.6},
+    {"triangles": 2000000, "ms": 34.7, "fps": 28.8},
+    {"triangles": 4000000, "ms": 70.4, "fps": 14.2},
+    {"triangles": 8000000, "ms": 139.7, "fps": 7.2}
+  ],
+  "resolution_ladder_1m": [
+    {"resolution": [720, 1280], "ms": 19.0, "fps": 52.6},
+    {"resolution": [1080, 1920], "ms": 30.7, "fps": 32.6},
+    {"resolution": [2160, 3840], "ms": 83.3, "fps": 12.0}
+  ],
+  "empty_scene": {
+    "nan_camera_fps_at_1m": 76.0,
+    "claim": "4K vertical realtime",
+    "triangles": 1000000,
+    "note": "clipping is cheaper than shading and equally linear; an empty scene produces a better-looking ladder"
+  },
+  "whole_body": {
+    "links": 26,
+    "joints": 25,
+    "triangles": 1007000,
+    "raster_ms": 32.0,
+    "wall_ms": 330.0,
+    "raster_share": 0.097,
+    "pipeline_ms": 298.0,
+    "source": "mp4-chain cuda-raster reference, measured on RTX 3050 6GB"
+  },
+  "comparison": {
+    "browser_angle_d3d11_ms": "1-3",
+    "cuda_small_ms": "2.80-3.13",
+    "whole_body_raster_ms": 32.0,
+    "whole_body_wall_ms": 330.0,
+    "note": "software raster is not a speed record; the browser path is faster on the same card; the claim is the dependency floor, bit-determinism, and the no-OpenGL-ICD route"
+  },
+  "gate": {
+    "luminance_min": 20,
+    "contrast_min": 10,
+    "motion_min": 0.5,
+    "black_frames_max": 0,
+    "mux_delta_max_s": 0.15
+  },
+  "sources": {
+    "probe": "C:/æ/tinyfilmmemory/explainer/rtx_raster_torus.py, 2026-12-11",
+    "ladder": "mp4-chain references/cuda-raster.md, measured on RTX 3050 6GB",
+    "whole_body": "mp4-chain references/cuda-raster.md, measured on RTX 3050 6GB",
+    "comparison": "mp4-chain references/cuda-raster.md; Chrome ANGLE→D3D11 1-3 ms/frame"
+  }
+}

@@ -1,0 +1,133 @@
+{
+  "schema": "ae/film-spec/1",
+  "title": "NATIVE RASTER",
+  "tagline": "the RTX path without OpenGL",
+  "kind": "explainer",
+  "resolution": [720, 1280],
+  "fps": 24,
+  "voice": {
+    "role": "hermes",
+    "speaker": "M2",
+    "seed": 42,
+    "engine": "det_voice (seeded, bit-reproducible)"
+  },
+  "style": "tech-noir: void black, electric cyan #00F0FF, gold #D4AF37, safety orange #FF6600; consolas data, segoe display",
+  "gap_s": 0.25,
+  "scenes": [
+    {
+      "id": "s1",
+      "title": "NO OPENGL",
+      "narration": "Vision made pixels cheap. A rasterizer is not a picture. It is a measured loop: project, depth, shade, encode. This is the RTX path, with no OpenGL ICD.",
+      "visual": "title card; route line CUDA → depth_pass → shade_pass → NVENC; badge NO OPENGL ICD; device facts",
+      "facts": {
+        "device": "RTX 3050 6GB Laptop GPU, cc 8.6",
+        "cupy": "14.2.0",
+        "cuda_runtime": 13020,
+        "driver": "592.27",
+        "nvenc_api": "13.0",
+        "ffmpeg": "7.1-nvenc",
+        "source": "rtx-3050 skill / device probe"
+      }
+    },
+    {
+      "id": "s2",
+      "title": "THE LOOP",
+      "narration": "Depth packs the winning fragment into one sixty-four-bit word: depth in the high bits, triangle id plus one in the low. Atomic min picks the winner. A second pass shades from that id. No separate colour write, no race.",
+      "visual": "triangle → MVP → packed uint64 (depth<<32 | id+1) → atomicMin → shade_pass; initial 0xFFFFFFFF00000000; no separate colour write",
+      "facts": {
+        "depth_id_word": "uint64: depth in high 32, triangle id+1 in low 32",
+        "initial": "0xFFFFFFFF00000000 (max depth, id 0)",
+        "race": "one atomicMin, then shade from winning id",
+        "source": "rtx_raster.py depth_pass/shade_pass; mp4-chain cuda-raster reference"
+      }
+    },
+    {
+      "id": "s3",
+      "title": "THE FIRST FRAME",
+      "narration": "Nine thousand two hundred sixteen triangles. Three point one three milliseconds per frame at seven hundred twenty by seven hundred twenty. Three hundred twenty frames per second. Thirty-five point seven seven percent of the frame lit.",
+      "visual": "24-frame torus orbit cycling; big counter 9,216 tris · 720×720 · 3.13 ms · 320 fps; coverage bar 35.77%; same mesh, camera orbit",
+      "facts": {
+        "triangles": 9216,
+        "resolution": [720, 720],
+        "raster_ms_per_frame": 3.13,
+        "fps": 320.0,
+        "orbit_frames": 24,
+        "first_frame_lit_pct": 35.77,
+        "source": "rtx_raster_torus.py probe, 2026-12-11"
+      }
+    },
+    {
+      "id": "s4",
+      "title": "THE LADDER",
+      "narration": "Throughput is flat in triangles and falls in pixels. One thousand and ten thousand measure the same at seven twenty by twelve eighty. Geometry only dominates past a hundred thousand. A million is nineteen milliseconds; eight million is one hundred thirty-nine. Raise the resolution, and the clock drops.",
+      "visual": "log-x triangle ladder, linear ms; flat 1k–100k fill-bound band; rising geometry-bound past 100k; inset 1M at 720×1280 / 1080×1920 / 2160×3840",
+      "facts": {
+        "ladder": "1k 2.49/402 · 10k 2.55/393 · 100k 4.22/237 · 1M 19.0/52.6 · 2M 34.7/28.8 · 4M 70.4/14.2 · 8M 139.7/7.2",
+        "resolution_1m": "720×1280 19.0/52.6 · 1080×1920 30.7/32.6 · 2160×3840 83.3/12.0",
+        "source": "mp4-chain cuda-raster reference, measured on RTX 3050 6GB"
+      }
+    },
+    {
+      "id": "s5",
+      "title": "THE EMPTY SCENE",
+      "narration": "A clock that measures nothing still finishes. With a NaN camera, the sweep reported seventy-six frames per second at a million triangles and '4K vertical realtime'. Clipping is cheaper than shading, and equally linear. So we assert lit pixels and subtract the empty baseline.",
+      "visual": "empty gradient/NaN warning; bar empty 76 fps vs real 52.6 fps; coverage floor; checklist lit pixels > floor, subject in draw list, empty baseline subtracted",
+      "facts": {
+        "nan_camera_fps_at_1m": 76.0,
+        "claim": "4K vertical realtime",
+        "first_frame_lit_pct": 35.77,
+        "source": "mp4-chain cuda-raster reference; first-frame probe"
+      }
+    },
+    {
+      "id": "s6",
+      "title": "THE WHOLE BODY",
+      "narration": "The whole Asimov body: twenty-six links, twenty-five joints, about one million triangles. The raster pass is thirty-two milliseconds at seven twenty by seven twenty. The wall is three hundred thirty: CPU forward kinematics, the NumPy transform, and PNG writes dominate. The GPU is fast; the pipeline is the bill.",
+      "visual": "26-link / 25-joint graph; stage bar raster 32 ms (10%) vs pipeline 298 ms (90%); total 330 ms; label PROFILE THE STAGES",
+      "facts": {
+        "links": 26,
+        "joints": 25,
+        "triangles": 1007000,
+        "raster_ms": 32.0,
+        "wall_ms": 330.0,
+        "raster_share": 0.097,
+        "pipeline_ms": 298.0,
+        "source": "mp4-chain cuda-raster reference, measured on RTX 3050 6GB"
+      }
+    },
+    {
+      "id": "s7",
+      "title": "WHAT IT IS FOR",
+      "narration": "The browser path is one to three milliseconds on the same card. The CUDA raster is two point eight to three point one three for small meshes. Its value is not raw speed: it is the dependency floor, bit-determinism, and the route that reaches the discrete GPU when no OpenGL ICD exists. The card is not the bottleneck; the pipeline is.",
+      "visual": "comparison bars browser 1–3 ms, CUDA small 2.80–3.13 ms, whole body 32 ms raster + 298 ms pipeline; table claim / proof / limit; NOT A SPEED RECORD",
+      "facts": {
+        "browser_angle_d3d11_ms": "1-3",
+        "cuda_small_ms": "2.80-3.13",
+        "whole_body_raster_ms": 32.0,
+        "whole_body_wall_ms": 330.0,
+        "source": "mp4-chain cuda-raster reference; Chrome ANGLE→D3D11 1-3 ms/frame"
+      }
+    },
+    {
+      "id": "s8",
+      "title": "THE RECEIPT",
+      "narration": "A film that cannot be re-measured is a demo. This one is gated on the encoded bytes: luminance, contrast, motion, black frames, mux seam. The receipt is written after the encode, from the delivered sha. The ledger is the citation. The board stays false until a human flips it.",
+      "visual": "receipt panel: gate checks → sha256(delivered bytes) → ledger citation → board approved false; seal; this encode → receipt → ledger",
+      "facts": {
+        "luminance_min": 20,
+        "contrast_min": 10,
+        "motion_min": 0.5,
+        "black_frames_max": 0,
+        "mux_delta_max_s": 0.15,
+        "board_approved": false,
+        "source": "tinycudavideo gate + SupervisorVideo receipt + tinyFILMMEMORY ledger"
+      }
+    }
+  ],
+  "limits": [
+    "Machine gate measures pixels + mux seam; rightness is the human gate (board approved:false until the operator flips it).",
+    "One machine. Narration is deterministic (seed 42) but intelligibility is human-verified, not machine-verified.",
+    "All on-screen numbers are measured or recorded values from this node with sources; the first-frame probe is re-measured live, the ladder/whole-body are recorded reference measurements.",
+    "Not published until committed, gated, hashed, deployed via kanban_push, and recorded in AE-CONTINUITY.md."
+  ]
+}

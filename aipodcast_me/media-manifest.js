@@ -2,10 +2,10 @@
 const MEDIA = {
   "brand": "aipodcast.me",
   "hub": "AI PODCAST HQ · MEDIA",
-  "generated": "2026-11-24T06:03:25.449611Z",
-  "video_count": 15,
+  "generated": "2026-12-11T20:18:55Z",
+  "video_count": 16,
   "audio_count": 4,
-  "total_video_mb": 157.05,
+  "total_video_mb": 178.05,
   "total_audio_mb": 2.84,
   "all_pass": false,
   "videos": [
@@ -324,6 +324,36 @@ const MEDIA = {
         "frames_negros": 0,
         "receipt": "57c016cfd5d8c49733090124338acb13113321eda3ec2dee612e5ef9980a6350"
       }
+    },
+    {
+      "file": "rtx-raster-explainer-916.mp4",
+      "title": "NATIVE RASTER — the RTX path without OpenGL",
+      "source": "PIL motion graphics from a measured CUDA torus probe; 24-frame orbit; 2852 frames at 24 fps; 720×1280.",
+      "pipeline": "PIL → NVENC (H.264) + AAC · tinycudavideo seam gate · SupervisorVideo receipt",
+      "date": "2026-12-11",
+      "kind": "pipeline",
+      "where": "aipodcast_me",
+      "duration_s": 118.833,
+      "size_mb": 21.0,
+      "width": 720,
+      "height": 1280,
+      "fps": 24.0,
+      "frames": 2852,
+      "bitrate_mbps": 1.41,
+      "spec": "spec-rtx-raster-explainer.json",
+      "receipt_sha256": "4dce0ee7cff0b54892",
+      "receipt": "rtx-raster-explainer-916.receipt.json",
+      "page": "rtx-raster-explainer.html",
+      "vision": {
+        "calidad": "PASS",
+        "luminancia": 29.43,
+        "contraste": 31.75,
+        "movimiento": 2.835,
+        "frames_negros": 0,
+        "receipt": "a4f738682f245af04a4f138d60e5985169208f345de4f78ed068ac0cb209f774",
+        "ledger_hash": "4dce0ee7cff0b548923af7951deabcaf16a1ff8bee7a4f507323a4be2eb3849b",
+        "sha256": "1212885b4cfd907527c4820b40e56369a6a88aafbe07c1c33ff0bac1b51a3c54"
+      }
     }
   ],
   "audio": [
@@ -370,7 +400,7 @@ const MEDIA = {
     }
   ],
   "episodes": 1,
-  "gated_count": 10,
+  "gated_count": 11,
   "ungated_count": 5,
   "ungated": [
     "cuda-mcp2.mp4",

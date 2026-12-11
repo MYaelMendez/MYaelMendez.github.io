@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NATIVE RASTER — the RTX path without OpenGL</title>
+<meta name="description" content="A 118.8-second 9:16 film about CUDA raster to NVENC without OpenGL: measured numbers, gate PASS, SupervisorVideo receipt, ledger hash, and board pending.">
+<style>
+  :root {
+    --void: #050505;
+    --panel: #0b0d12;
+    --ink: #e8e2d4;
+    --dim: #8b93a1;
+    --gold: #D4AF37;
+    --cyan: #00ff9d;
+    --line: rgba(212, 175, 55, 0.22);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--void);
+    color: var(--ink);
+    font-family: "JetBrains Mono", "Consolas", "Courier New", monospace;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    background:
+      linear-gradient(rgba(212, 175, 55, 0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(212, 175, 55, 0.025) 1px, transparent 1px),
+      radial-gradient(circle at 50% 0%, rgba(212, 175, 55, 0.08), transparent 60%);
+    background-size: 40px 40px, 40px 40px, 100% 100%;
+  }
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    background: repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(0, 0, 0, 0.22) 3px, rgba(0, 0, 0, 0.22) 4px);
+  }
+  .wrap {
+    position: relative;
+    z-index: 2;
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 34px 22px 90px;
+  }
+  .k {
+    color: var(--gold);
+    font-size: 12px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+  h1 {
+    margin: 10px 0 0;
+    font-family: "Orbitron", "Segoe UI", Arial, sans-serif;
+    font-size: clamp(38px, 8vw, 84px);
+    line-height: 0.94;
+    letter-spacing: -0.03em;
+  }
+  h1 span { color: var(--gold); }
+  .sub {
+    margin: 12px 0 0;
+    font-size: clamp(18px, 2.6vw, 26px);
+    color: #fff;
+  }
+  .lede {
+    max-width: 820px;
+    margin: 18px 0 0;
+    color: #c9c3b6;
+    font-size: 15px;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 20px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .chips li {
+    border: 1px solid var(--line);
+    padding: 6px 10px;
+    color: var(--gold);
+    font-size: 12px;
+    letter-spacing: 0.06em;
+  }
+  .player {
+    margin: 30px 0 0;
+    padding: 16px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+  }
+  video {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-width: 640px;
+    margin: 0 auto;
+    background: #000;
+    border: 1px solid rgba(212, 175, 55, 0.25);
+  }
+  .playerbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    justify-content: center;
+    margin-top: 12px;
+    font-size: 13px;
+  }
+  a {
+    color: var(--gold);
+    text-decoration: none;
+    border-bottom: 1px solid rgba(212, 175, 55, 0.35);
+  }
+  a:hover { color: #fff; border-bottom-color: #fff; }
+  .mut { color: var(--dim); }
+  .ok { color: var(--cyan); }
+  .warn { color: var(--gold); }
+  .receipt-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 14px;
+    margin: 26px 0 0;
+  }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    padding: 18px;
+  }
+  .card h2 {
+    margin: 0 0 8px;
+    font-family: "Orbitron", "Segoe UI", Arial, sans-serif;
+    font-size: 15px;
+    letter-spacing: 0.08em;
+    color: var(--gold);
+  }
+  .card h2 span { color: var(--cyan); }
+  .card p { margin: 7px 0 0; font-size: 13px; }
+  .metric {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    border-top: 1px solid rgba(212, 175, 55, 0.12);
+    padding: 7px 0;
+    font-size: 13px;
+  }
+  .metric span { color: var(--dim); }
+  .metric b { color: #fff; font-weight: 500; }
+  .method { margin: 34px 0 0; }
+  .method h2, .links h2, footer h2 {
+    margin: 0 0 14px;
+    font-family: "Orbitron", "Segoe UI", Arial, sans-serif;
+    font-size: 16px;
+    letter-spacing: 0.1em;
+    color: var(--gold);
+  }
+  .numbers {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 14px;
+  }
+  .big {
+    font-family: "Orbitron", "Segoe UI", Arial, sans-serif;
+    font-size: 28px;
+    color: #fff;
+    line-height: 1.1;
+  }
+  .note {
+    max-width: 900px;
+    margin: 18px 0 0;
+    color: #b9b3a7;
+    font-size: 13px;
+  }
+  .linkrow {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 18px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 14px;
+  }
+  .linkrow a { border-bottom: 1px solid rgba(212, 175, 55, 0.35); }
+  footer {
+    margin: 40px 0 0;
+    padding-top: 18px;
+    border-top: 1px solid var(--line);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 24px;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--dim);
+  }
+  footer span { color: var(--dim); }
+  .qr {
+    position: fixed;
+    right: 16px;
+    bottom: 16px;
+    width: 76px;
+    height: 76px;
+    z-index: 99;
+    background: var(--void);
+    border: 1px solid var(--gold);
+    padding: 5px;
+    display: block;
+  }
+  .qr img { width: 100%; height: 100%; display: block; }
+  @media (max-width: 600px) {
+    .wrap { padding: 24px 14px 80px; }
+    .player { padding: 10px; }
+    .qr { width: 64px; height: 64px; right: 10px; bottom: 10px; }
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="k">æ:// film · 2026-12-11 · machine-gated</div>
+      <h1>NATIVE <span>RASTER</span></h1>
+      <p class="sub">the RTX path without OpenGL</p>
+      <p class="lede">A two-minute loop from measured CUDA torus to NVENC — no browser capture, no OpenGL ICD, no screen recorder. The film is the pipeline; the fleet performing is a companion film, not the same cut.</p>
+      <ul class="chips">
+        <li>118.8 s</li>
+        <li>2852 frames</li>
+        <li>720×1280</li>
+        <li>24 fps</li>
+        <li>H.264/AAC</li>
+        <li>21.0 MB</li>
+      </ul>
+    </header>
+
+    <section class="player" aria-label="Film player">
+      <video controls preload="metadata" poster="./rtx-raster-explainer-916-poster.png">
+        <source src="./rtx-raster-explainer-916.mp4" type="video/mp4">
+        Your browser does not support the video tag.
+      </video>
+      <div class="playerbar">
+        <a href="./rtx-raster-explainer-916.mp4" download>↓ download MP4</a>
+        <a href="./rtx-raster-explainer-916.receipt.json">receipt →</a>
+        <a href="./rtx-raster-explainer.html">page →</a>
+      </div>
+    </section>
+
+    <section class="receipt-grid" aria-label="Receipt summary">
+      <article class="card">
+        <h2>GATE · <span>PASS</span></h2>
+        <p class="mut">tinycudavideo.produce · 49 samples · 720×1280 analysis scale</p>
+        <div class="metric"><span>luminance</span><b>29.43</b></div>
+        <div class="metric"><span>contrast</span><b>31.75</b></div>
+        <div class="metric"><span>motion</span><b>2.835</b></div>
+        <div class="metric"><span>black frames</span><b>0.0%</b></div>
+        <div class="metric"><span>mux delta</span><b>0.0 s</b></div>
+        <div class="metric"><span>frozen tail</span><b>0.0 s</b></div>
+        <p class="ok">checks: luminance · contrast · motion · black frames · mux match — all true</p>
+      </article>
+
+      <article class="card">
+        <h2>SUPERVISOR · <span>PASS</span></h2>
+        <p class="mut">vision_supervision.supervisar_video · 143 frames · 0 black · 0 QR</p>
+        <div class="metric"><span>luminance</span><b>27.13</b></div>
+        <div class="metric"><span>contrast</span><b>28.0</b></div>
+        <div class="metric"><span>motion</span><b>1.197</b></div>
+        <p class="mut">receipt a4f738682f245af04a4f138d60e5985169208f345de4f78ed068ac0cb209f774</p>
+      </article>
+
+      <article class="card">
+        <h2>LEDGER</h2>
+        <p class="mut">tinyFILMMEMORY · defect false</p>
+        <p>citation æ://film/rtx-raster-explainer-916 · sha256:1212885b4cfd9075</p>
+        <p>ledger hash 4dce0ee7cff0b548923af7951deabcaf16a1ff8bee7a4f507323a4be2eb3849b</p>
+        <p>prev 794088f5ec7b5065dbe50811cbf2273de349f64f47d3f99c6d30cf7ba0c134cc</p>
+      </article>
+
+      <article class="card">
+        <h2>BOARD · <span>PENDING</span></h2>
+        <p class="warn">board_approved: false</p>
+        <p>Machine gate PASS and SupervisorVideo PASS are not human sign-off. The film is ready for review; it is not board-approved.</p>
+      </article>
+    </section>
+
+    <section class="method">
+      <h2>THE NUMBERS IN THE FILM</h2>
+      <div class="numbers">
+        <div class="card">
+          <div class="big">3.13 ms</div>
+          <p>per frame at 9,216 triangles · 720×720 · 320 fps · 35.77% lit</p>
+        </div>
+        <div class="card">
+          <div class="big">19 ms</div>
+          <p>1,000,000 triangles · 52.6 fps at 720×1280</p>
+        </div>
+        <div class="card">
+          <div class="big">32 / 330 ms</div>
+          <p>whole body: 1,007,000 triangles · 26 links · 25 joints · raster share 9.7%</p>
+        </div>
+        <div class="card">
+          <div class="big">1–3 ms</div>
+          <p>browser ANGLE→D3D11 is faster; the claim is the dependency floor, bit-determinism, and the no-ICD route</p>
+        </div>
+      </div>
+      <p class="note">The empty scene does 76 fps at 1M triangles; the real body does 52.6. Clipping is cheaper than shading and equally linear. The film is not a speed record — it is a measured pipeline with a receipt.</p>
+    </section>
+
+    <section class="links">
+      <h2>ARTIFACTS</h2>
+      <ul class="linkrow">
+        <li><a href="./rtx-raster-explainer-916.receipt.json">receipt JSON</a></li>
+        <li><a href="./spec-rtx-raster-explainer.json">spec</a></li>
+        <li><a href="./raster-facts.json">facts</a></li>
+        <li><a href="./probe.json">probe</a></li>
+        <li><a href="./media-manifest.json">manifest</a></li>
+        <li><a href="./rtx-raster-explainer-916.qr.png">QR</a></li>
+        <li><a href="./fleet-performs.mp4">companion: fleet-performs.mp4</a></li>
+      </ul>
+    </section>
+
+    <footer>
+      <span>æ:// · one human, many agents</span>
+      <span>#hermiphicationisinevitable</span>
+      <a href="https://myaelmendez.github.io/aipodcast_me/rtx-raster-explainer-916.mp4">film URL</a>
+    </footer>
+  </div>
+
+  <a class="qr" href="./rtx-raster-explainer-916.mp4" aria-label="QR for the film">
+    <img src="./rtx-raster-explainer-916.qr.png" alt="QR for the film">
+  </a>
+</body>
+</html>
