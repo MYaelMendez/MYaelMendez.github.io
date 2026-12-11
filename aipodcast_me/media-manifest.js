@@ -2,12 +2,12 @@
 const MEDIA = {
   "brand": "aipodcast.me",
   "hub": "AI PODCAST HQ · MEDIA",
-  "generated": "2026-10-05",
-  "video_count": 12,
+  "generated": "2026-11-24T06:03:25.449611Z",
+  "video_count": 15,
   "audio_count": 4,
-  "total_video_mb": 150.0,
+  "total_video_mb": 157.05,
   "total_audio_mb": 2.84,
-  "all_pass": true,
+  "all_pass": false,
   "videos": [
     {
       "file": "storyboards.mp4",
@@ -251,6 +251,79 @@ const MEDIA = {
       "width": 1920,
       "height": 1080,
       "fps": 30
+    },
+    {
+      "file": "robot-env.mp4",
+      "title": "robot:// — three bodies, ONE MuJoCo world, 9:16",
+      "source": "Every robot in the estate in one physics world, one camera, one trace. Not three panels.",
+      "pipeline": "MuJoCo (mj_step) + tinyCUDA CuPy raster (no OpenGL)",
+      "date": "2026-11-22",
+      "kind": "robot",
+      "where": "aipodcast_me",
+      "duration_s": 4.0,
+      "size_mb": 1.55,
+      "width": 720,
+      "height": 1280,
+      "fps": 24.0,
+      "frames": 96,
+      "spec": "spec-robot-env.json",
+      "receipt_sha256": "91cdcd342b9b1abd",
+      "vision": {
+        "calidad": "PASS",
+        "luminancia": 43.7,
+        "contraste": 43.98,
+        "movimiento": 1.216,
+        "frames_negros": 0,
+        "receipt": "968f73796a64b3a2e84a581ab4cd12ec0279ea5b3ee1a738e873fc03166d6e0f"
+      }
+    },
+    {
+      "file": "host-performs-916.mp4",
+      "title": "wætz:// — THE HOST PERFORMS",
+      "source": "the real Menlo Asimov-1 CAD atlas (hash-sealed), nine states",
+      "pipeline": "PIL -> h264_nvenc -> SupervisorVideo",
+      "date": "2026-11-24",
+      "kind": "capability",
+      "where": "root",
+      "duration_s": 10.0,
+      "size_mb": 3.04,
+      "width": 720,
+      "height": 1280,
+      "fps": 24,
+      "frames": 240,
+      "vision": {
+        "calidad": "PASS",
+        "luminancia_media": 28.45,
+        "contraste_medio": 45.68,
+        "movimiento_medio": 13.357,
+        "frames_negros": "0 / 12"
+      },
+      "receipt": "C:/æ/github-pages/aipodcast_me/host-performs-916.receipt.json"
+    },
+    {
+      "file": "fleet-performs.mp4",
+      "title": "robot:// — THE FLEET PERFORMS",
+      "source": "The substrate existed (one world, one address space, one gate) but the bodies did not move. This is the film where they perform — and every pose comes from a trace, never from a keyframe.",
+      "pipeline": "one MuJoCo world (shared MjSpec) + tinyCUDA CuPy raster; poses SET from traces",
+      "date": "2026-11-24",
+      "kind": "robot",
+      "where": "aipodcast_me",
+      "duration_s": 11.0,
+      "size_mb": 2.5,
+      "width": 720,
+      "height": 1280,
+      "fps": 24.0,
+      "frames": 264,
+      "spec": "spec-fleet-performs.json",
+      "receipt_sha256": "8c0e649cc8a56600",
+      "vision": {
+        "calidad": "PASS",
+        "luminancia": 41.17,
+        "contraste": 26.77,
+        "movimiento": 8.839,
+        "frames_negros": 0,
+        "receipt": "57c016cfd5d8c49733090124338acb13113321eda3ec2dee612e5ef9980a6350"
+      }
     }
   ],
   "audio": [
@@ -296,5 +369,14 @@ const MEDIA = {
       "sample_rate": "24000"
     }
   ],
-  "episodes": 1
+  "episodes": 1,
+  "gated_count": 10,
+  "ungated_count": 5,
+  "ungated": [
+    "cuda-mcp2.mp4",
+    "fleet-waves-development.mp4",
+    "holomesh.mp4",
+    "markets-radar-timestamp.mp4",
+    "markets-radar.mp4"
+  ]
 };
