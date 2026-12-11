@@ -26,9 +26,6 @@ by('editor').addEventListener('submit',e=>{e.preventDefault();const v=valid();if
 by('reset').onclick=()=>{try{localStorage.removeItem(key);status('Branding reset in this browser.');}catch{status('Preview reset. This browser blocked changing storage.');}load(initial);};
 by('export').onclick=()=>{const v=valid();if(!v)return;const u=URL.createObjectURL(new Blob([JSON.stringify({schema,...v},null,2)+'\n'],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download='ae-white-label.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000);status('Profile ready. Import it in another browser or fork.');};
 by('import').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{if(f.size>4096)throw Error();const o=JSON.parse(await f.text());const d=o?.schema===schema&&normalize(o);if(!d)throw Error();load(d);status('Profile loaded into the preview. Select Save to apply.');}catch{status('That file is not a valid æ white-label profile. Nothing changed.');}};
-let promptEvent;
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();promptEvent=e;by('install').hidden=false;});
-by('install').onclick=async()=>{if(!promptEvent)return;const p=promptEvent;promptEvent=null;by('install').hidden=true;try{await p.prompt();}catch{status('Use your browser’s install menu.');}};
 load(read());
 if('serviceWorker' in navigator) addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 

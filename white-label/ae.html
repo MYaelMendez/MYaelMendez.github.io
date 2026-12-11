@@ -56,8 +56,53 @@ footer a{color:var(--fg)}
 #live-frame{width:100%;height:min(70vh,730px);border:0;background:#090b0a}
 #live-audio{width:min(420px,100%);margin:24px 0}#live-label{padding:12px 14px;text-align:center}
 .guide .source-guide{display:flex;justify-content:space-between;gap:12px;padding:0 12px;flex-wrap:wrap}
-</style></head>
-<body><main>
+</style><link rel="manifest" href="./brand/deck.webmanifest"><link rel="apple-touch-icon" href="./brand/icon-192.png"><style>.aip-rail{position:relative;z-index:4;display:flex;align-items:center;gap:8px;min-width:0;min-height:28px;padding:0 7px;background:#131c16;color:#d3e8c4;font:600 11px/1.35 ui-monospace,monospace;letter-spacing:.02em;white-space:nowrap;text-transform:none;box-sizing:border-box}
+.aip-rail a,.aip-rail button{color:inherit}.aip-rail a{text-decoration:underline;text-underline-offset:3px}.aip-rail button{padding:0 4px;min-height:27px;white-space:nowrap;border:0;background:transparent;font:inherit;cursor:pointer}.aip-rail .aip-copy{margin-left:auto}.aip-rail .aip-signal{overflow:hidden;min-width:0;text-overflow:ellipsis}
+.aip-rail button:focus-visible,.aip-rail a:focus-visible{outline:2px solid #d3e8c4;outline-offset:-2px}
+dialog.aip-dialog{box-sizing:border-box;max-width:min(92vw,430px);background:#131c16;color:#e2efdb;border:1px solid #749762;border-radius:12px;padding:18px;font:14px/1.5 system-ui}
+dialog.aip-dialog::backdrop{background:#0009}.aip-dialog p{margin:12px 0}.aip-dialog a{color:#c5ecac}.aip-dialog button{background:#293d29;color:#fff;border:1px solid #749762;border-radius:6px;padding:7px 10px;cursor:pointer;margin:3px}.aip-dialog button[hidden],.aip-dialog [hidden],.aip-rail [hidden]{display:none!important}
+</style><script>document.addEventListener('DOMContentLoaded',()=>{(()=>{
+'use strict';
+const rail=document.querySelector('.aip-rail');if(!rail)return;
+const button=rail.querySelector('.aip-copy');if(!button)return;
+const es=document.documentElement.lang.startsWith('es');
+const words=es?{
+title:'Tu propia app',intro:'Personaliza la versión white-label, duplica el Space o crea un fork. Después abre tu propia versión publicada.',white:'Personalizar, guardar y abrir PLÆYR',duplicate:'Duplicar el Space',ack:'Ya abrí mi versión publicada',close:'Cerrar',steps:'En tu versión publicada: Safari → Compartir → Añadir a pantalla de inicio. Activa «Abrir como app web» si aparece, y toca Añadir. En otros navegadores, busca Instalar o Añadir a pantalla de inicio.',done:'Instalar en este navegador',safari:'En Safari: Compartir → Añadir a pantalla de inicio. Activa «Abrir como app web» si aparece, y toca Añadir.',tip:'Si no ves la opción, abre la página directamente en Safari, fuera del marco del Space.',own:'Pantalla de inicio'
+}:{
+title:'Make it yours',intro:'Personalize the white-label edition, duplicate the Space, or fork the repository. Then open your own published copy.',white:'Personalize, save, and open PLÆYR',duplicate:'Duplicate the Space',ack:'I’m on my published copy',close:'Close',steps:'On your published copy in Safari: Share → Add to Home Screen. Turn on Open as Web App if shown, then tap Add. In other browsers, look for Install or Add to Home Screen.',done:'Install in this browser',safari:'In Safari: Share → Add to Home Screen. Turn on Open as Web App if shown, then tap Add.',tip:'If the option is missing, open the page directly in Safari, outside the Space frame.',own:'Home Screen'
+};
+let installEvent,dialog;
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const personalized=()=>{try{const p=JSON.parse(localStorage.getItem('ae-label-v1'));return rail.hasAttribute('data-profile')&&typeof p?.glyph==='string'&&p.glyph.trim()&&typeof p.name==='string'&&/^#[a-f0-9]{6}$/i.test(p.accent);}catch{return false;}};
+const sync=()=>{if(personalized())button.textContent=words.own;};
+sync();window.addEventListener('storage',sync);document.addEventListener('submit',()=>queueMicrotask(sync));
+if(standalone){button.hidden=true;return;}
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvent=e;});
+const make=(type,t,parent)=>{const e=document.createElement(type);e.textContent=t;parent.append(e);return e;};
+function open(){
+ if(dialog?.open)return;
+ dialog?.remove();dialog=document.createElement('dialog');dialog.className='aip-dialog';dialog.setAttribute('aria-label',words.title);document.body.append(dialog);
+ make('strong',words.title,dialog);
+ const intro=make('p',words.intro,dialog);
+ const choices=make('p','',dialog);
+ const w=make('a',words.white,choices);w.href='https://myaelmendez.github.io/white-label/';w.target='_blank';w.rel='noopener';
+ if(rail.dataset.duplicate){choices.append(document.createElement('br'));const d=make('a',words.duplicate,choices);d.href=rail.dataset.duplicate;d.target='_blank';d.rel='noopener';}
+ if(rail.dataset.fork){choices.append(document.createElement('br'));const f=make('a',es?'Crear un fork':'Fork the repository',choices);f.href=rail.dataset.fork;f.target='_blank';f.rel='noopener';}
+ const instructions=make('p','',dialog),tip=make('p',words.tip,dialog);
+ const ack=make('button',words.ack,dialog),native=make('button',words.done,dialog),close=make('button',words.close,dialog);
+ for(const b of [ack,native,close])b.type='button';
+ const guide=own=>{intro.hidden=choices.hidden=ack.hidden=true;instructions.hidden=tip.hidden=false;instructions.textContent=own?words.safari:words.steps;native.hidden=!(installEvent&&window.top===window.self);};
+ instructions.hidden=tip.hidden=native.hidden=true;
+ ack.onclick=()=>guide(false);close.onclick=()=>dialog.close();
+ native.onclick=async()=>{const e=installEvent;installEvent=null;native.hidden=true;if(e)try{await e.prompt();}catch{}};
+ dialog.addEventListener('close',()=>button.focus(),{once:true});
+ if(personalized())guide(true);
+ dialog.showModal();
+}
+button.addEventListener('click',open);
+})();
+});</script></head>
+<body><main><div class="aip-rail" data-fork="https://github.com/MYaelMendez/MYaelMendez.github.io/fork" data-profile><a href="https://myaelmendez.github.io/aipodcast_me/discover.html" target="_blank" rel="noopener">aiPODCAST.me</a><span class="aip-signal">PLÆYR · PORTABLE MEDIA</span><button type="button" class="aip-copy">Make it yours</button></div>
 <div class="mast"><span class="nameplate">PLÆYR / PLAYBACK DECK</span><span class="file-id">AE.HTML / Æ TV</span></div>
 <header class="identity"><div><b id="glyph">æ</b><h1 id="brand">æ Studio</h1></div><span class="id-label">PORTABLE MEDIA</span></header>
 <section class="instrument" aria-label="Playback deck">
