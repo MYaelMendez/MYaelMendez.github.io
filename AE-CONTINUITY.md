@@ -4250,3 +4250,15 @@ Ahora el caret es solo `>_` y el campo completa. Verificado tras el fix.
 - Deploy: via `kanban_push.py` to `gh-pages`; the pushed commit is the deploy receipt. Live URL follows GitHub Pages/CDN lag.
 - Not superseded: VÆWPORT 002, the front door, and the rest of the estate are unchanged by this entry.
 
+## 2026-12-11 · petdex-ae and the new static pages
+
+- Surfaces: `petdex-ae/` (new complete static site), `aipodcast_me/c2-console.html` (new static C2 shell), `aipodcast_me/tiny-voca-latam-demo.html` (new static demo), `privateclient/mobile/index.html` (new 9:16 secret-boundary page).
+- Sync: `gh-pages` fast-forwarded `87a2b0d..cd7d289` (Victus cookbook, rtx-raster-explainer-916 film, ae-tv/teknium-001, VÆWPORT 003).
+- petdex-ae: build receipt verify `PASS asimov-pet: 165024 bytes · 1963ee54ad83601e39adac105117df8a44165e3c4543a4172295893332433f77`; manifest/pet/spritesheet verified; page links resolve to existing `/pet/live.html`, `/pet/raster.html`, `/ASIMOV-PET-EVOLUTION.md`; build receipt, README, NOTICES, LICENSE, build tooling included. `__pycache__` and the duplicate `aipodcast_me/fleet-performs.mp4` were not published; the remote film is authoritative.
+- c2-console: static shell only; the `/api/c2` ledger/command backend is local and is not served by GitHub Pages. Local browser review: page loads, verdict ledger shows `NO LEDGER`; no live C2 action is claimed.
+- tiny-voca: static demo; external Institute/lutheraninstitute iframes and audio are the existing public dependencies, not new hosted assets. Local browser review: page loads.
+- privateclient/mobile: static 9:16 page; broker is `127.0.0.1:7890` and must be local; no secret values are embedded. Local browser review: page loads with broker not probed and no local entries; the public shell does not provide the broker.
+- Checks before commit: `resolver.py verify asimov-pet` PASS; all page links resolve; local browser review of the four pages (pet receipt verified; c2/mobile local-only states; tiny-voca loads); favicon 404s are cosmetic and not part of the page.
+- Deploy: via `kanban_push.py` to `gh-pages`; the pushed content commit and `deploy.json` stamp are recorded; the task records the content SHA. Live URL verification follows GitHub Pages/CDN lag.
+- Not superseded: the rest of the estate is unchanged by this entry.
+

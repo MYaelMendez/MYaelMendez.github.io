@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>æ:///petdex — receipted pets</title>
+<style>
+  :root{
+    --gold:#D4AF37; --void:#050505; --panel:#0b0b0d; --dim:#8d8d8d;
+    --line:#242424; --text:#ededed; --bad:#ff6b6b; --good:#7fe0a0;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--void);color:var(--text);
+    font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+    font-size:13px;line-height:1.55;
+    background-image:
+      linear-gradient(rgba(212,175,55,.045) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(212,175,55,.045) 1px,transparent 1px);
+    background-size:40px 40px;
+  }
+  header{padding:26px 22px 18px;border-bottom:1px solid var(--line)}
+  .eyebrow{color:var(--gold);font-size:10px;letter-spacing:.18em;text-transform:uppercase}
+  h1{font-family:Orbitron,"JetBrains Mono",ui-monospace,monospace;font-size:clamp(24px,4.4vw,44px);
+    line-height:1.05;margin:8px 0 6px;color:var(--gold);letter-spacing:.02em}
+  h2{font-family:Orbitron,ui-monospace,monospace;font-size:14px;color:var(--gold);
+    letter-spacing:.12em;text-transform:uppercase;margin:26px 0 10px}
+  .sub{color:var(--dim);max-width:92ch;margin:0}
+  main{padding:18px 22px 8px;display:grid;gap:14px;grid-template-columns:minmax(0,1fr) 340px}
+  @media(min-width:900px){main{grid-template-columns:minmax(0,1fr) 360px}}
+  .stage-card{border:1px solid var(--line);background:linear-gradient(180deg,#08080a,#050505);
+    padding:14px;display:grid;gap:12px;grid-template-columns:minmax(0,420px) minmax(0,1fr);align-items:start}
+  @media(max-width:760px){.stage-card{grid-template-columns:1fr}}
+  .canvas-wrap{border:1px solid var(--line);background:#000;aspect-ratio:192/208;
+    max-width:420px;display:flex;align-items:center;justify-content:center}
+  canvas{display:block;width:100%;height:auto;image-rendering:pixelated}
+  .meta{display:grid;gap:8px}
+  .card{border:1px solid var(--line);background:var(--panel);padding:10px 12px}
+  .k{color:var(--dim);font-size:9px;letter-spacing:.16em;text-transform:uppercase}
+  .v{color:#f0d878;margin-top:3px;word-break:break-word}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px}
+  .good{color:var(--good)} .bad{color:var(--bad)} .dim{color:var(--dim)}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  button{font:inherit;font-size:10px;letter-spacing:.08em;text-transform:uppercase;
+    background:transparent;border:1px solid var(--line);color:var(--dim);
+    padding:6px 9px;cursor:pointer}
+  button:hover{color:var(--text);border-color:#4a4a4a}
+  button.on{color:var(--void);background:var(--gold);border-color:var(--gold);font-weight:700}
+  input{width:100%;background:#050505;border:1px solid var(--line);color:var(--text);
+    font:inherit;font-size:11px;padding:8px 10px;margin:6px 0}
+  .pet-list{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+  .pet{border:1px solid var(--line);background:var(--panel);padding:12px;text-align:left;color:var(--text)}
+  .pet:hover{border-color:#555}
+  .pet .name{color:var(--gold);font-size:14px}
+  .pet .slug{color:var(--dim);font-size:10px;margin-top:2px}
+  .pet .meta{color:#b9b9b9;font-size:11px;margin-top:8px}
+  pre{margin:0;background:#050505;border:1px solid var(--line);padding:14px;
+    color:#c9c9c9;font-size:11px;overflow:auto;max-height:420px}
+  .links{display:flex;flex-wrap:wrap;gap:12px}
+  .links a{color:var(--gold);text-decoration:none;border-bottom:1px solid #4a3d18}
+  .links a:hover{border-color:var(--gold)}
+  .note{color:var(--dim);max-width:110ch}
+  .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .status-line{display:flex;flex-wrap:wrap;gap:10px;align-items:baseline}
+  .dot{width:8px;height:8px;display:inline-block;border-radius:50%;background:var(--dim)}
+  .dot.ok{background:var(--good)} .dot.no{background:var(--bad)}
+</style>
+</head>
+<body>
+<header>
+  <div class="eyebrow">æ:// · petdex namespace</div>
+  <h1>æ:///petdex</h1>
+  <p class="sub">A receipted address space for pets. The URI is the address; the static
+  host is the transport. Every spritesheet is SHA-256 checked against the manifest
+  before it is returned. A mismatch is REFUSED, not a warning.</p>
+</header>
+
+<main>
+  <section class="stage-card">
+    <div class="canvas-wrap"><canvas id="stage" width="384" height="416" aria-label="Asimov pet preview"></canvas></div>
+    <div class="meta">
+      <div class="card"><div class="k">pet</div><div class="v" id="petName">—</div></div>
+      <div class="card"><div class="k">uri</div><div class="v mono" id="petUri">—</div></div>
+      <div class="card"><div class="k">resolution</div><div class="v" id="resolution">LOADING</div></div>
+      <div class="card"><div class="k">sha256</div><div class="v mono" id="sha">—</div></div>
+      <div class="card"><div class="k">bytes</div><div class="v" id="bytes">—</div></div>
+      <div class="card"><div class="k">atlas</div><div class="v" id="atlas">—</div></div>
+      <div class="card"><div class="k">receipt</div><div class="v" id="receipt">—</div></div>
+    </div>
+  </section>
+
+  <aside>
+    <div class="card"><div class="k">namespace</div><div class="v">æ:///petdex</div></div>
+    <div class="card"><div class="k">resolver</div><div class="v" id="resolver">resolver.js · loading</div></div>
+    <div class="card"><div class="k">manifest</div><div class="v" id="manifest">—</div></div>
+    <div class="card"><div class="k">contract</div><div class="v">1536×1872 · 8×9 · 192×208 · 6 frames · 9 states</div></div>
+    <div class="card" style="margin-top:10px">
+      <div class="k">try a URI</div>
+      <input id="uriInput" value="æ:///petdex/asimov-pet" spellcheck="false">
+      <div class="row"><button id="resolveBtn">Resolve</button><button id="reloadBtn">Reload</button></div>
+      <div class="v mono" id="uriOut" style="margin-top:6px">—</div>
+    </div>
+    <div class="card" style="margin-top:10px">
+      <div class="k">states</div>
+      <div class="chips" id="states"></div>
+    </div>
+  </aside>
+</main>
+
+<section>
+  <h2>pets</h2>
+  <div class="pet-list" id="petList"></div>
+</section>
+
+<section>
+  <h2>receipt</h2>
+  <pre id="receiptPre">—</pre>
+</section>
+
+<section>
+  <h2>source &amp; limits</h2>
+  <p class="note">The published atlas is the exact 165,024-byte file with SHA-256
+  <code>1963ee54…33f77</code>, not the separately re-encoded 161,800-byte host copy.
+  The page renders the receipted file; the re-encode is labelled as such if linked.
+  <code>æ:///petdex</code> is an address namespace. This page implements a resolver
+  for it; a browser has no native <code>æ://</code> handler. The resolver verifies the
+  sprite hash and the pet receipt before returning a resource.</p>
+  <div class="links" style="margin-top:10px">
+    <a href="../pet/live.html">live articulated Asimov</a>
+    <a href="../pet/raster.html">pet raster</a>
+    <a href="../ASIMOV-PET-EVOLUTION.md">Asimov pet evolution</a>
+    <a href="resolver.py">resolver.py</a>
+    <a href="build.py">build.py</a>
+    <a href="build-receipt.json">build receipt</a>
+    <a href="LICENSE-CERN-OHL-S-2.0.txt">CERN-OHL-S-2.0</a>
+  </div>
+</section>
+
+<script src="resolver.js"></script>
+<script>
+(() => {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const canvas = $('stage');
+  const ctx = canvas.getContext('2d');
+  const FRAME_W = 192, FRAME_H = 208, FRAMES = 6;
+  const state = {
+    manifest: null, res: null, pet: null, img: null, objectUrl: null,
+    row: 0, frame: 0, current: 'idle', raf: 0, running: false
+  };
+  window.__petdex = {
+    ready: false, uri: '', status: 'LOADING', pet: null, sha256: null,
+    bytes: null, error: null
+  };
+
+  function setResolution(text, ok) {
+    const el = $('resolution');
+    el.textContent = text;
+    el.className = 'v ' + (ok === true ? 'good' : ok === false ? 'bad' : '');
+  }
+
+  function setDebug(patch) {
+    window.__petdex = { ...window.__petdex, ...patch };
+  }
+
+  function clearLoop() {
+    state.running = false;
+    if (state.raf) cancelAnimationFrame(state.raf);
+    state.raf = 0;
+  }
+
+  function stopImage() {
+    if (state.objectUrl) URL.revokeObjectURL(state.objectUrl);
+    state.objectUrl = null;
+    state.img = null;
+  }
+
+  function draw() {
+    if (!state.img || !state.img.complete) return;
+    const row = Math.max(0, state.pet.receipt.states.indexOf(state.current));
+    const col = state.frame % FRAMES;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(state.img, col * FRAME_W, row * FRAME_H, FRAME_W, FRAME_H,
+                  0, 0, canvas.width, canvas.height);
+  }
+
+  function loop() {
+    if (!state.running) return;
+    state.frame = (state.frame + 1) % FRAMES;
+    draw();
+    state.raf = requestAnimationFrame(loop);
+  }
+
+  function startLoop() {
+    if (state.running) return;
+    state.running = true;
+    state.frame = 0;
+    loop();
+  }
+
+  function setState(name) {
+    if (!state.pet) return;
+    const rows = state.pet.receipt.states;
+    if (!rows.includes(name)) return;
+    state.current = name;
+    state.frame = 0;
+    draw();
+    [...$('states').children].forEach((b) => {
+      b.classList.toggle('on', b.dataset.state === name);
+    });
+  }
+
+  function renderStates() {
+    const states = state.pet?.receipt.states || [];
+    $('states').innerHTML = '';
+    for (const name of states) {
+      const b = document.createElement('button');
+      b.textContent = name;
+      b.dataset.state = name;
+      b.addEventListener('click', () => setState(name));
+      $('states').appendChild(b);
+    }
+    setState(state.current);
+  }
+
+  function renderReceipt() {
+    $('receiptPre').textContent = state.pet
+      ? JSON.stringify(state.pet.receipt, null, 2)
+      : '—';
+  }
+
+  function renderList() {
+    const pets = state.manifest?.pets || [];
+    $('petList').innerHTML = '';
+    for (const p of pets) {
+      const el = document.createElement('button');
+      el.className = 'pet';
+      el.innerHTML = `
+        <div class="name"></div>
+        <div class="slug"></div>
+        <div class="meta"></div>
+      `;
+      el.querySelector('.name').textContent = p.displayName || p.slug;
+      el.querySelector('.slug').textContent = p.uri;
+      el.querySelector('.meta').textContent =
+        `${p.atlas?.[0] || 0}x${p.atlas?.[1] || 0} · ${p.states?.length || 0} states · ` +
+        `${(p.bytes || 0).toLocaleString()} bytes · sha256 ${(p.sha256 || '').slice(0, 12)}…`;
+      el.addEventListener('click', async () => {
+        $('uriInput').value = p.uri;
+        await loadPet(p.uri);
+      });
+      $('petList').appendChild(el);
+    }
+  }
+
+  async function loadPet(uri) {
+    clearLoop();
+    stopImage();
+    setDebug({ ready: false, uri, status: 'RESOLVING', error: null });
+    setResolution('RESOLVING', null);
+    $('sha').textContent = '—';
+    $('bytes').textContent = '—';
+    $('atlas').textContent = '—';
+    $('receipt').textContent = '—';
+
+    try {
+      if (!window.aePetdex) throw new Error('resolver.js not loaded');
+      const res = await window.aePetdex.resolve(uri);
+      if (res.pets) {
+        state.manifest = res.manifest;
+        renderList();
+        $('manifest').textContent = `${res.manifest.pets.length} pet(s) · ${res.manifest.namespace}`;
+        return;
+      }
+      if (!res.pet || !res.bytes) throw new Error('REFUSED: resolver returned no pet bytes');
+
+      state.res = res;
+      state.pet = res.pet;
+      state.manifest = { pets: [res.entry] };
+      state.row = Math.max(0, state.pet.receipt.states.indexOf(state.current));
+
+      setDebug({ ready: true, uri: res.uri, status: 'VERIFIED', sha256: res.sha256, bytes: res.bytesLength, error: null });
+      setResolution(`VERIFIED · ${res.sha256.slice(0, 16)}…`, true);
+      $('petName').textContent = state.pet.displayName || state.entry.displayName || res.entry.slug;
+      $('petUri').textContent = res.uri;
+      $('sha').textContent = res.sha256;
+      $('bytes').textContent = res.bytesLength.toLocaleString();
+      $('atlas').textContent =
+        `${state.pet.receipt.atlas[0]}×${state.pet.receipt.atlas[1]} · ` +
+        `${state.pet.receipt.states.length} states · ${state.pet.receipt.frames_per_state} frames`;
+      $('receipt').textContent = state.pet.receipt.deterministic ? 'deterministic' : 'not deterministic';
+      renderReceipt();
+      renderList();
+      renderStates();
+
+      stopImage();
+      state.objectUrl = URL.createObjectURL(new Blob([res.bytes], { type: 'image/webp' }));
+      state.img = new Image();
+      state.img.onload = () => {
+        draw();
+        startLoop();
+      };
+      state.img.onerror = () => {
+        setResolution('REFUSED: spritesheet did not decode', false);
+        setDebug({ ready: false, status: 'REFUSED', error: 'decode failed' });
+      };
+      state.img.src = state.objectUrl;
+    } catch (err) {
+      const msg = err?.message || String(err);
+      setResolution(msg, false);
+      setDebug({ ready: false, uri, status: 'REFUSED', error: msg });
+      $('sha').textContent = '—';
+      $('bytes').textContent = '—';
+      $('atlas').textContent = '—';
+      $('receipt').textContent = '—';
+      $('receiptPre').textContent = msg;
+    }
+  }
+
+  async function boot() {
+    setDebug({ ready: false, uri: '', status: 'LOADING', error: null });
+    try {
+      if (!window.aePetdex) throw new Error('resolver.js not loaded');
+      const listed = await window.aePetdex.list();
+      state.manifest = listed.manifest;
+      $('manifest').textContent = `${listed.pets.length} pet(s) · ${listed.manifest.namespace}`;
+      $('resolver').textContent = 'resolver.js · hash-verified';
+      renderList();
+      if (listed.pets.length) await loadPet(listed.pets[0].uri);
+      else setResolution('REFUSED: empty manifest', false);
+    } catch (err) {
+      const msg = err?.message || String(err);
+      setResolution(msg, false);
+      setDebug({ ready: false, status: 'REFUSED', error: msg });
+      $('manifest').textContent = 'REFUSED';
+    }
+  }
+
+  $('resolveBtn').addEventListener('click', () => loadPet($('uriInput').value.trim()));
+  $('uriInput').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') loadPet($('uriInput').value.trim());
+  });
+  $('reloadBtn').addEventListener('click', boot);
+
+  boot();
+})();
+</script>
+</body>
+</html>

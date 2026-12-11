@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>tiny-voca-latam · demostración completa — aipodcast.me</title>
+<meta name="description" content="Demostración completa de tiny-voca-latam: voz en español latinoamericano en el navegador, eSpeak NG, voces de novo æ-F1/æ-M1, laboratorio de grabación y fase 2 en Kaggle. Sin servidor.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' fill='%23050505'/><rect x='14' y='14' width='36' height='36' fill='none' stroke='%23D4AF37' stroke-width='3'/><path d='M22 42V22h8a8 8 0 0 1 0 16h-8M22 30h12' fill='none' stroke='%23D4AF37' stroke-width='3'/></svg>">
+<meta property="og:title" content="tiny-voca-latam · demostración completa">
+<meta property="og:description" content="4,5 M de parámetros, 61 fonemas, cero servidor. Español latinoamericano en tu navegador.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Orbitron:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --void:#050505; --gold:#D4AF37; --gold-hi:#FFD700; --cyan:#00eaff; --green:#00ff9d;
+    --ink:#F2EFE6; --muted:#9aa08d; --panel:#0b0d10; --line:rgba(212,175,55,.22);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--void);color:var(--ink);font:16px/1.6 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;-webkit-font-smoothing:antialiased}
+  body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+    background:radial-gradient(ellipse at 50% 0%,rgba(212,175,55,.10),transparent 55%),
+               repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0,rgba(0,0,0,.22) 1px,transparent 1px,transparent 4px);
+    mix-blend-mode:multiply}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 22px 96px;position:relative;z-index:1}
+  header.top{position:sticky;top:0;z-index:20;backdrop-filter:blur(10px);background:rgba(5,5,5,.82);border-bottom:1px solid var(--line)}
+  .top-inner{max-width:1180px;margin:0 auto;padding:12px 22px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .brand{font:700 13px/1 "Orbitron",sans-serif;letter-spacing:2px;color:var(--gold)}
+  .brand span{color:var(--muted);font-weight:400;letter-spacing:1px}
+  nav{display:flex;gap:14px;flex-wrap:wrap;margin-left:auto;font-size:12px}
+  nav a{color:var(--muted);text-decoration:none}
+  nav a:hover{color:var(--gold-hi)}
+  .hero{padding:72px 0 40px;border-bottom:1px solid var(--line)}
+  .kicker{font-size:12px;letter-spacing:4px;color:var(--cyan);text-transform:uppercase}
+  h1{font:700 clamp(30px,5.4vw,64px)/1.02 "Orbitron",sans-serif;letter-spacing:1px;margin:18px 0 18px}
+  h1 em{font-style:normal;color:var(--gold-hi)}
+  .lede{font-size:17px;max-width:820px;color:#d9d6c9}
+  .lede b{color:var(--gold-hi)}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:30px 0 0}
+  .stat{border:1px solid var(--line);background:linear-gradient(180deg,rgba(212,175,55,.06),transparent);padding:14px 16px}
+  .stat b{display:block;font:700 24px/1 "Orbitron",sans-serif;color:var(--gold-hi)}
+  .stat small{color:var(--muted);font-size:11px;letter-spacing:1.5px;text-transform:uppercase}
+  .cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+  .btn{display:inline-block;border:1px solid var(--gold);background:var(--gold);color:#080808;padding:12px 20px;font:700 13px/1 "JetBrains Mono",monospace;text-decoration:none;letter-spacing:1px;text-transform:uppercase}
+  .btn.ghost{background:transparent;color:var(--gold)}
+  .btn:hover{background:var(--gold-hi);border-color:var(--gold-hi)}
+  section{padding:58px 0 0}
+  h2{font:700 26px/1.1 "Orbitron",sans-serif;letter-spacing:1px;color:var(--gold-hi);margin-bottom:8px}
+  h2 .n{color:var(--cyan);margin-right:10px}
+  .sub{color:var(--muted);font-size:14px;max-width:820px;margin-bottom:24px}
+  .grid{display:grid;gap:14px}
+  .g2{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+  .g3{grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+  .card{border:1px solid var(--line);background:linear-gradient(180deg,rgba(255,255,255,.025),rgba(255,255,255,0));padding:18px}
+  .card h3{font:700 15px/1.3 "JetBrains Mono",monospace;color:var(--ink);margin-bottom:8px}
+  .card p,.card li{font-size:13.5px;color:#c9c6b8}
+  .card ul{margin:8px 0 0 16px}
+  .card li{margin:4px 0}
+  .card code,.mono{font-family:"JetBrains Mono",monospace;font-size:12.5px;color:var(--gold-hi)}
+  .frame{border:1px solid var(--line);background:#000;width:100%}
+    .frame-wrap{border:1px solid var(--line);background:#000}
+    .frame-cap{font-size:11.5px;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);padding:10px 14px;margin:0;border-bottom:1px solid var(--line)}
+    section{scroll-margin-top:70px}
+  .frame.live{height:640px}
+  .frame.lab{height:720px}
+  .tag{display:inline-block;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--cyan);border:1px solid rgba(0,234,255,.35);padding:3px 8px;margin-bottom:10px}
+  .tag.gold{color:var(--gold);border-color:rgba(212,175,55,.4)}
+  .tag.green{color:var(--green);border-color:rgba(0,255,157,.35)}
+  table{width:100%;border-collapse:collapse;font-size:13px;margin:10px 0 4px}
+  th,td{border:1px solid var(--line);padding:9px 10px;text-align:left;vertical-align:top}
+  th{color:var(--gold);font-weight:700;letter-spacing:.5px;background:rgba(212,175,55,.05)}
+  td{color:#c9c6b8}
+  tr:nth-child(even) td{background:rgba(255,255,255,.015)}
+  .samples{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin-top:14px}
+  .sample{border:1px solid var(--line);background:#08090b;padding:12px}
+  .sample .who{font:700 13px/1.2 "JetBrains Mono",monospace;color:var(--gold-hi);margin-bottom:2px}
+  .sample .acc{font-size:11.5px;color:var(--muted);margin-bottom:8px;letter-spacing:1px}
+  audio{width:100%;height:36px;filter:invert(1) hue-rotate(180deg) saturate(.7)}
+  .steps{counter-reset:s;display:grid;gap:12px}
+  .step{border-left:2px solid var(--gold);padding:4px 0 4px 16px;position:relative}
+  .step::before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;left:-34px;top:2px;font:700 12px/1 "Orbitron",sans-serif;color:var(--cyan)}
+  .step b{color:var(--gold-hi)}
+  .step p{font-size:13.5px;color:#c9c6b8;margin-top:4px}
+  .script{border:1px solid var(--line);background:#08090b}
+  .script .row{display:grid;grid-template-columns:90px 1fr;gap:14px;padding:12px 16px;border-bottom:1px solid rgba(212,175,55,.12);font-size:13.5px}
+  .script .row:last-child{border-bottom:0}
+  .script .t{color:var(--cyan);font-weight:700;letter-spacing:1px}
+  .script .d{color:#c9c6b8}
+  .note{border:1px solid rgba(255,90,90,.4);background:rgba(255,90,90,.05);padding:14px 16px;font-size:13.5px;color:#e6c9c9;margin-top:18px}
+  .ok{border:1px solid rgba(0,255,157,.35);background:rgba(0,255,157,.05);padding:14px 16px;font-size:13.5px;color:#c9f5dd;margin-top:18px}
+  footer{margin-top:70px;border-top:1px solid var(--line);padding-top:22px;font-size:12px;color:var(--muted);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  a{color:var(--gold-hi)}
+  @media (max-width:640px){.hero{padding-top:44px}h1{font-size:28px}.frame.live{height:520px}.frame.lab{height:600px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <div class="brand">æ://AIPODCAST <span>· MEDIA HUB</span></div>
+    <nav>
+      <a href="#en-vivo">En vivo</a>
+      <a href="#muestras">Muestras</a>
+      <a href="#novo">De novo</a>
+      <a href="#lab">Laboratorio</a>
+      <a href="#fase2">Fase 2</a>
+      <a href="#verificado">Verificado</a>
+      <a href="#guion">Guion</a>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <div class="hero" id="arriba">
+    <div class="kicker">Demostración completa · una sola voz, toda la cadena</div>
+    <h1>tiny-voca-<em>latam</em></h1>
+    <p class="lede">
+      Voz pequeña en español latinoamericano que corre <b>en tu navegador</b>. <b>4,5 millones de parámetros</b>,
+      <b>61 fonemas</b>, <b>sin servidor</b>, sin cuenta, sin registro. El modelo es el abierto <span class="mono">tiny-voca-es</span>
+      (voces de Madrid y Valladolid); lo que cambiamos es lo que se le pide decir: seseo, yeísmo y léxico mesoamericano.
+    </p>
+    <div class="stats">
+      <div class="stat"><b>4,5 M</b><small>parámetros</small></div>
+      <div class="stat"><b>61</b><small>fonemas en inventario</small></div>
+      <div class="stat"><b>22 MB</b><small>descarga tras activar voz</small></div>
+      <div class="stat"><b>0</b><small>servidores, 0 claves</small></div>
+      <div class="stat"><b>0,98</b><small>correlación entre runtimes</small></div>
+    </div>
+    <div class="cta">
+      <a class="btn" href="#en-vivo">Probar en vivo</a>
+      <a class="btn ghost" href="https://lutheraninstitute.github.io/tiny-voca-latam/web/" target="_blank" rel="noopener">Abrir demo externa</a>
+      <a class="btn ghost" href="https://github.com/LutheranInstitute/tiny-voca-latam" target="_blank" rel="noopener">Código</a>
+    </div>
+  </div>
+
+  <section id="en-vivo">
+    <h2><span class="n">01</span>En vivo: el modelo corre aquí</h2>
+    <p class="sub">
+      Escribe, toca <b>Activar voz</b> (una vez, ~22 MB) y <b>Hablar</b>. Cambia entre <b>es-419</b> y <b>es-ES</b>
+      para oír la diferencia de pronunciación. El texto no sale de tu dispositivo; la descarga del modelo ocurre solo después de activar.
+    </p>
+    <div class="frame-wrap">
+          <p class="frame-cap">Demo en vivo · al primer uso descarga ~22 MB del modelo desde Hugging Face (solo al activar la voz)</p>
+          <iframe class="frame live" title="Demo en vivo de tiny-voca-latam" src="https://lutheraninstitute.github.io/tiny-voca-latam/web/" allow="autoplay"></iframe>
+        </div>
+    <div class="note">
+      <b>Lo que todavía no es:</b> fase 1. La pronunciación es latinoamericana (seseo, yeísmo, léxico), pero la
+      entonación, el ritmo y el timbre siguen siendo de las voces de España con las que se entrenó el modelo.
+      No es todavía una voz mexicana ni guatemalteca. Las voces nativas LATAM son fase 2 y no están entrenadas.
+    </div>
+  </section>
+
+  <section id="muestras">
+    <h2><span class="n">02</span>Muestras: los mismos dos modelos, dos acentos</h2>
+    <p class="sub">
+      F2 y M2 son las voces propias del modelo (diseñadas desde texto, no grabaciones de personas).
+      Escucha la misma frase en <b>es-ES</b> (con θ: “hacemos” con z) y en <b>es-419</b> (seseo).
+      Los WAV son los archivos verificados del repositorio.
+    </p>
+    <div class="samples">
+      <div class="sample"><div class="who">F2 · mujer</div><div class="acc">es-ES · castellano</div><audio controls preload="metadata" src="https://raw.githubusercontent.com/LutheranInstitute/tiny-voca-latam/main/samples/F2-es-ES.wav"></audio></div>
+      <div class="sample"><div class="who">F2 · mujer</div><div class="acc">es-419 · seseo</div><audio controls preload="metadata" src="https://raw.githubusercontent.com/LutheranInstitute/tiny-voca-latam/main/samples/F2-es-419.wav"></audio></div>
+      <div class="sample"><div class="who">M2 · hombre</div><div class="acc">es-ES · castellano</div><audio controls preload="metadata" src="https://raw.githubusercontent.com/LutheranInstitute/tiny-voca-latam/main/samples/M2-es-ES.wav"></audio></div>
+      <div class="sample"><div class="who">M2 · hombre</div><div class="acc">es-419 · seseo</div><audio controls preload="metadata" src="https://raw.githubusercontent.com/LutheranInstitute/tiny-voca-latam/main/samples/M2-es-419.wav"></audio></div>
+    </div>
+    <table>
+      <tr><th>Frase de referencia</th><th>es-ES</th><th>es-419</th></tr>
+      <tr><td>“Hoy hacemos un mundo.”</td><td>oɪ a θ e m o s</td><td>oɪ a s e m o s</td></tr>
+      <tr><td>“Vamos de Oaxaca a Xela.”</td><td>o a k a s a</td><td>wa a k a s a · ʃ e l a</td></tr>
+      <tr><td>“Desde Xela hasta Mixco.”</td><td>e s e l a</td><td> ʃ e l a · m i ʃ k o</td></tr>
+    </table>
+    <p class="sub" style="margin-top:14px">
+      Las reglas trabajan sobre fonemas de eSpeak NG 1.52.0 — la misma versión con que se entrenó el modelo —
+      y todo lo que producen ya está en el inventario de 61 símbolos. El modelo nunca recibe un símbolo que no conoce.
+    </p>
+  </section>
+
+  <section id="novo">
+    <h2><span class="n">03</span>Voces de novo · æ-F1 y æ-M1</h2>
+    <p class="sub">
+      Dos voces sintéticas que <b>no pertenecen a ninguna persona</b>. No se grabó ni se clonó a nadie:
+      se construyeron a partir de las dos voces propias del modelo (F2 y M2) con una receta fija y abierta.
+      <span class="mono">Ninguna voz se clona sin permiso de la persona.</span>
+    </p>
+    <div class="grid g2">
+      <div class="card">
+        <span class="tag gold">Mujer · 224 Hz</span>
+        <h3>æ-F1 · voz de novo</h3>
+        <p>Receta: <span class="mono">0,75 F2 + 0,25 M2</span>, desplazamiento 2,0 en la tabla de tramas, semilla 312.</p>
+        <ul>
+          <li>Voz propia más cercana: F2, similitud 0,785 (0,807 con el mismo tono)</li>
+          <li>CER Whisper-base: 0,093</li>
+          <li>Ficha: <span class="mono">voices/denovo/ae-F1.json</span></li>
+        </ul>
+      </div>
+      <div class="card">
+        <span class="tag gold">Hombre · 121 Hz</span>
+        <h3>æ-M1 · voz de novo</h3>
+        <p>Receta: <span class="mono">0,25 F2 + 0,75 M2</span>, desplazamiento 1,9, semilla 412, velocidad 0,95.</p>
+        <ul>
+          <li>Voz propia más cercana: M2, similitud 0,769 (0,798 con el mismo tono)</li>
+          <li>CER Whisper-base: 0,090</li>
+          <li>Ficha: <span class="mono">voices/denovo/ae-M1.json</span></li>
+        </ul>
+      </div>
+    </div>
+    <p class="sub" style="margin-top:16px">
+      Referencia de la medición: F2 vs M2 = 0,59; la misma voz dos veces ≈ 0,99; umbral de casi-duplicado 0,85
+      (criterio propio). Las filas se regeneran bit a bit; Python, Node y Chromium dan audio de la misma duración
+      con correlación ≈ 0,98 (el modelo sortea ruido dentro del grafo, así que nunca es idéntico).
+      <b>Todavía nadie las ha escuchado con el oído.</b>
+    </p>
+    <div class="cta">
+      <a class="btn ghost" href="https://github.com/LutheranInstitute/tiny-voca-latam/tree/main/voices/denovo" target="_blank" rel="noopener">Recetas JSON</a>
+      <a class="btn ghost" href="https://github.com/LutheranInstitute/tiny-voca-latam/blob/main/tools/denovo.py" target="_blank" rel="noopener">Construcción (Python)</a>
+      <a class="btn ghost" href="https://github.com/LutheranInstitute/tiny-voca-latam/blob/main/web/denovo.js" target="_blank" rel="noopener">Uso en el navegador</a>
+    </div>
+  </section>
+
+  <section id="lab">
+    <h2><span class="n">04</span>Laboratorio de voz: graba sin salir de tu navegador</h2>
+    <p class="sub">
+      El lab graba frase por frase con pantalla de consentimiento y la licencia que tú eliges (CC0 o CC BY-SA 4.0),
+      y exporta un .zip. <b>No se sube nada.</b> Es el camino de fase 2 con costo $0: la GPU gratuita de Kaggle.
+    </p>
+    <div class="frame-wrap">
+          <p class="frame-cap">Laboratorio de voz · permiso de micrófono en tu navegador · nada se sube</p>
+          <iframe class="frame lab" title="Laboratorio de grabación tiny-voca-latam" src="https://lutheraninstitute.github.io/tiny-voca-latam/lab/grabar/" loading="lazy" allow="microphone"></iframe>
+        </div>
+    <div class="grid g3" style="margin-top:14px">
+      <div class="card"><h3>Consento</h3><p>Pantalla de permiso antes de grabar; eliges licencia para tu voz.</p></div>
+      <div class="card"><h3>Privacidad</h3><p>Grabación y entrenamiento ocurren en tu equipo o en tu cuenta de Kaggle; nada se publica sin tu decisión.</p></div>
+      <div class="card"><h3>Salida</h3><p>Zip con las frases y los metadatos; listo para el notebook de entrenamiento.</p></div>
+    </div>
+  </section>
+
+  <section id="fase2">
+    <h2><span class="n">05</span>Fase 2: el camino de $0 a una voz latina de verdad</h2>
+    <p class="sub">
+      Todavía no hay voces nativas de México, Centroamérica con Guatemala o LATAM neutro: no están entrenadas.
+      El pipeline ya existe. Este es el recorrido.
+    </p>
+    <div class="steps">
+      <div class="step"><b>Grabar con consentimiento</b><p>El lab de grabación, frase por frase, licencia elegida por la persona, exportación .zip sin subir nada.</p></div>
+      <div class="step"><b>Entrenar en GPU gratuita</b><p>Notebook de Kaggle en <span class="mono">lab/kaggle/</span>; semanas de cuota gratuita, no horas. El corpus y el script están en el repositorio.</p></div>
+      <div class="step"><b>Exportar y verificar</b><p>Mismo formato de símbolos (61), misma receta de verificación: SHA-256 fijado, comparación con el front end, ausencia de θ y ʎ, ids en rango.</p></div>
+      <div class="step"><b>Publicar como fase 1→2</b><p>La demo cambia de “mapa de pronunciación” a “voz entrenada”, con la misma honestidad de límites.</p></div>
+    </div>
+    <div class="cta">
+      <a class="btn ghost" href="https://github.com/LutheranInstitute/tiny-voca-latam/tree/main/lab/kaggle" target="_blank" rel="noopener">Notebook Kaggle</a>
+      <a class="btn ghost" href="https://github.com/LutheranInstitute/tiny-voca-latam/blob/main/lab/README.es.md" target="_blank" rel="noopener">Cómo funciona el lab</a>
+      <a class="btn ghost" href="https://github.com/LutheranInstitute/tiny-voca-latam/blob/main/ROADMAP.md" target="_blank" rel="noopener">Hoja de ruta</a>
+    </div>
+  </section>
+
+  <section id="verificado">
+    <h2><span class="n">06</span>Verificado, no prometido</h2>
+    <p class="sub">Comprobaciones del repositorio (2026-11-29 / 2026-11-30). Estas son las pruebas, no el diseño.</p>
+    <table>
+      <tr><th>Verificación</th><th>Resultado</th></tr>
+      <tr><td>Archivos del modelo contra SHA-256 fijado</td><td>Coinciden</td></tr>
+      <tr><td>Tabla de símbolos del modelo vs front end</td><td>Iguales (61)</td></tr>
+      <tr><td>eSpeak NG WASM vs <span class="mono">espeak-ng</span> 1.52.0 nativo</td><td>Idéntico en el corpus de prueba</td></tr>
+      <tr><td>Frase de referencia es-419 sin θ; corpus sin θ, ni ʎ, ni ids fuera de rango</td><td>Pasa</td></tr>
+      <tr><td>F2 y M2 leen la frase en ambos acentos</td><td>Audio no silencioso y válido</td></tr>
+      <tr><td>æ-F1 / æ-M1: regeneración bit a bit; Python, Node y Chromium</td><td>Misma duración, correlación ≈ 0,98</td></tr>
+    </table>
+    <div class="ok">
+      <b>Licencias:</b> los pesos de tiny-voca-es son Apache-2.0; las recetas y el código son GPL-3.0 o posterior.
+      Los nombres “æ-F1” / “æ-M1” son provisionales y se pueden cambiar.
+    </div>
+    <div class="note">
+      <b>Para integrarlo en tu página:</b>
+      <span class="mono">import { createEspeak } from "./web/espeak/espeak.js";</span><br>
+      <span class="mono">import { phonemize } from "./web/latam.js";</span><br>
+      <span class="mono">const espeak = await createEspeak("./web/espeak/");</span><br>
+      <span class="mono">const fonemas = phonemize("Hoy hacemos un mundo.", espeak.phonemize, { accent: "es-419" });</span><br>
+      Los <span class="mono">fonemas.ids</span> y <span class="mono">fonemas.stress</span> entran al ONNX como <span class="mono">tokens</span> y <span class="mono">stress</span> (ver <span class="mono">web/worker.js</span>).
+    </div>
+  </section>
+
+  <section id="guion">
+    <h2><span class="n">07</span>Guion de presentación · 6 minutos</h2>
+    <p class="sub">Para una demostración en vivo, por orden. Si algo falla, el punto de contingencia está en cada bloque.</p>
+    <div class="script">
+      <div class="row"><div class="t">0:00–0:45</div><div class="d"><b>Apertura.</b> “Esto no es una app que se registra; es un modelo de 4,5 millones de parámetros que corre en su navegador. 61 fonemas, cero servidor.” Abre la demo y deja visible el campo de texto.</div></div>
+      <div class="row"><div class="t">0:45–2:00</div><div class="d"><b>Demo en vivo.</b> Activa la voz (22 MB), escribe “Hoy hacemos un mundo” y hazla hablar. Cambia a es-419 y repite: la misma frase, seseo. Señala que el texto no salió del dispositivo.</div></div>
+      <div class="row"><div class="t">2:00–3:00</div><div class="d"><b>Muestras.</b> Pasa de F2 es-ES a F2 es-419 y de M2 es-ES a M2 es-419. Di en voz alta la diferencia: θ → s, y el léxico de Oaxaca/Xela/Mixco.</div></div>
+      <div class="row"><div class="t">3:00–4:00</div><div class="d"><b>De novo.</b> Muestra æ-F1 y æ-M1: 0,75 F2 + 0,25 M2 y 0,25 F2 + 0,75 M2. Insiste: no son personas, no se clonaron nadie; hay ficha JSON y receta abierta.</div></div>
+      <div class="row"><div class="t">4:00–5:00</div><div class="d"><b>Lab.</b> Abre el laboratorio, muestra la pantalla de consentimiento y la elección de licencia. No grabes a nadie a título póstumo: graba solo una frase de prueba si el público acepta. Exporta el zip.</div></div>
+      <div class="row"><div class="t">5:00–6:00</div><div class="d"><b>Fase 2 y cierre.</b> “Falta la voz nativa; el camino es grabar con consentimiento, entrenar en Kaggle y verificar con SHA-256.” Cierra con: la pronunciación ya es latina; el timbre todavía es de España.</div></div>
+    </div>
+    <div class="note">
+      <b>Frases listas para pegar:</b>
+      <span id="frases">
+        “Hoy hacemos un mundo.” · “Vamos de Oaxaca a Xela.” · “La calle de la plaza tiene cinco.” ·
+        “Desde Xela hasta Mixco sopla el viento.” · “La inteligencia es por gracia de la precisión.”
+      </span>
+    </div>
+  </section>
+
+  <footer>
+    <div>tiny-voca-latam · Instituto Luterano Latinoamericano · #opensourceware · L://</div>
+    <div>Demo hecha para aipodcast.me · verificación 2026-11-29/30 · sin datos personales</div>
+  </footer>
+
+</div>
+</body>
+</html>

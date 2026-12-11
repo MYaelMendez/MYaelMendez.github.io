@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>robot:// C2 — command and control</title>
+<meta name="description" content="A local governed command-and-control demo: read, plan, refuse, twin, grant shape. Real asimov:// protocol, real policy, append-only receipts.">
+<style>
+  :root{
+    --void:#050505; --panel:#0b0b0b; --line:rgba(212,175,55,.22);
+    --gold:#D4AF37; --gold-soft:rgba(212,175,55,.12);
+    --ink:#e9e3d2; --dim:#9b927d; --mut:#6d675a;
+    --green:#00ff9f; --red:#ff4d5f; --cyan:#72d9ff;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--void);color:var(--ink);
+    font:13px/1.45 "JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    -webkit-font-smoothing:antialiased}
+  body{min-height:100svh;overflow-x:hidden}
+  body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+    background:
+      radial-gradient(900px 700px at 50% 8%,rgba(212,175,55,.12),transparent 62%),
+      repeating-linear-gradient(180deg,rgba(255,255,255,.035) 0 1px,transparent 1px 3px)}
+  .wrap{position:relative;z-index:1;max-width:520px;margin:0 auto;
+    padding:14px 14px 28px;display:grid;gap:12px}
+  .top{display:flex;justify-content:space-between;gap:10px;align-items:center;
+    padding:10px 12px;border:1px solid var(--line);background:rgba(7,7,7,.72);
+    font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
+  .top b{color:var(--gold);font-weight:500}
+  .live{display:inline-flex;align-items:center;gap:6px;color:var(--green)}
+  .live i{width:6px;height:6px;border-radius:50%;background:var(--green);
+    box-shadow:0 0 8px var(--green);display:inline-block}
+  .kicker{font-size:9px;letter-spacing:.32em;text-transform:uppercase;color:var(--gold)}
+  h1{font-family:Orbitron,"JetBrains Mono",ui-monospace,monospace;font-weight:900;
+    font-size:clamp(1.35rem,6vw,2rem);line-height:1.02;letter-spacing:-.02em;
+    margin:7px 0 0;color:var(--gold)}
+  h1 span{color:var(--red)}
+  .sub{color:var(--dim);font-size:11px;line-height:1.65;margin:9px 0 0}
+  .sub b{color:var(--ink);font-weight:400}
+  .rule{border:1px solid var(--line);border-left:2px solid var(--gold);
+    background:linear-gradient(90deg,rgba(212,175,55,.08),transparent);
+    padding:10px 12px;font-size:10px;line-height:1.65;color:var(--dim)}
+  .rule b{color:var(--ink)}
+  .rail{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+  .card{border:1px solid var(--line);background:linear-gradient(180deg,rgba(212,175,55,.055),rgba(5,5,5,.45));
+    padding:9px 10px;min-height:74px}
+  .card .k{font-size:8px;letter-spacing:.18em;text-transform:uppercase;color:var(--mut)}
+  .card .v{font-size:11px;color:var(--ink);margin-top:5px;line-height:1.4}
+  .card .s{font-size:9px;color:var(--dim);margin-top:4px;line-height:1.45}
+  .card.gold{border-color:rgba(212,175,55,.5)}
+  .card.green{border-color:rgba(0,255,159,.35)}
+  .card.red{border-color:rgba(255,77,95,.42)}
+  .console{border:1px solid var(--line);background:rgba(6,8,10,.82);padding:10px;display:grid;gap:8px}
+  .console .row{display:flex;gap:6px}
+  input,button{font:inherit}
+  input{flex:1;min-width:0;background:#07110d;border:1px solid #244033;
+    color:var(--ink);padding:10px 11px;font-size:11px;outline:none}
+  input:focus{border-color:var(--gold);box-shadow:0 0 0 1px rgba(212,175,55,.25)}
+  button{background:var(--gold);color:#120d03;border:1px solid var(--gold);
+    font-weight:800;font-size:9px;letter-spacing:.12em;text-transform:uppercase;
+    padding:10px 11px;cursor:pointer}
+  button:hover{filter:brightness(1.08)}
+  button.ghost{background:transparent;color:var(--cyan);border-color:rgba(114,217,255,.35)}
+  button.small{padding:7px 8px;font-size:8px}
+  button:disabled{opacity:.45;cursor:wait}
+  .verdict{display:flex;justify-content:space-between;gap:8px;align-items:baseline;
+    padding:9px 10px;border:1px solid var(--line);background:rgba(4,4,4,.55)}
+  .verdict .label{font-size:8px;letter-spacing:.2em;text-transform:uppercase;color:var(--mut)}
+  .verdict .state{font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:800}
+  .verdict .state.ok{color:var(--green)}
+  .verdict .state.warn{color:var(--gold)}
+  .verdict .state.bad{color:var(--red)}
+  .kv{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:10px;line-height:1.5}
+  .kv dt{color:var(--mut);white-space:nowrap}
+  .kv dd{margin:0;color:var(--ink);word-break:break-word}
+  .kv dd.mono{font-size:9px;color:var(--cyan);word-break:break-all}
+  .kv dd.gold{color:var(--gold)}
+  .kv dd.dim{color:var(--dim)}
+  .panel{border:1px solid var(--line);background:rgba(7,9,11,.72);padding:10px}
+  .panel h2{font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);
+    margin:0 0 8px;font-weight:500;display:flex;justify-content:space-between;gap:8px;align-items:center}
+  .panel h2 small{font-size:8px;color:var(--mut);letter-spacing:.08em}
+  .ledger-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;font-size:9px}
+  .ledger-grid div{display:flex;justify-content:space-between;gap:8px;border-bottom:1px dashed rgba(212,175,55,.12);padding:4px 0}
+  .ledger-grid span{color:var(--mut)}
+  .ledger-grid b{color:var(--ink);font-weight:400;text-align:right;word-break:break-all}
+  .ok{color:var(--green)} .bad{color:var(--red)} .warn{color:var(--gold)}
+  .stream{display:grid;gap:5px;max-height:210px;overflow:auto;padding-right:2px}
+  .entry{border-left:2px solid var(--line);padding:5px 7px;background:rgba(4,4,4,.42);
+    font-size:9px;line-height:1.5;color:var(--dim)}
+  .entry .t{color:var(--mut);font-size:8px}
+  .entry .r{color:var(--ink)}
+  .entry .h{color:var(--cyan);font-size:8px;word-break:break-all}
+  .entry.gold{border-left-color:var(--gold)} .entry.green{border-left-color:var(--green)}
+  .entry.red{border-left-color:var(--red)}
+  .foot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;
+    font-size:8px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);
+    border-top:1px solid var(--line);padding-top:10px}
+  .foot a{color:var(--cyan);text-decoration:none}
+  .stamp{font-size:8px;color:var(--mut);line-height:1.6}
+  .stamp b{color:var(--gold);font-weight:400}
+  .deadman{display:flex;align-items:center;gap:8px;font-size:10px;color:var(--dim)}
+  .deadman .led{width:8px;height:8px;border-radius:50%;background:#4a2b2b;
+    box-shadow:0 0 0 1px rgba(255,77,95,.35);flex:none}
+  .deadman.armed .led{background:var(--red);box-shadow:0 0 10px var(--red)}
+  .note{font-size:9px;line-height:1.6;color:var(--dim)}
+  .note b{color:var(--ink)}
+  @media(max-width:420px){.rail{grid-template-columns:1fr}.kv{grid-template-columns:auto 1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="top">
+    <span><b>robot://</b> C2 · local demo</span>
+    <span class="live"><i></i> protocol live</span>
+  </div>
+
+  <div>
+    <div class="kicker">governed command and control</div>
+    <h1>ONE ADDRESS.<span>.</span> ONE AUTHORITY<span>.</span></h1>
+    <p class="sub">
+      A real <b>asimov://</b> session. Read, plan, refuse, twin, grant shape.
+      The protocol is the gate; this page is only the mouth.
+    </p>
+  </div>
+
+  <div class="rule">
+    <b>The rule.</b> An address is not a permission. Read is open. Plan is a plan.
+    Exec requires a human approval or an armed deadman. A grant request reports the
+    required shape and <b>never grants</b>. This console cannot approve its own commands.
+  </div>
+
+  <div class="rail">
+    <div class="card gold">
+      <div class="k">route 01 · read</div>
+      <div class="v">status · verbs</div>
+      <div class="s">Open. Sends nothing. No authority.</div>
+    </div>
+    <div class="card">
+      <div class="k">route 02 · plan</div>
+      <div class="v">plan stand</div>
+      <div class="s">Policy-evaluated. Never acts.</div>
+    </div>
+    <div class="card red">
+      <div class="k">route 03 · exec</div>
+      <div class="v">exec stand</div>
+      <div class="s">Blocked until approval or deadman.</div>
+    </div>
+    <div class="card green">
+      <div class="k">route 04 · twin</div>
+      <div class="v">sim stand</div>
+      <div class="s">Hardware false. No authority.</div>
+    </div>
+  </div>
+
+  <div class="console">
+    <div class="row">
+      <input id="cmd" value="asimov://plan stand" aria-label="asimov command" autocomplete="off" spellcheck="false">
+      <button id="send">send</button>
+    </div>
+    <div class="row">
+      <button class="small ghost" data-cmd="asimov://status">status</button>
+      <button class="small ghost" data-cmd="asimov://verbs">verbs</button>
+      <button class="small ghost" data-cmd="asimov://plan stand">plan stand</button>
+      <button class="small ghost" data-cmd="asimov://exec stand">exec stand</button>
+      <button class="small ghost" data-cmd="asimov://sim stand">sim stand</button>
+      <button class="small ghost" data-cmd="asimov://grant stand">grant stand</button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>verdict <small id="ledgerChip">ledger —</small></h2>
+    <div class="verdict">
+      <span class="label">last command</span>
+      <span class="state warn" id="verdict">idle</span>
+    </div>
+    <div style="height:8px"></div>
+    <dl class="kv">
+      <dt>address</dt><dd id="oAddress" class="mono">—</dd>
+      <dt>decision</dt><dd id="oDecision" class="dim">—</dd>
+      <dt>allowed</dt><dd id="oAllowed" class="dim">—</dd>
+      <dt>executed</dt><dd id="oExecuted" class="dim">—</dd>
+      <dt>hardware</dt><dd id="oHardware" class="dim">—</dd>
+      <dt>grants</dt><dd id="oGrants" class="dim">—</dd>
+      <dt>class / transport</dt><dd id="oClass" class="dim">—</dd>
+      <dt>trace</dt><dd id="oTrace" class="mono">—</dd>
+      <dt>rules</dt><dd id="oRules" class="dim">—</dd>
+      <dt>reason</dt><dd id="oReason" class="dim">—</dd>
+      <dt>receipt</dt><dd id="oReceipt" class="mono">—</dd>
+    </dl>
+  </div>
+
+  <div class="panel">
+    <h2>receipt chain <small id="ledgerState">checking…</small></h2>
+    <div class="ledger-grid">
+      <div><span>ledger</span><b id="lCount">—</b></div>
+      <div><span>head</span><b id="lHead" class="mono">—</b></div>
+      <div><span>chain</span><b id="lOk" class="dim">—</b></div>
+      <div><span>broken at</span><b id="lBroken" class="dim">—</b></div>
+    </div>
+    <div style="height:8px"></div>
+    <div class="stream" id="stream"></div>
+  </div>
+
+  <div class="panel">
+    <h2>human authority</h2>
+    <div class="deadman" id="deadman">
+      <span class="led"></span>
+      <span id="deadmanText">DEADMAN: NOT ARMED · armed by: —</span>
+    </div>
+    <div style="height:8px"></div>
+    <div class="kv">
+      <dt>authority</dt><dd class="gold">HUMAN://ROOT</dd>
+      <dt>this console</dt><dd>cannot grant or self-approve</dd>
+      <dt>approval</dt><dd class="dim">separate human principal / signed, expiring</dd>
+      <dt>deadman</dt><dd class="dim">hardware or independent armed control</dd>
+    </div>
+    <div style="height:8px"></div>
+    <div class="note">
+      <b>What this proves:</b> a command can move through the address, hit the policy,
+      and stop with a named refusal. A grant request shows what a human would have to
+      sign. It does not sign. No approval object is accepted from this page.
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>world</h2>
+    <div class="kv">
+      <dt>twin</dt><dd class="mono">asimov_1_25dof.xml</dd>
+      <dt>robot</dt><dd class="dim">dry / no hardware</dd>
+      <dt>hardware</dt><dd class="dim">false</dd>
+      <dt>authority</dt><dd class="gold">HUMAN://ROOT</dd>
+    </div>
+  </div>
+
+  <div class="foot">
+    <span>local demo · asimov-protocol/1 · append-only ledger</span>
+    <span><a href="robot-env-demo.html">← studio</a></span>
+  </div>
+
+  <div class="stamp">
+    <b>LOCAL DEMO.</b> This page calls the real protocol on 127.0.0.1. It does not connect
+    to hardware and does not accept a self-issued approval. A receipt that has not been
+    checked back is a claim, not a receipt.
+  </div>
+
+</div>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const cmdInput = $('cmd');
+  const sendBtn = $('send');
+  const verdict = $('verdict');
+  const stream = $('stream');
+  const ledgerChip = $('ledgerChip');
+  const ledgerState = $('ledgerState');
+  const lCount = $('lCount');
+  const lHead = $('lHead');
+  const lOk = $('lOk');
+  const lBroken = $('lBroken');
+
+  const short = (h) => h ? String(h).slice(0, 18) + '…' : '—';
+
+  function setVerdict(text, kind) {
+    verdict.textContent = text;
+    verdict.className = 'state ' + (kind || 'warn');
+  }
+
+  function addEntry(cmd, data, ledger) {
+    const el = document.createElement('div');
+    el.className = 'entry ' + (
+      data.executed === true && data.hardware === false ? 'green' :
+      (data.allowed === false || data.decision === 'require_approval' ? 'red' : 'gold')
+    );
+    const hash = data.receipt && data.receipt.hash ? data.receipt.hash : '';
+    const line = document.createElement('div');
+    line.className = 'r';
+    line.textContent = `${cmd} → ${data.decision || data.grants === false ? 'no grant' : 'open'} · executed ${!!data.executed} · hardware ${data.hardware === false ? 'false' : 'n/a'}`;
+    const time = document.createElement('div');
+    time.className = 't';
+    time.textContent = ledger && ledger.count ? 'ledger #' + ledger.count : new Date().toISOString();
+    const h = document.createElement('div');
+    h.className = 'h';
+    h.textContent = hash ? 'receipt ' + short(hash) : 'no receipt';
+    el.append(line, time, h);
+    stream.prepend(el);
+    while (stream.children.length > 8) stream.lastElementChild.remove();
+  }
+
+  function render(data, ledger) {
+    const decision = data.decision || (data.grants === false ? 'NO GRANT' : (data.count || data.transports || data.verb_count ? 'READ' : 'OPEN'));
+    const executed = !!data.executed;
+    const hardware = data.hardware === false ? 'false' : 'n/a';
+    const grants = data.grants === false ? 'false' : 'n/a';
+
+    let label = 'OPEN', kind = 'ok';
+    if (executed && data.hardware === false) { label = 'TWIN EXECUTED'; kind = 'warn'; }
+    else if (data.grants === false) { label = 'NO GRANT'; kind = 'bad'; }
+    else if (executed) { label = 'EXECUTED'; kind = 'ok'; }
+    else if (data.allowed === false || decision === 'require_approval') { label = 'BLOCKED'; kind = 'bad'; }
+    else if (data.success === false) { label = 'REFUSED'; kind = 'bad'; }
+    else { label = 'OPEN'; kind = 'ok'; }
+
+    setVerdict(label, kind);
+
+    $('oAddress').textContent = data.address || cmdInput.value.trim();
+    $('oDecision').textContent = decision;
+    $('oAllowed').textContent = data.allowed === undefined ? 'n/a' : String(data.allowed);
+    $('oExecuted').textContent = String(executed);
+    $('oHardware').textContent = hardware;
+    $('oGrants').textContent = grants;
+    $('oClass').textContent = [data.class || '', data.transport || ''].filter(Boolean).join(' / ') || '—';
+    $('oRules').textContent = (data.rules && data.rules.length) ? data.rules.join(' · ') : '—';
+    $('oReason').textContent = data.reason || (data.reasons && data.reasons.length ? data.reasons.join(' · ') : '—');
+    $('oReceipt').textContent = data.receipt && data.receipt.hash ? data.receipt.hash : '—';
+    $('oTrace').textContent = (data.sim && data.sim.trace_sha256) || data.trace_sha256 || '—';
+
+    addEntry(cmdInput.value.trim(), data, ledger);
+
+    ledgerChip.textContent = ledger && ledger.count ? 'ledger #' + ledger.count : 'ledger —';
+    lCount.textContent = ledger ? ledger.count : '—';
+    lHead.textContent = ledger && ledger.head ? short(ledger.head) : '—';
+    if (ledger) {
+      lOk.textContent = ledger.ok ? 'ok' : 'BROKEN';
+      lOk.className = ledger.ok ? 'ok' : 'bad';
+      lBroken.textContent = ledger.broken_at === null || ledger.broken_at === undefined ? '—' : ledger.broken_at;
+      lBroken.className = ledger.ok ? 'dim' : 'bad';
+    } else {
+      lOk.textContent = '—'; lOk.className = 'dim';
+      lBroken.textContent = '—'; lBroken.className = 'dim';
+    }
+  }
+
+  async function refreshLedger() {
+    try {
+      const r = await fetch('/api/c2/ledger', {cache: 'no-store'});
+      const l = await r.json();
+      lCount.textContent = l.count;
+      lHead.textContent = l.head ? short(l.head) : '—';
+      lOk.textContent = l.ok ? 'ok' : 'BROKEN';
+      lOk.className = l.ok ? 'ok' : 'bad';
+      lBroken.textContent = (l.broken_at === null || l.broken_at === undefined) ? '—' : l.broken_at;
+      lBroken.className = l.ok ? 'dim' : 'bad';
+      ledgerChip.textContent = l.count ? 'ledger #' + l.count : 'ledger —';
+      ledgerState.textContent = l.ok ? 'chain ok' : 'CHAIN BROKEN';
+      ledgerState.className = l.ok ? 'ok' : 'bad';
+      return l;
+    } catch (e) {
+      lCount.textContent = '—'; lHead.textContent = '—'; lOk.textContent = '—'; lBroken.textContent = '—';
+      ledgerChip.textContent = 'ledger unavailable';
+      ledgerState.textContent = 'NO LEDGER';
+      ledgerState.className = 'bad';
+      return null;
+    }
+  }
+
+  async function send(cmd) {
+    const value = (cmd || cmdInput.value).trim();
+    if (!value) return;
+    if (sendBtn.disabled) return;
+    cmdInput.value = value;
+    sendBtn.disabled = true;
+    document.querySelectorAll('[data-cmd]').forEach((b) => { b.disabled = true; });
+    setVerdict('DISPATCHING', 'warn');
+    try {
+      const r = await fetch('/api/c2?cmd=' + encodeURIComponent(value), {cache: 'no-store'});
+      const data = await r.json();
+      const ledger = await refreshLedger();
+      render(data, ledger);
+    } catch (e) {
+      setVerdict('SERVER UNREACHABLE', 'bad');
+      $('oAddress').textContent = value;
+      $('oDecision').textContent = '—';
+      $('oAllowed').textContent = '—';
+      $('oExecuted').textContent = '—';
+      $('oHardware').textContent = '—';
+      $('oGrants').textContent = '—';
+      $('oClass').textContent = '—';
+      $('oRules').textContent = '—';
+      $('oReason').textContent = String(e);
+      $('oReceipt').textContent = '—';
+    } finally {
+      sendBtn.disabled = false;
+      document.querySelectorAll('[data-cmd]').forEach((b) => { b.disabled = false; });
+    }
+  }
+
+  sendBtn.addEventListener('click', () => send());
+  cmdInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') send();
+  });
+  document.querySelectorAll('[data-cmd]').forEach((b) => {
+    b.addEventListener('click', () => send(b.dataset.cmd));
+  });
+
+  refreshLedger();
+})();
+</script>
+</body>
+</html>
