@@ -2,10 +2,10 @@
 const MEDIA = {
   "brand": "aipodcast.me",
   "hub": "AI PODCAST HQ · MEDIA",
-  "generated": "2026-12-13T05:14:28.875682Z",
-  "video_count": 17,
+  "generated": "2026-12-13T08:15:16Z",
+  "video_count": 18,
   "audio_count": 4,
-  "total_video_mb": 188.17,
+  "total_video_mb": 193.24,
   "total_audio_mb": 2.84,
   "all_pass": false,
   "videos": [
@@ -379,6 +379,35 @@ const MEDIA = {
         "frames_negros": 0,
         "receipt": "b786420382ffcc9a1aa8618c135823d295d6a07ebc3de96cd45655cc28ac5d17"
       }
+    },
+    {
+      "file": "latam-voca-latam-90.mp4",
+      "title": "TINY VOCA LATAM — 90",
+      "source": "Deterministic tiny-voca voice plan → fixed-mix/pitch de novo cast → PIL renderer → NVENC encode → SupervisorVideo gate",
+      "pipeline": "det_voice → fixed mix/pitch → PIL → h264_nvenc → AAC → vidæo.py verify",
+      "date": "2026-12-13",
+      "kind": "pipeline",
+      "where": "aipodcast_me",
+      "duration_s": 90.0,
+      "size_mb": 5.07,
+      "width": 720,
+      "height": 1280,
+      "fps": 24.0,
+      "frames": 2160,
+      "bitrate_mbps": 0.5,
+      "spec": "spec.json",
+      "receipt_sha256": "3e8b75ff41a82f",
+      "receipt": "latam-voca-latam-90.receipt.json",
+      "page": "latam-voca-latam-90.html",
+      "vision": {
+        "calidad": "PASS",
+        "luminancia": 30.5,
+        "contraste": 37.73,
+        "movimiento": 1.734,
+        "frames_negros": 0,
+        "receipt": "35fe56da3314400d85ed7cf22152381e6e52bb785faa5c77b8c93423dbbfc14b",
+        "sha256": "3e8b75ff41a82fe8190eec1143314ae6ea12ba0b84ca323dd48fc9ea4f55b54a"
+      }
     }
   ],
   "audio": [
@@ -425,7 +454,7 @@ const MEDIA = {
     }
   ],
   "episodes": 1,
-  "gated_count": 12,
+  "gated_count": 13,
   "ungated_count": 5,
   "ungated": [
     "cuda-mcp2.mp4",
