@@ -4273,3 +4273,41 @@ Ahora el caret es solo `>_` y el campo completa. Verificado tras el fix.
 - Earlier 404s were the Pages build window; the build API now reports `built` for `27abdfbee`; no re-push.
 - Deploy: `kanban_push.py` task `t_af1f7c9a`; content `c456d4e9b704`, stamp `27abdfbeeeb2`.
 
+## 2026-12-12 · VÆWPORT 004 — PÆGER / 916
+
+- Surface: `ae-tv/vaewport-004/` (new), with `index.html`, `film.mp4`, `poster.jpg`, `scene.html`, and `film.receipt.json`.
+- Film: 1080×1920, 24 fps, 240 frames, 10.0s, H.264 Main / yuv420p, no audio; 896,957 bytes; SHA-256 `79813f0f303c7d11600811fc9c7c9fd46d19ab39ec02559c4fffafdbbbbf261a`.
+- Source: deterministic Canvas scene `scene.html` with `__renderFrame(i, total)`; rendered by `æRTXrender / render.mjs` at 240 frames.
+- Gate: PASS — luminance 33.6, contrast 49.73, motion 4.778, 0/12 black frames; supervisor receipt `56cd0e379eafcc15e7120b1c475a7c7aafdcb0ba918d75b987b2a67927523d61`.
+- Playback: Chrome 159 verified `readyState 4`, duration 10, 1080×1920, `currentTime` reached 1.9508, then paused; no error. Range-capable local server on 8812.
+- Human: VLC pane opened; verdict still pending. Not published.
+
+## 2026-12-13 · origin market tape as the main feature
+
+**Intent:** make `/origin/` lead with the sovereign market tape, keep the origin terminal as the console beneath it, and stop the tape from reporting a red fetch failure when the public proxy is unavailable.
+
+**Source**
+- `origin/index.html` — new `.tape-stage`/`.tape-feature` card before `.core`; 980 px cap at ≥900 px, 948 px frame at 1440×1000, receipt + QR links, Open full / Topology / Fullscreen controls, 01-02-03 loop. The origin glyph, coordinate console, atlas mesh and onboarding are retained below.
+- `aipodcast_me/markets.html` — `offlineTape` state; when all 20 fetches fail the HUD reads `OFFLINE TAPE · fallback prices · 0/20 live` instead of `ERROR: All fetches failed`. Partial success still reads `Xs ago · N/20 live`.
+- Re-sealed `markets.html` with tinyqr: sha256 `7670b9fc89eda2771d67d0ae761c83723635b175f799f867b47c5285fe96a6f9`, fingerprint `1cc18a8917380464`, receipt/QR regenerated.
+
+**Measured**
+- Local Chrome 1440×1000: stage 980, frame 948×580 at (241,343), meta row 924–948, viewport 1000; no horizontal overflow (`scrollWidth 1430 < 1440`).
+- Local Chrome 390×844: stage 354, frame 322×489.5 at (34,376); no horizontal overflow (`scrollWidth 390 = 390`).
+- Local iframe: `GPU://WEBGPU LIVE · ORIGIN`, 11/20 live / 58 fps in one run, `OFFLINE TAPE · fallback prices · 0/20 live` in a network-blocked run. The feed is partial by design; the page never claims a full 20/20 it did not fetch.
+- Live after push: `/origin/index.html` and `/origin/?v=4` carry the new marker; `/aipodcast_me/markets.html` carries `OFFLINE TAPE`; live receipt sha256 is `7670b9fc89ed…`.
+
+**Deploy**
+- Content commit `efb90dc53d4aba4bf6d719ecc087c41d8a2c5a0c`; deploy stamp `da7819078d7faca43f425784af4bc7b0a1707417`; task `t_f81703ee` via `kanban_push.py`.
+- Pages build `49155895939`: build job success; deployment 8518390999 reached live. Live no-cache checks passed.
+
+**Not claimed**
+- 20/20 live is not claimed. The public proxy is intermittent; the page renders all 20 tickers with fallback prices and reports the actual live count.
+- Unrelated dirty files in the working tree (`origin/flight/index.html`, other surfaces/untracked assets) were not staged, committed or pushed by this deploy.
+
+**proved** — the integrated tape is live at `/origin/`, the embedded tape is populated, the offline fallback is honest, and the receipt hash matches the sealed artifact.
+
+**broke** — the public market proxy is intermittent; a full 20/20 fetch is not guaranteed, and the sandbox sometimes sees 0/20.
+
+**change** — the origin page now carries the tape as its first main feature; the origin terminal remains the console beneath it.
+
