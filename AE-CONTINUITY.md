@@ -4311,3 +4311,27 @@ Ahora el caret es solo `>_` y el campo completa. Verificado tras el fix.
 
 **change** — the origin page now carries the tape as its first main feature; the origin terminal remains the console beneath it.
 
+## 2026-12-13 · root index.html chassis integration
+
+**Intent:** duplicate the origin tape chassis into `myaelmendez.github.io/index.html` without replacing the estate homepage. The tape becomes the first main feature; the existing hero, terminal, atlas and registry stay below it.
+
+**Source**
+- `index.html` — added `.tape-stage`/`.tape-feature` after the Plæyr banner and before `.core`; 980 px cap at ≥900 px, 948 px frame at 1440×1000, receipt/QR links, Open full / Topology / Fullscreen controls, 01-02-03 story. Added a small fullscreen handler for `#root-tape-frame` and theme-aware light/paeger/yellow styling so the card stays legible on the LCD themes.
+- Root design preserved: the `ih-first` rails, bar, tickers, Plæyr banner, hero, rule, console, video, support block, atlas, registry, voices, laboratory, media chain, pet and receipts remain in place.
+
+**Measured**
+- Desktop Chrome 1440×1000: tape 980×863.39 at (222.5, 360.375), frame 948×580 at (238.5, 522.77), iframe `GPU://WEBGPU LIVE · ORIGIN` / `0s ago · 11/20 live`, `scrollWidth 1425 < 1440`; `.core` starts at y=1223.77, i.e. the hero sits below the tape fold.
+- Mobile Chrome 390×844: tape 354×954.70 at (18, 410.56), frame 322×489.52 at (34, 574.75), iframe 11/20 live, `scrollWidth 390 = 390`; no horizontal overflow.
+- Day theme: `.tape-feature` background resolves to `linear-gradient(140deg, rgba(212,175,55,.16), rgb(232,230,223))`; `.tape-story>div` to `rgba(255,255,255,.62)`; story text `rgb(111,106,92)`. Reset to paeger confirmed `data-theme="paeger"`.
+- Visual review desktop/mobile: no clipping, overlap or horizontal scroll; iframe HUD readable; the bottom 01 · TAPE card is cut only by the fold, which is normal scroll.
+
+**Not claimed**
+- 20/20 live is not claimed; this run sees 11/20 and the page still renders the offline fallback at 0/20.
+- The hero begins below the tape at y=1223.77 on a 1000 px viewport; that is the consequence of making the tape the first main feature. If the hero must be above the fold, the tape should move after `.core` instead.
+
+**proved** — the origin tape chassis is integrated into the root homepage, fills the viewport without overflow at desktop and mobile widths, and remains populated with the live tape.
+
+**broke** — the public market proxy is intermittent; 20/20 live is not guaranteed.
+
+**change** — the homepage now leads with the market tape and keeps the estate hero as the console beneath it.
+
