@@ -154,7 +154,37 @@ html{scrollbar-width:thin;scrollbar-color:var(--gold) var(--frame)}
 :root[data-theme="day"] .aeportal .ae-link small{color:#6f6a5c}
 :root[data-theme="day"] .aeportal .ae-principal{color:#6f8a7a}
 @media(prefers-reduced-motion:reduce){.aeportal *{animation:none!important;transition:none!important}.aeportal .ae-track{white-space:normal}}
-:root[data-theme="day"] .scan{background:repeating-linear-gradient(0deg,rgba(0,0,0,.02) 0 1px,transparent 1px 3px)}:root[data-theme="day"] .vig{background:radial-gradient(ellipse at 50% 42%,transparent 45%,rgba(180,160,120,.16) 100%)}:root[data-theme="day"] .log{background:rgba(255,255,255,.72)}:root[data-theme="day"] .inrow{background:rgba(255,255,255,.85)}:root[data-theme="day"] .door{background:rgba(0,0,0,.02)}:root[data-theme="day"] .door:hover{background:rgba(0,0,0,.05)}:root[data-theme="day"] .glyph{text-shadow:0 0 34px rgba(180,150,80,.4)}</style>
+:root[data-theme="day"] .scan{background:repeating-linear-gradient(0deg,rgba(0,0,0,.02) 0 1px,transparent 1px 3px)}:root[data-theme="day"] .vig{background:radial-gradient(ellipse at 50% 42%,transparent 45%,rgba(180,160,120,.16) 100%)}:root[data-theme="day"] .log{background:rgba(255,255,255,.72)}:root[data-theme="day"] .inrow{background:rgba(255,255,255,.85)}:root[data-theme="day"] .door{background:rgba(0,0,0,.02)}:root[data-theme="day"] .door:hover{background:rgba(0,0,0,.05)}:root[data-theme="day"] .glyph{text-shadow:0 0 34px rgba(180,150,80,.4)}
+/* ── origin tape · markets as the main feature ── */
+.tape-stage{width:100%;display:flex;justify-content:center}
+.tape-feature{width:100%;max-width:980px;margin:26px 0 0;border:1px solid var(--line);background:linear-gradient(140deg,rgba(212,175,55,.10),rgba(5,5,5,.35));padding:14px}
+@media(min-width:900px){.tape-stage{width:min(980px,calc(100vw - 36px));margin-left:calc(50% - 490px)}.tape-feature{width:100%;max-width:none}}
+.tape-head{display:flex;justify-content:space-between;gap:14px;align-items:flex-start;flex-wrap:wrap;margin-bottom:12px}
+.tape-kicker{font-size:9px;letter-spacing:.24em;color:var(--gold);text-transform:uppercase}
+.tape-head h2{font:700 clamp(18px,3.4vw,28px)/1.1 'Orbitron',sans-serif;color:var(--ink);letter-spacing:.02em;margin:6px 0}
+.tape-head p{font-size:10.5px;line-height:1.6;color:var(--muted);max-width:620px}
+.tape-actions{display:flex;gap:8px;flex-wrap:wrap}
+.tape-btn{display:inline-flex;align-items:center;justify-content:center;min-height:34px;padding:0 12px;border:1px solid var(--gold);background:var(--gold);color:var(--void);font:700 10px 'Orbitron',sans-serif;letter-spacing:.12em;text-decoration:none;text-transform:uppercase;cursor:pointer}
+.tape-btn.ghost{background:transparent;color:var(--gold);border-color:var(--line)}
+.tape-btn:hover{background:var(--gold-hi);border-color:var(--gold-hi)}
+.tape-btn.ghost:hover{background:rgba(212,175,55,.08);color:var(--gold-hi)}
+.tape-frame-wrap{position:relative;border:1px solid rgba(212,175,55,.35);background:var(--void);box-shadow:0 20px 70px #0008}
+.tape-frame{display:block;width:100%;height:min(58vh,620px);min-height:380px;border:0;background:var(--void)}
+.tape-meta{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding:10px 2px 2px;font-size:9px;letter-spacing:.12em;color:var(--muted);text-transform:uppercase}
+.tape-meta b{color:var(--gold);font-weight:400}
+.tape-meta code{color:var(--cyan);font-size:9px;letter-spacing:.04em}
+.tape-meta a{color:var(--cyan);text-decoration:none}
+.tape-meta a:hover{text-decoration:underline}
+.tape-story{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:12px}
+.tape-story>div{border:1px solid var(--line);background:rgba(5,5,5,.45);padding:11px 12px}
+.tape-story b{display:block;font-size:9px;letter-spacing:.18em;color:var(--gold);margin-bottom:6px}
+.tape-story p{font-size:10px;line-height:1.55;color:var(--muted);margin:0}
+@media(max-width:560px){.tape-frame{height:min(58vh,520px);min-height:340px}.tape-head{gap:10px}.tape-actions{width:100%}.tape-btn{flex:1}}
+@media(prefers-reduced-motion:reduce){.tape-feature*{animation:none!important}}
+:root[data-theme="day"] .tape-feature{background:linear-gradient(140deg,rgba(180,150,80,.14),rgba(245,242,234,.55))}
+:root[data-theme="day"] .tape-story>div{background:rgba(245,242,234,.75)}
+:root[data-theme="day"] .tape-btn.ghost:hover{background:rgba(180,150,80,.12)}
+</style>
 </head>
 <body>
 <canvas id="grid"></canvas>
@@ -174,7 +204,40 @@ html{scrollbar-width:thin;scrollbar-color:var(--gold) var(--frame)}
     <span class="tlabel"><span class="dot"></span>æ://live</span>
     <div class="tmask"><div class="tstream" id="tstream"></div></div>
   </div>
-  <div class="core">
+  <div class="tape-stage">
+  <section class="tape-feature" aria-labelledby="tape-title">
+    <div class="tape-head">
+      <div>
+        <div class="tape-kicker">Main feature · the origin tape</div>
+        <h2 id="tape-title">Markets live. The origin is a feed.</h2>
+        <p>20 tickers · one tape · one receipt. The market surface is the origin; the topology is the context that remembers it.</p>
+      </div>
+      <div class="tape-actions">
+        <a class="tape-btn" href="/aipodcast_me/markets.html" target="_blank" rel="noopener">Open full →</a>
+        <a class="tape-btn ghost" href="/aipodcast_me/skill-graph.html" target="_blank" rel="noopener">Topology →</a>
+        <button class="tape-btn ghost" id="tape-full" type="button">Fullscreen</button>
+      </div>
+    </div>
+    <div class="tape-frame-wrap">
+      <iframe id="tape-frame" class="tape-frame" src="/aipodcast_me/markets.html" title="Sovereign Market Tape — 20 tickers" loading="eager" allow="fullscreen; clipboard-write; encrypted-media; picture-in-picture" referrerpolicy="no-referrer"></iframe>
+    </div>
+    <div class="tape-meta">
+      <span><b>20</b> tickers</span>
+      <span><b>1</b> authority axis · public → custody</span>
+      <span>receipt <code>7670b9fc89eda2…</code></span>
+      <a href="/aipodcast_me/markets.html.receipt.json" target="_blank" rel="noopener">JSON →</a>
+      <a href="/aipodcast_me/markets.html.receipt.png" target="_blank" rel="noopener">QR →</a>
+    </div>
+    <div class="tape-story">
+      <div><b>01 · TAPE</b><p>The market surface is the origin: a live particle menu where every ticker is a coordinate.</p></div>
+      <div><b>02 · GRAPH</b><p>The topology shows how surfaces address each other: the atlas, the kiosk, the graph, the film.</p></div>
+      <div><b>03 · LOOP</b><p>You are the origin. The tape moves; the graph remembers; the receipt proves.</p></div>
+    </div>
+    <noscript><p style="font-size:11px;color:var(--muted);padding:10px 0 0">Enable JavaScript to load the tape. <a href="/aipodcast_me/markets.html" style="color:var(--cyan)">Open the market surface directly →</a></p></noscript>
+  </section>
+    </div>
+
+    <div class="core">
 
     <div class="coord" id="coord">
       <span class="x">x<span class="num" id="cx">0</span></span><span class="sep">:</span><span class="y">y<span class="num" id="cy">0</span></span><span class="sep">:</span><span class="z">z<span class="num" id="cz">0</span></span><span class="sep">:</span><span class="a">æ<span class="num" id="ca">0</span></span>
@@ -216,7 +279,7 @@ html{scrollbar-width:thin;scrollbar-color:var(--gold) var(--frame)}
     </div>
   </div>
 
-  <section class="aeportal" aria-label="Agentic Environments onboarding">
+    <section class="aeportal" aria-label="Agentic Environments onboarding">
     <div class="ae-marquee" aria-label="Agentic environments symbolic ticker"><div class="ae-track">🫵 HUMAN://ROOT　 ⌘ CODEX://BUILD　 🦞 OPENCLAW://OPERATE　 📥 æQ://QUEUE　 📋 KÆNBÆN://REVIEW　 🧾 WITNESS://VERIFY　 🫵 HUMAN://ROOT　 ⌘ CODEX://BUILD　 🦞 OPENCLAW://OPERATE　 📥 æQ://QUEUE　 📋 KÆNBÆN://REVIEW　 🧾 WITNESS://VERIFY　</div></div>
     <div class="eyebrow">#OSW · TWO ENTRANCES · ONE ENVIRONMENT</div>
     <h2>$æ × $mcp · Welcome home</h2>
@@ -458,5 +521,8 @@ var ANNO=[
 })();
 </script>
 <script src="webmcp.js"></script>
+<script>
+(function(){var b=document.getElementById('tape-full'),f=document.getElementById('tape-frame');if(!b||!f)return;b.addEventListener('click',function(){if(f.requestFullscreen){f.requestFullscreen().catch(function(){})}else if(f.webkitRequestFullscreen){f.webkitRequestFullscreen()}});})();
+</script>
 </body>
 </html>

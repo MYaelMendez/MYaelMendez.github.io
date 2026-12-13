@@ -198,6 +198,7 @@ let MARKETS = MARKET_DEFS.map(d => ({
 }));
 let lastFetchTime = null;
 let fetchError = null;
+let offlineTape = false;
 let autoRefreshInterval = null;
 const REFRESH_INTERVAL_MS = 60000; // 60s
 
@@ -235,7 +236,8 @@ async function fetchMarkets() {
   });
 
   lastFetchTime = Date.now();
-  fetchError = successCount === 0 ? 'All fetches failed' : null;
+  offlineTape = successCount === 0;
+  fetchError = null;
   updateRefreshUI();
   return successCount;
 }
@@ -243,7 +245,9 @@ async function fetchMarkets() {
 function updateRefreshUI() {
   const el = document.getElementById('roUpdate');
   if (!el) return;
-  if (fetchError) {
+  if (offlineTape) {
+    el.textContent = 'OFFLINE TAPE · fallback prices · 0/20 live';
+  } else if (fetchError) {
     el.innerHTML = `<span style="color:var(--red)">ERROR: ${fetchError}</span>`;
   } else if (lastFetchTime) {
     const secs = Math.round((Date.now() - lastFetchTime) / 1000);
@@ -299,8 +303,8 @@ async function init() {
   await renderer.init();
 
   const gpuOk = !!navigator.gpu;
-  const label = gpuOk ? "GPU://WEBGPU LIVE" : "GPU://FALLBACK";
-  document.getElementById("modeLabel").textContent = label;
+    const label = gpuOk ? "GPU://WEBGPU LIVE" : "GPU://FALLBACK";
+    document.getElementById("modeLabel").textContent = label + " · ORIGIN";
   document.getElementById("bootmode").textContent = "GPU://" + (gpuOk ? "WEBGPU LIVE" : "FALLBACK") + " · WEBMCP://SCANNING";
 
   scene = new THREE.Scene();
@@ -724,7 +728,7 @@ console.info("%cæ:/markets%c WebGPU market tape · keyless · sovereign",
 </div>
 
   <footer style="display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap">
-    <span>markets.html</span>
+    <span>markets.html · ORIGIN</span>
     <a id="ae-qr-badge" href="markets.html.receipt.json" target="_blank" rel="noopener" aria-label="Verify this surface" style="width:64px;height:64px;border:1px solid var(--gold);border-radius:8px;background:var(--void);padding:4px;display:block;text-decoration:none;box-shadow:0 8px 30px rgba(0,0,0,.6)">
         <img src="markets.html.receipt.png" alt="QR de la firma tinyqr" width="64" height="64" style="width:100%;height:100%;display:block;border-radius:4px">
       </a>
