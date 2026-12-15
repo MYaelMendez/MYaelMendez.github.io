@@ -348,13 +348,21 @@ img.support-card:hover{border-color:var(--gold);box-shadow:0 0 26px rgba(212,175
   .tape-head{gap:10px}.tape-actions{width:100%}.tape-btn{flex:1}}
 @media(prefers-reduced-motion:reduce){.tape-feature*{animation:none!important}}
 
-/* Diva: readable without graphics, ample room for the actual channel picker. */
-.origin-diva .tape-frame{height:580px;height:clamp(500px,70vh,680px)}
+/* Diva: one ticker, then the væwport. Keep all actions in the rail. */
+.origin-diva{width:100%;max-width:none;padding:0;border:1px solid var(--line);background:var(--frame);--diva-rail:38px}
 .origin-diva [hidden]{display:none!important}
-.origin-diva .tape-meta p{margin:0}
-.origin-diva .tape-meta details summary{cursor:pointer}
-.origin-diva a:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
-@media(max-width:560px){.origin-diva .tape-frame{height:520px}.origin-diva .tape-btn{min-height:44px}}
+.origin-diva .origin-rail{height:var(--diva-rail);display:flex;align-items:center;gap:8px;overflow:hidden;border-bottom:1px solid var(--line);font-size:10px;white-space:nowrap}
+.origin-brand{flex:none;padding-left:8px;color:var(--gold);font-weight:700}
+.origin-brand b{color:var(--ink)}
+.origin-primary{display:flex;flex:none;align-items:center;gap:9px}
+.origin-rail a{color:var(--ink);text-underline-offset:2px;display:flex;align-items:center;min-height:34px}
+.origin-rail a:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
+.origin-more{display:flex;gap:12px;align-items:center;margin:0 5px 0 auto;overflow-x:auto;min-width:0;scrollbar-width:none}
+.origin-more::-webkit-scrollbar{display:none}
+.origin-more a{flex:none}
+.origin-status{width:1px;height:1px;position:absolute;clip:rect(0,0,0,0);overflow:hidden;white-space:nowrap}
+.origin-diva .tape-frame{height:calc(100vh - var(--diva-rail));height:calc(100svh - var(--diva-rail));min-height:410px}
+@media(max-width:420px){.origin-diva .origin-rail{font-size:9px;gap:6px}.origin-primary{gap:8px}}
 
 /* LCD themes: the tape must stay legible on the home's glass surfaces. */
 :root[data-theme="day"] .tape-feature,
@@ -489,34 +497,25 @@ img.support-card:hover{border-color:var(--gold);box-shadow:0 0 26px rgba(212,175
 
   <!-- Diva · Origin. The canonical field selects; æ TV plays the selected channel. -->
   <div class="tape-stage">
-    <section class="tape-feature origin-diva" aria-labelledby="root-tape-title">
-      <div class="tape-head">
-        <div>
-          <div class="tape-kicker">aiPODCAST.me · æ:///origin</div>
-          <h2 id="root-tape-title">Particle menu</h2>
-          <p>Choose a cluster, then tune a channel. The first signal is a choice.</p>
+    <section class="origin-diva" aria-label="Origin væwport">
+      <nav class="origin-rail" aria-label="Origin ticker and links">
+        <span class="origin-brand">aiPODCAST.me <b>· æ:///</b></span>
+        <div class="origin-primary">
+          <a id="root-field-back" href="#root-tape-frame" hidden>← Particle menu</a>
+          <a id="root-field-open" href="https://commandprompt-ae.static.hf.space/tv-field.html">Open field</a>
+          <a href="/916/#guia" aria-label="Basic guide">Básico</a>
         </div>
-        <nav class="tape-actions" aria-label="Particle menu access">
-          <a class="tape-btn" href="https://commandprompt-ae.static.hf.space/tv-field.html">Open field ↗</a>
-          <a class="tape-btn ghost" href="/916/#guia">Basic guide</a>
-        </nav>
-      </div>
-      <div class="tape-frame-wrap">
-        <iframe id="root-tape-frame" class="tape-frame" src="https://commandprompt-ae.static.hf.space/tv-field.html?embed=home"
-          title="æ TV particle menu · choose a channel" loading="lazy" allow="fullscreen; picture-in-picture"
-          allowfullscreen referrerpolicy="origin"></iframe>
-      </div>
-      <div class="tape-meta">
-        <a id="root-field-back" href="#root-tape-title" hidden>← Particle menu</a>
-        <p id="root-field-status" role="status" hidden></p>
-        <a href="/aipodcast_me/markets.html">Market tape ↗</a>
-        <a href="/aipodcast_me/skill-graph.html">Topology ↗</a>
-        <details>
-          <summary>Market receipt</summary>
-          <a href="/aipodcast_me/markets.html.receipt.json">JSON</a>
-          <a href="/aipodcast_me/markets.html.receipt.png">QR</a>
-        </details>
-      </div>
+        <div class="origin-more">
+          <a href="/aipodcast_me/markets.html">Markets</a>
+          <a href="/aipodcast_me/skill-graph.html">Topology</a>
+          <a href="/aipodcast_me/markets.html.receipt.json">Receipt</a>
+          <a href="/aipodcast_me/markets.html.receipt.png" aria-label="Market receipt QR code">QR</a>
+        </div>
+      </nav>
+      <p id="root-field-status" class="origin-status" role="status" hidden></p>
+      <iframe id="root-tape-frame" class="tape-frame" src="https://commandprompt-ae.static.hf.space/tv-field.html?embed=home"
+        title="æ TV particle menu · choose a channel" loading="lazy" allow="fullscreen; picture-in-picture"
+        allowfullscreen referrerpolicy="origin"></iframe>
     </section>
   </div>
 
@@ -1014,8 +1013,9 @@ window.aeEstate={state:function(){return E?{surfaces:E.counts,generated:E.genera
   'use strict';
   var frame=document.getElementById('root-tape-frame');
   var back=document.getElementById('root-field-back');
+  var open=document.getElementById('root-field-open');
   var status=document.getElementById('root-field-status');
-  if(!frame||!back||!status) return;
+  if(!frame||!back||!open||!status) return;
   var hf='https://commandprompt-ae.static.hf.space';
   var home=hf+'/tv-field.html?embed=home';
   var viewingField=true;
@@ -1026,6 +1026,7 @@ window.aeEstate={state:function(){return E?{surfaces:E.counts,generated:E.genera
     frame.src=home;
     frame.focus();
     back.hidden=true;
+    open.hidden=false;
     status.hidden=true;
   });
   window.addEventListener('message',function(e){
@@ -1037,6 +1038,7 @@ window.aeEstate={state:function(){return E?{surfaces:E.counts,generated:E.genera
     frame.title='æ TV · channel '+p.channel;
     frame.src=hf+'/tv.html?ch='+p.channel;
     back.hidden=false;
+    open.hidden=true;
     status.textContent='Selected channel '+p.channel;
     status.hidden=false;
     back.focus();
