@@ -348,6 +348,14 @@ img.support-card:hover{border-color:var(--gold);box-shadow:0 0 26px rgba(212,175
   .tape-head{gap:10px}.tape-actions{width:100%}.tape-btn{flex:1}}
 @media(prefers-reduced-motion:reduce){.tape-feature*{animation:none!important}}
 
+/* Diva: readable without graphics, ample room for the actual channel picker. */
+.origin-diva .tape-frame{height:580px;height:clamp(500px,70vh,680px)}
+.origin-diva [hidden]{display:none!important}
+.origin-diva .tape-meta p{margin:0}
+.origin-diva .tape-meta details summary{cursor:pointer}
+.origin-diva a:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+@media(max-width:560px){.origin-diva .tape-frame{height:520px}.origin-diva .tape-btn{min-height:44px}}
+
 /* LCD themes: the tape must stay legible on the home's glass surfaces. */
 :root[data-theme="day"] .tape-feature,
 :root[data-theme="paeger"] .tape-feature,
@@ -479,41 +487,36 @@ img.support-card:hover{border-color:var(--gold);box-shadow:0 0 26px rgba(212,175
     </div>
   </details>
 
-  <!-- The origin tape: the market surface as the first main feature. -->
+  <!-- Diva · Origin. The canonical field selects; æ TV plays the selected channel. -->
   <div class="tape-stage">
-    <section class="tape-feature" aria-labelledby="root-tape-title">
+    <section class="tape-feature origin-diva" aria-labelledby="root-tape-title">
       <div class="tape-head">
         <div>
-          <div class="tape-kicker">Main feature · the origin tape</div>
-          <h2 id="root-tape-title">Markets live. The origin is a feed.</h2>
-          <p>20 tickers · one tape · one receipt. The market surface is the origin; the topology is the context that remembers it.</p>
+          <div class="tape-kicker">aiPODCAST.me · æ:///origin</div>
+          <h2 id="root-tape-title">Particle menu</h2>
+          <p>Choose a cluster, then tune a channel. The first signal is a choice.</p>
         </div>
-        <div class="tape-actions">
-          <a class="tape-btn" href="/aipodcast_me/markets.html" target="_blank" rel="noopener">Open full →</a>
-          <a class="tape-btn ghost" href="/aipodcast_me/skill-graph.html" target="_blank" rel="noopener">Topology →</a>
-          <button class="tape-btn ghost" id="root-tape-full" type="button">Fullscreen</button>
-        </div>
+        <nav class="tape-actions" aria-label="Particle menu access">
+          <a class="tape-btn" href="https://commandprompt-ae.static.hf.space/tv-field.html">Open field ↗</a>
+          <a class="tape-btn ghost" href="/916/#guia">Basic guide</a>
+        </nav>
       </div>
       <div class="tape-frame-wrap">
-        <iframe id="root-tape-frame" class="tape-frame" src="/aipodcast_me/markets.html"
-          title="Sovereign Market Tape — 20 tickers" loading="eager"
-          allow="fullscreen; clipboard-write; encrypted-media; picture-in-picture"
-          referrerpolicy="no-referrer"></iframe>
+        <iframe id="root-tape-frame" class="tape-frame" src="https://commandprompt-ae.static.hf.space/tv-field.html?embed=home"
+          title="æ TV particle menu · choose a channel" loading="lazy" allow="fullscreen; picture-in-picture"
+          allowfullscreen referrerpolicy="origin"></iframe>
       </div>
       <div class="tape-meta">
-        <span><b>20</b> tickers</span>
-        <span><b>1</b> authority axis · public → custody</span>
-        <span>receipt <code>7670b9fc89eda2…</code></span>
-        <a href="/aipodcast_me/markets.html.receipt.json" target="_blank" rel="noopener">JSON →</a>
-        <a href="/aipodcast_me/markets.html.receipt.png" target="_blank" rel="noopener">QR →</a>
+        <a id="root-field-back" href="#root-tape-title" hidden>← Particle menu</a>
+        <p id="root-field-status" role="status" hidden></p>
+        <a href="/aipodcast_me/markets.html">Market tape ↗</a>
+        <a href="/aipodcast_me/skill-graph.html">Topology ↗</a>
+        <details>
+          <summary>Market receipt</summary>
+          <a href="/aipodcast_me/markets.html.receipt.json">JSON</a>
+          <a href="/aipodcast_me/markets.html.receipt.png">QR</a>
+        </details>
       </div>
-      <div class="tape-story">
-        <div><b>01 · TAPE</b><p>The market surface is the origin: a live particle menu where every ticker is a coordinate.</p></div>
-        <div><b>02 · GRAPH</b><p>The topology shows how surfaces address each other: the atlas, the kiosk, the graph, the film.</p></div>
-        <div><b>03 · LOOP</b><p>You are the origin. The tape moves; the graph remembers; the receipt proves.</p></div>
-      </div>
-      <noscript><p style="font-size:11px;color:var(--muted);padding:10px 0 0">Enable JavaScript to load the tape.
-        <a href="/aipodcast_me/markets.html" style="color:var(--cyan)">Open the market surface directly →</a></p></noscript>
     </section>
   </div>
 
@@ -1006,14 +1009,37 @@ window.aeEstate={state:function(){return E?{surfaces:E.counts,generated:E.genera
 })();
 </script>
 <script>
-/* root tape: fullscreen the embedded market surface, not the whole page. */
+/* Diva: accept a tune request only from the canonical field in this frame. */
 (function(){
-  var b=document.getElementById('root-tape-full'), f=document.getElementById('root-tape-frame');
-  if(!b||!f) return;
-  b.addEventListener('click',function(){
-    if(f.requestFullscreen) f.requestFullscreen();
-    else if(f.webkitRequestFullscreen) f.webkitRequestFullscreen();
-    else if(document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+  'use strict';
+  var frame=document.getElementById('root-tape-frame');
+  var back=document.getElementById('root-field-back');
+  var status=document.getElementById('root-field-status');
+  if(!frame||!back||!status) return;
+  var hf='https://commandprompt-ae.static.hf.space';
+  var home=hf+'/tv-field.html?embed=home';
+  var viewingField=true;
+  back.addEventListener('click',function(e){
+    e.preventDefault();
+    viewingField=true;
+    frame.title='æ TV particle menu · choose a channel';
+    frame.src=home;
+    frame.focus();
+    back.hidden=true;
+    status.hidden=true;
+  });
+  window.addEventListener('message',function(e){
+    if(!viewingField||e.origin!==hf||e.source!==frame.contentWindow) return;
+    var p=e.data;
+    if(!p||p.type!=='ae-tv-tune/v1'||typeof p.channel!=='number'||
+      p.channel%1!==0||p.channel<1||p.channel>400) return;
+    viewingField=false;
+    frame.title='æ TV · channel '+p.channel;
+    frame.src=hf+'/tv.html?ch='+p.channel;
+    back.hidden=false;
+    status.textContent='Selected channel '+p.channel;
+    status.hidden=false;
+    back.focus();
   });
 })();
 </script>
