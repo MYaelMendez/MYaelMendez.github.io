@@ -1,47 +1,84 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090c0a"><title>tinyTV · Open Sourceware</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090c0a">
+<title>tinyTV · væwport</title>
 <style>
-html{background:#090c0a;color:#e8f0e8;font:16px/1.5 system-ui,Arial,sans-serif}body{margin:0}a{color:#aaf39b;text-underline-offset:.2em}a:focus,button:focus{outline:2px solid #fff;outline-offset:3px}header{border-bottom:1px solid #26362b;padding:.65rem 1rem;color:#f5cf48;font:700 .74rem/1.4 monospace;letter-spacing:.1em}main{max-width:34rem;margin:auto;padding:1.5rem .85rem 2.5rem}h1{font-size:3rem;margin:0 0 .2rem;letter-spacing:-.07em;line-height:1.08}.tagline{margin:0 0 1.1rem;color:#c0cfc1}
-.tv{position:relative;padding:13px 13px 12px;background:#242a25;border:1px solid #546058;border-radius:21px;box-shadow:inset 0 0 0 4px #161b18,0 14px 34px #030504}.glass{background:#0b180f;border:3px solid #0a0d0b;border-radius:15px;overflow:hidden}
-.program{box-sizing:border-box;min-height:258px;padding:.9rem 1rem}.program h2{font-size:1.55rem;line-height:1.2;margin:.1rem 0}.program svg{display:block;width:100%;max-height:152px;margin:.35rem auto}.info{color:#bee9b5;margin:.1rem 0;font-size:.9rem}.number{color:#f5cf48;font:700 .75rem monospace}.program[hidden],#dial[hidden]{display:none!important}
-.nav{display:flex;flex-wrap:wrap;align-items:center;margin:.45rem 0 0;gap:.15rem .55rem}.nav a{padding:.45rem .2rem}.nav a[aria-current="true"]{color:#f5cf48}.dial{margin-left:auto;border:2px solid #514014;background:#f5cf48;color:#13100a;font-weight:800;border-radius:22px;min-height:44px;min-width:74px;cursor:pointer;font-size:.85rem}.dial:active{background:#ffe490}details{margin-top:1rem}summary{cursor:pointer;color:#f5cf48}details p{font-size:.88rem;color:#c0cfc1}.sig{stroke-dasharray:33 3;animation:drift 4s linear infinite}@keyframes drift{to{stroke-dashoffset:-36}}@media(prefers-reduced-motion:reduce){.sig{animation:none}}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+*{box-sizing:border-box}html{background:#090c0a;color:#e8f0e8;font:16px/1.5 system-ui,Arial,sans-serif}body{margin:0}
+a{color:#aaf39b;text-underline-offset:.2em}a:focus,button:focus,input:focus{outline:2px solid #fff;outline-offset:2px}
+[hidden]{display:none!important}
+.tv{width:100%;max-width:460px;margin:auto}
+.ticker{min-height:44px;display:flex;align-items:center;gap:.6rem;padding:0 .75rem;border-bottom:1px solid #2f4434;background:#0b120e;color:#b9c8b9;font:700 .72rem/1.25 monospace}
+.ticker .brand{color:#f5cf48;white-space:nowrap}.ticker small{color:#8caf8d;white-space:nowrap}
+.ticker-output{margin-left:auto;max-width:60px}.ticker .guide{color:#d8e8da;margin-left:auto;padding:.5rem 0}
+.dial{margin-left:auto;border:0;background:#f5cf48;color:#151209;font-weight:800;border-radius:22px;min-height:34px;min-width:62px;cursor:pointer;font-size:.81rem;padding:0 .65rem}
+@media(max-width:360px){.ticker{gap:.42rem;padding:0 .5rem}.ticker small{display:none}}
+@media(pointer:coarse){.dial{min-height:44px}}
+.dial:active{background:#ffe490}
+.glass{background:#07140d;overflow:hidden}
+.program{position:relative;display:flex;flex-direction:column;justify-content:center;gap:.4rem;min-height:300px;padding:1.35rem 1.15rem;border-bottom:1px solid #243c2a;isolation:isolate;background:radial-gradient(ellipse at 50% 48%,#133b20 0%,#07140d 57%,#050c08 88%)}
+.program h2{font-size:2.25rem;font-size:clamp(1.65rem,8vw,3.25rem);line-height:1;letter-spacing:-.05em;margin:.25rem 0;overflow-wrap:anywhere}
+.program svg{display:block;width:100%;max-height:49%;margin:auto 0;filter:drop-shadow(0 0 9px #367742)}
+.program .info{color:#c1e9ba;margin:0;font-size:1rem;max-width:25ch}
+.number{color:#f5cf48;font:700 .76rem monospace;letter-spacing:.12em}
+html.tuned .glass{aspect-ratio:9/16;position:relative}html.tuned .program{position:absolute;inset:0;min-height:0;padding:clamp(1rem,5vw,1.75rem)}
+@supports not (aspect-ratio:9/16){html.tuned .glass{height:0;padding-top:177.7778%}}
+#ch-02{background:#10151a}#ch-02 svg{filter:none}#ch-03{background:radial-gradient(ellipse at 50% 48%,#192d16,#080e09 68%)}
+#ch-04{background:#060908}
+.local-media{min-width:0;flex:1;display:flex;flex-direction:column;justify-content:center;gap:.5rem;overflow:auto}
+video{display:block;max-height:72%;width:100%;object-fit:contain;background:#000;min-height:80px}
+#load-film{display:flex;gap:.35rem;flex-direction:column;font-size:.86rem;color:#e6eecf}
+#film{width:100%;font-size:.82rem;color:#c1e9ba}
+#film-status{margin:0;font-size:.78rem;color:#b2c7b4;min-height:1em}
+.tools{padding:.6rem .85rem 1.5rem}.nav{display:flex;align-items:center;flex-wrap:wrap;gap:.15rem .8rem}.nav a{padding:.4rem .15rem}.nav a[aria-current="true"]{color:#f5cf48}
+details{margin-top:.6rem}summary{cursor:pointer;color:#f5cf48}details p{font-size:.88rem;color:#c0cfc1}
+.sig{stroke-dasharray:33 3;animation:drift 4s linear infinite}@keyframes drift{to{stroke-dashoffset:-36}}@media(prefers-reduced-motion:reduce){.sig{animation:none}}
+@media(min-width:640px){.tv{max-width:460px;width:calc((100vh - 52px)*.5625);width:min(460px, max(290px, calc((100dvh - 52px)*.5625)))}} 
 </style></head>
-<body><header>aiPODCAST.me · OPEN SOURCEWARE · &gt;_æ:</header>
-<main><h1>tinyTV</h1><p class="tagline">One yellow dial. Your station.</p>
-<div class="tv">
+<body><main class="tv" aria-label="tinyTV væwport">
+<header class="ticker"><strong class="brand">tinyTV · væwport</strong><small>aiPODCAST.me</small><a class="guide" href="#guide">Guide</a><span id="now" class="ticker-output" role="status">CH 01</span><button class="dial" type="button" id="dial" hidden aria-label="Tune to the next channel">TUNE ▸</button></header>
 <div class="glass" id="screen"><section class="program" id="ch-01" aria-label="Channel 01"><div class="number">CH 01 · BUILT-IN</div><h2>Signal</h2><svg viewBox="0 0 320 160" role="img" aria-label="Green signal waveform"><path d="M0 80H320M160 0V160" stroke="#203c26" fill="none"/><path class="sig" pathLength="100" d="M8 80L41 80 49 72 56 92 65 69 74 84 86 80 100 80 110 66 118 100 128 44 136 117 147 31 155 130 164 40 174 107 181 64 192 92 202 70 211 84 232 80 248 80 257 70 267 90 276 75 289 80 312 80" stroke="#a0fa86" stroke-width="3" stroke-linecap="round" fill="none"/></svg><p class="info">The first signal is a choice.</p></section>
 <section class="program" id="ch-02" aria-label="Channel 02"><div class="number">CH 02 · BUILT-IN</div><h2>Test Pattern</h2><svg viewBox="0 0 320 160" role="img" aria-label="Seven vertical test bars"><path d="M10 20h43v108H10z" fill="#e7eee6"/><path d="M53 20h43v108H53z" fill="#eac457"/><path d="M96 20h43v108H96z" fill="#75cad2"/><path d="M139 20h43v108h-43z" fill="#73b371"/><path d="M182 20h43v108h-43z" fill="#cc8bc3"/><path d="M225 20h43v108h-43z" fill="#bf695f"/><path d="M268 20h42v108h-42z" fill="#5a74af"/><path d="M10 137h300" stroke="#6d8071"/></svg><p class="info">Check the screen before you go on air.</p></section>
-<section class="program" id="ch-03" aria-label="Channel 03"><div class="number">CH 03 · BUILT-IN</div><h2>Open Workshop</h2><svg viewBox="0 0 320 160" role="img" aria-label="One source branches into two stations"><path d="M72 79h68q20 0 32-23l15-23h50M140 79q20 0 32 23l15 23h50" fill="none" stroke="#a0fa86" stroke-width="3"/><g fill="#f5cf48"><circle cx="70" cy="79" r="8"/><circle cx="244" cy="33" r="8"/><circle cx="244" cy="125" r="8"/></g></svg><p class="info">The knowledge and tools are yours to keep.</p></section></div>
-<nav class="nav" aria-label="Station tuner"><a href="#ch-01" aria-controls="ch-01">CH 01</a><a href="#ch-02" aria-controls="ch-02">CH 02</a><a href="#ch-03" aria-controls="ch-03">CH 03</a><button class="dial" type="button" id="dial" hidden aria-label="Tune to the next channel">TUNE ▸</button></nav></div>
-<span class="sr" id="now" role="status"></span>
-<details><summary>Make it yours</summary><p>Keep this one HTML file. Edit the name and artwork of one marked channel, then open your copy in any modern browser. The three demo signals are built into the file; no upstream catalog, GPU, or login is required. Without JavaScript the three programs remain readable in sequence.</p><p><span id="download-link"><a href="" download="tinyTV.html">Download tinyTV.html</a> · </span><a href="https://commandprompt-ae.static.hf.space/tv.html">Visit the full æ TV station ↗</a></p></details>
+<section class="program" id="ch-03" aria-label="Channel 03"><div class="number">CH 03 · BUILT-IN</div><h2>Open Workshop</h2><svg viewBox="0 0 320 160" role="img" aria-label="One source branches into two stations"><path d="M72 79h68q20 0 32-23l15-23h50M140 79q20 0 32 23l15 23h50" fill="none" stroke="#a0fa86" stroke-width="3"/><g fill="#f5cf48"><circle cx="70" cy="79" r="8"/><circle cx="244" cy="33" r="8"/><circle cx="244" cy="125" r="8"/></g></svg><p class="info">The knowledge and tools are yours to keep.</p></section><section class="program" id="ch-04" aria-label="Channel 04"><div class="number">CH 04 · LOCAL</div><h2>Screening Room</h2><div class="local-media"><video id="picture" controls playsinline preload="none" hidden aria-label="Local film"></video><label id="load-film" hidden>Open a local film<input id="film" type="file" accept="video/mp4,video/webm,video/quicktime,video/*"></label><p id="film-status" role="status">Pick a video from this device. Nothing is uploaded.</p><noscript>Local file selection needs JavaScript. CH 01–03 remain available.</noscript></div><p class="info">The film stays on this device.</p></section></div>
+<div class="tools" id="guide"><nav class="nav" aria-label="Station tuner"><a href="#ch-01" aria-controls="ch-01">CH 01</a><a href="#ch-02" aria-controls="ch-02">CH 02</a><a href="#ch-03" aria-controls="ch-03">CH 03</a><a href="#ch-04" aria-controls="ch-04">CH 04</a></nav>
+<details><summary>Make it yours</summary><p>Keep this one HTML file. Edit the name and artwork of one marked channel, then open your copy in any modern browser. The three demo signals are built into the file; Screening Room opens your own video locally and never uploads it. For the built-in signals, no upstream catalog, GPU, or login is required. Without JavaScript the three programs remain readable in sequence.</p><p><span id="download-link"><a href="" download="tinyTV.html">Download tinyTV.html</a> · </span><a href="https://commandprompt-ae.static.hf.space/tv.html">Visit the full æ TV station ↗</a></p></details></div>
 </main>
 <script>
 (function () {
   var blocks=document.querySelectorAll('.program'), nav=document.querySelectorAll('.nav a');
-  if(location.protocol==='file:')document.getElementById('download-link').setAttribute('hidden','');
   var dial=document.getElementById('dial'), now=document.getElementById('now'), selected=0;
-  function sync(hash) {
-    for(var i=0;i<blocks.length;i++) if('#'+blocks[i].id===hash) selected=i;
+  var video=document.getElementById('picture'), file=document.getElementById('film'), status=document.getElementById('film-status'), obj=null;
+  if(location.protocol==='file:')document.getElementById('download-link').setAttribute('hidden','');
+  function sync(hash){
+    for(var i=0;i<blocks.length;i++)if('#'+blocks[i].id===hash)selected=i;
     for(var n=0;n<blocks.length;n++){
       if(n===selected){blocks[n].removeAttribute('hidden');nav[n].setAttribute('aria-current','true');}
       else{blocks[n].setAttribute('hidden','');nav[n].removeAttribute('aria-current');}
     }
-    now.textContent=nav[selected].textContent+': '+blocks[selected].querySelector('h2').textContent;
+    if(blocks[selected].id!=='ch-04'&&!video.paused)video.pause();
+    now.textContent=nav[selected].textContent;
+    now.setAttribute('aria-label',nav[selected].textContent+': '+blocks[selected].querySelector('h2').textContent);
   }
-  function tune(link){
-    history.replaceState(null,'',link);
-    sync(link);
+  function tune(hash){
+    try{history.replaceState(null,'',hash);}catch(e){}
+    sync(hash);window.scrollTo(0,0);
   }
-  for(var j=0;j<nav.length;j++)nav[j].addEventListener('click',function(e){
+  for(var i=0;i<nav.length;i++)nav[i].addEventListener('click',function(e){
     if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
     e.preventDefault();tune(this.hash);
   });
-  dial.addEventListener('click',function(){
-    tune('#'+blocks[(selected+1)%blocks.length].id);
-  });
+  dial.addEventListener('click',function(){tune('#'+blocks[(selected+1)%blocks.length].id);});
   window.addEventListener('hashchange',function(){sync(location.hash);});
-  sync(location.hash);
-  dial.removeAttribute('hidden');
+  if(window.URL&&URL.createObjectURL){
+    document.getElementById('load-film').removeAttribute('hidden');
+    file.addEventListener('change',function(){
+      var chosen=file.files&&file.files[0];if(!chosen)return;
+      if((chosen.type&&!/^video\//.test(chosen.type))||(!chosen.type&&!/\.(mp4|m4v|mov|webm|ogv)$/i.test(chosen.name))){status.textContent='Choose a video file supported by your browser.';return;}
+      video.pause();video.removeAttribute('src');video.load();
+      if(obj)URL.revokeObjectURL(obj);
+      try{obj=URL.createObjectURL(chosen);video.src=obj;video.removeAttribute('hidden');status.textContent=chosen.name+' · ready to play';}
+      catch(e){obj=null;status.textContent='This file could not be opened.';}
+    });
+    video.addEventListener('error',function(){status.textContent='This video could not be played in this browser.';});
+  }
+  sync(location.hash);document.documentElement.classList.add('tuned');dial.removeAttribute('hidden');
 })();
 </script></body></html>
