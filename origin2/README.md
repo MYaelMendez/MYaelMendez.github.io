@@ -10,3 +10,6 @@ The root index before the proposed global landing was preserved at commit
 Run `node origin2/check-global.mjs` from a checkout. It tests localized labels, local language persistence, legacy fragments, new navigation anchors, and archived URL equivalence. The test simulates DOM bindings; it does not establish actual browser rendering or current availability of downstream websites. Physical phone test and post-deployment smoke test remain separate.
 
 No change to DNS, existing /origin/, protocol authority, PrivateClient, Hugging Face, or GitHub Pages deployment configuration. Rollback is the original blob via a normal Git revert.
+
+## Immersive pass
+The golden path and globe are a new original background, stored as a bounded WebP in the repository-local stylesheet `assets/brand/ae-global-cosmos.css`. It is decorative, cannot receive pointer input, has a short entrance, and honors reduced-motion preferences. No third-party background request or WebGL dependency. The visual review remains separate.
