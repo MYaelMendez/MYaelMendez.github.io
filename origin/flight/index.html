@@ -389,27 +389,51 @@ function drawAgents(){if(state!=="play")return;
   const b=1+agentsBack*1.4,w=RM?0:Math.sin(t*2+i*2)*.08;
   const[x,y,s]=proj(P.x+ox*b+w,P.y+oy*b,ZP+1.5+agentsBack*3);const q=Math.max(3,s*.05);
   g.globalAlpha=.9-agentsBack*.4;g.fillStyle=c;g.fillRect(x-q/2,y-q/2,q,q);g.globalAlpha=1})}
+/* jet trail: screen-space plasma particles from both engines */
+const trail=[];
 function drawJet(){
- const[x,y,s]=proj(P.x,P.y,ZP);const k=s*.27;
+ const[x,y,s]=proj(P.x,P.y,ZP);const k=s*.27,ca=Math.cos(P.bank),sa=Math.sin(P.bank);
+ const thrust=state==="play"?Math.min(1,.55+speed/40):.6;
+ // emit trail (world→screen offsets of the two nozzles)
+ if(!RM)for(const sx of[-1,1]){const ox=sx*.62*k,oy=-.12*k;{const px=x+ox*ca-oy*sa,py=y+ox*sa+oy*ca,vxp=W/2-px,vyp=H*.52-py,m=Math.hypot(vxp,vyp)||1,sp2=60+thrust*90;trail.push({x:px,y:py,vx:vxp/m*sp2+(Math.random()-.5)*8,vy:vyp/m*sp2+(Math.random()-.5)*8,l:1,c:sx})}}
+ const dt=1/60;g.save();g.globalCompositeOperation=lowFx?"source-over":"lighter";
+ for(let i=trail.length-1;i>=0;i--){const q=trail[i];q.l-=dt*2.2;q.x+=q.vx*dt;q.y+=q.vy*dt;if(q.l<=0){trail.splice(i,1);continue}
+  const r=Math.max(.8,k*.05*q.l*q.l);g.fillStyle=q.l>.6?`rgba(255,241,176,${q.l*.7})`:`rgba(0,243,255,${q.l*.45})`;g.beginPath();g.arc(q.x,q.y,r,0,7);g.fill()}
+ if(trail.length>160)trail.splice(0,trail.length-160);g.restore();
  g.save();g.translate(x,y);g.rotate(P.bank);
- g.strokeStyle="#f3eedf";g.lineWidth=Math.max(1.5,k*.035);g.lineJoin="round";g.lineCap="round";
- glow("#00f3ff",10);
- // wings
- g.beginPath();g.moveTo(-1.55*k,.18*k);g.lineTo(-.28*k,-.02*k);g.lineTo(.28*k,-.02*k);g.lineTo(1.55*k,.18*k);
- g.lineTo(1.5*k,.26*k);g.lineTo(.3*k,.16*k);g.lineTo(-.3*k,.16*k);g.lineTo(-1.5*k,.26*k);g.closePath();g.stroke();
- // fuselage (rear view)
- g.beginPath();g.ellipse(0,0,.3*k,.27*k,0,0,7);g.stroke();
- // over-the-wing engine pods
- for(const sx of[-1,1]){g.beginPath();g.ellipse(sx*.62*k,-.12*k,.15*k,.12*k,0,0,7);g.stroke();
-  g.beginPath();g.moveTo(sx*.62*k,0);g.lineTo(sx*.62*k,.08*k);g.stroke();
-  // exhaust glow
-  g.save();glow("#f2d16b",18);g.fillStyle=`rgba(242,209,107,${RM?.7:.5+.3*Math.sin(t*30+sx)})`;
-  g.beginPath();g.arc(sx*.62*k,-.12*k,.06*k,0,7);g.fill();g.restore()}
- // T-tail
- g.beginPath();g.moveTo(0,-.27*k);g.lineTo(0,-.78*k);g.moveTo(-.42*k,-.8*k);g.lineTo(.42*k,-.8*k);g.stroke();
- // Private Client check on the tail: v|
- g.shadowBlur=0;g.strokeStyle="#00f3ff";g.lineWidth=Math.max(1,k*.025);
- g.beginPath();g.moveTo(-.07*k,-.6*k);g.lineTo(-.02*k,-.48*k);g.lineTo(.03*k,-.6*k);g.moveTo(.08*k,-.62*k);g.lineTo(.08*k,-.46*k);g.stroke();
+ g.lineJoin="round";g.lineCap="round";const lw=Math.max(1.4,k*.032);
+ // holographic targeting ring
+ if(state==="play"){g.save();g.rotate(-P.bank);g.strokeStyle="rgba(0,243,255,.35)";g.lineWidth=1;g.setLineDash([k*.12,k*.08]);g.lineDashOffset=-t*k*.6;
+  g.beginPath();g.arc(0,-.2*k,1.9*k,Math.PI*1.12,Math.PI*1.88);g.stroke();g.setLineDash([]);
+  for(const sx of[-1,1]){g.beginPath();g.moveTo(sx*1.95*k,-.2*k);g.lineTo(sx*2.15*k,-.2*k);g.stroke()}g.restore()}
+ // wings: swept, with a filled glass-dark body and panel line
+ const wing=()=>{g.beginPath();g.moveTo(-1.6*k,.2*k);g.lineTo(-.3*k,-.04*k);g.lineTo(.3*k,-.04*k);g.lineTo(1.6*k,.2*k);g.lineTo(1.54*k,.28*k);g.lineTo(.3*k,.17*k);g.lineTo(-.3*k,.17*k);g.lineTo(-1.54*k,.28*k);g.closePath()};
+ const wg=g.createLinearGradient(0,-.05*k,0,.3*k);wg.addColorStop(0,"rgba(0,243,255,.22)");wg.addColorStop(1,"rgba(5,6,10,.85)");
+ wing();g.fillStyle=wg;g.fill();glow("#00f3ff",12);g.strokeStyle="#f3eedf";g.lineWidth=lw;g.stroke();g.shadowBlur=0;
+ g.strokeStyle="rgba(0,243,255,.55)";g.lineWidth=Math.max(.8,lw*.45);g.beginPath();g.moveTo(-1.45*k,.21*k);g.lineTo(-.32*k,.06*k);g.moveTo(1.45*k,.21*k);g.lineTo(.32*k,.06*k);g.stroke();
+ // winglets
+ g.strokeStyle="#f3eedf";g.lineWidth=lw;for(const sx of[-1,1]){g.beginPath();g.moveTo(sx*1.6*k,.2*k);g.lineTo(sx*1.68*k,.02*k);g.stroke()}
+ // fuselage: dark glass with cyan rim and cockpit glow band
+ const fg=g.createRadialGradient(0,-.05*k,.02*k,0,0,.32*k);fg.addColorStop(0,"#1a2a33");fg.addColorStop(1,"#05060a");
+ g.beginPath();g.ellipse(0,0,.3*k,.27*k,0,0,7);g.fillStyle=fg;g.fill();glow("#00f3ff",10);g.strokeStyle="#f3eedf";g.stroke();g.shadowBlur=0;
+ g.strokeStyle="rgba(0,243,255,.8)";g.lineWidth=Math.max(.8,lw*.5);g.beginPath();g.ellipse(0,-.04*k,.2*k,.08*k,0,Math.PI,0);g.stroke();
+ // engines: nacelles + turbine fan + plasma core
+ for(const sx of[-1,1]){const ex=sx*.62*k,ey=-.12*k;
+  g.beginPath();g.ellipse(ex,ey,.16*k,.13*k,0,0,7);g.fillStyle="#0b1218";g.fill();g.strokeStyle="#f3eedf";g.lineWidth=lw;g.stroke();
+  g.beginPath();g.moveTo(ex,ey+.13*k);g.lineTo(ex,ey+.2*k);g.stroke();
+  g.save();g.translate(ex,ey);g.rotate(t*(RM?0:18)*sx);g.strokeStyle="rgba(243,238,223,.45)";g.lineWidth=Math.max(.6,lw*.35);
+  for(let i=0;i<6;i++){const an=i/6*Math.PI*2;g.beginPath();g.moveTo(0,0);g.lineTo(Math.cos(an)*.11*k,Math.sin(an)*.09*k);g.stroke()}g.restore();
+  g.save();glow("#f2d16b",22);const pc=g.createRadialGradient(ex,ey,0,ex,ey,.08*k);pc.addColorStop(0,"#ffffff");pc.addColorStop(.5,"#f2d16b");pc.addColorStop(1,"rgba(0,243,255,0)");
+  g.fillStyle=pc;g.beginPath();g.arc(ex,ey,(.07+.015*(RM?0:Math.sin(t*40+sx)))*k*(.8+.4*thrust),0,7);g.fill();g.restore()}
+ // T-tail with æ squares and v| check
+ g.strokeStyle="#f3eedf";g.lineWidth=lw;glow("#00f3ff",8);g.beginPath();g.moveTo(-.05*k,-.27*k);g.lineTo(-.03*k,-.8*k);g.lineTo(.03*k,-.8*k);g.lineTo(.05*k,-.27*k);g.moveTo(-.44*k,-.81*k);g.lineTo(.44*k,-.81*k);g.stroke();g.shadowBlur=0;
+ const sq=Math.max(2,.05*k);["#F2C94C","#4C9BE8","#3DDC84"].forEach((c,i)=>{g.fillStyle=c;g.fillRect(.12*k+i*sq*1.2,-.84*k-sq*.5,sq,sq)});
+ g.strokeStyle="#00f3ff";g.lineWidth=Math.max(1,k*.025);g.beginPath();g.moveTo(-.07*k,-.62*k);g.lineTo(-.02*k,-.5*k);g.lineTo(.03*k,-.62*k);g.moveTo(.08*k,-.64*k);g.lineTo(.08*k,-.48*k);g.stroke();
+ // nav strobes: red port, green starboard, white tail beacon
+ const on=RM||Math.sin(t*9)>.55,bc=RM||Math.sin(t*6+1)>.7;
+ [[-1.66*k,.06*k,"#ff3b5c",on],[1.66*k,.06*k,"#3DDC84",on],[0,-.84*k,"#ffffff",bc]].forEach(([lx,ly,c,o])=>{if(!o)return;g.save();glow(c,18);g.fillStyle=c;g.beginPath();g.arc(lx,ly,Math.max(1.5,.04*k),0,7);g.fill();g.restore()});
+ // scan shimmer across the hull
+ if(!RM&&!lowFx){const sp=((t*.6)%1)*3.6-1.8;g.save();wing();g.clip();const sh=g.createLinearGradient((sp-.2)*k,0,(sp+.2)*k,0);sh.addColorStop(0,"rgba(0,243,255,0)");sh.addColorStop(.5,"rgba(0,243,255,.35)");sh.addColorStop(1,"rgba(0,243,255,0)");g.fillStyle=sh;g.fillRect(-1.8*k,-.2*k,3.6*k,.6*k);g.restore()}
  g.restore();
 }
 
