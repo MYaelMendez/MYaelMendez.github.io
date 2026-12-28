@@ -103,6 +103,12 @@ a{color:inherit}
  background:conic-gradient(#00f3ff66 calc(var(--h,0)*1turn),#0009 0);font-size:11px;letter-spacing:.1em;touch-action:none}
 #bHold b{font-size:22px;letter-spacing:0}#bHold[hidden]{display:none}
 #bHold.ok{background:#00f3ff;color:#05060a}
+#pager{width:100%;max-width:420px;margin:4px 0 10px;display:grid;grid-template-columns:1fr auto;gap:8px;align-items:stretch;text-transform:none}
+#pager .lcd{background:#92b84a;color:#131c09;border:2px solid #2b3818;border-radius:6px;padding:8px 10px;font:700 11px/1.45 ui-monospace,Menlo,monospace;letter-spacing:.02em;text-align:left;position:relative;overflow:hidden;box-shadow:inset 0 2px 8px #0006}
+#pager .lcd::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,#0000000f 0 1px,transparent 1px 3px)}
+#pager .ph{display:flex;justify-content:space-between;gap:8px;border-bottom:1.5px dashed #131c0973;padding-bottom:3px;margin-bottom:4px;font-size:10px}
+#pager .pb{white-space:pre-wrap;word-break:break-word}
+#pager button{font-size:10px;padding:6px 8px;max-width:88px;white-space:normal;line-height:1.3}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -135,6 +141,10 @@ a{color:inherit}
   <div id="links"></div>
   <div class="lbl" id="lDark"></div>
   <div id="dark" style="display:contents"></div>
+  <section id="pager" aria-label="📟 return address">
+    <div class="lcd"><div class="ph"><span id="pgUri">📟:///receipts/000</span><span id="pgHash">SHA·--------</span></div><div class="pb" id="pgBody"></div></div>
+    <button id="bUri" data-t="copyUri">Copiar URI</button>
+  </section>
   <p id="chain"></p>
   <div class="row">
     <button id="bAgain" data-t="again">Volar otra vez</button>
@@ -162,14 +172,14 @@ const NODES=[
 ];
 /* ---------- words, both languages ---------- */
 const T={
- es:{play:"Despegar",gates:"nodos",streak:"racha",again:"Volar otra vez",share:"Copiar para compartir",
+ es:{play:"Despegar",gates:"nodos",streak:"racha",again:"Volar otra vez",share:"Copiar para compartir",copyUri:"📟 Copiar URI",pgNote:"El agente cierra el ciclo; HUMAN://ROOT tiene la última palabra.",pgEmpty:"Sin recibos todavía. Cruza un portal.",
   how:"Toca, arrastra o usa las flechas. Cruza cada portal para encender un nodo; cada uno deja un recibo. En el portal 🔐 mantén v| (o Espacio): los agentes vuelan contigo, la autoridad es tuya. Sin luz, cae la noche.",
   credit:"Inspirado en",perfect:"perfecto",lost:"racha perdida",paused:"pausa",nightfall:"CAE LA NOCHE",
   lit:"nodos encendidos",visited:"PORTALES CRUZADOS · CON RECIBO",dark:"AÚN SIN ENCENDER",chainL:(n,a)=>`${n} recibos · v| ×${a} (portales æ2 autorizados por ti) · cabeza de la cadena:`,copied:"✓ copiado",noRec:"sin recibos todavía",best:"mejor racha",map:"Tu red encendida:",motto:"Make something agents want. · point your agents at me 🪡",
   hold:"mantén",authNear:"🔐 portal æ2 · mantén para autorizar",authOk:"v| autorizado · Muchos agentes. Un principal.",authNo:"🗳️ escalado · sin tu firma no pasa",lap:n=>`📖 archivado · ↺ vuelta ${n}`,receipts:"recibos",head:"cabeza de la cadena",
   ph:["llegar","instanciar","mudar","persistir","juzgar","autorizar","testificar","archivar"],
   shareText:(n,a,h)=>`Encendí ${n} nodos de la red æ en ORIGIN · æ://🛩️ · v| ×${a} · recibo ${h} · Muchos agentes. Un principal. #opensourceware`},
- en:{play:"Take off",gates:"nodes",streak:"streak",again:"Fly again",share:"Copy to share",
+ en:{play:"Take off",gates:"nodes",streak:"streak",again:"Fly again",share:"Copy to share",copyUri:"📟 Copy URI",pgNote:"The agent closes the loop; HUMAN://ROOT keeps the last word.",pgEmpty:"No receipts yet. Fly through a gate.",
   how:"Tap, drag or use the arrow keys. Fly through each gate to light a node; each one writes a receipt. At the 🔐 gate hold v| (or Space): agents fly with you, authority stays yours. Run out of light and night falls.",
   credit:"Inspired by",perfect:"perfect",lost:"streak lost",paused:"paused",nightfall:"NIGHTFALL",
   lit:"nodes lit",visited:"GATES CROSSED · WITH RECEIPT",dark:"NOT LIT YET",chainL:(n,a)=>`${n} receipts · v| ×${a} (æ2 gates you authorized) · chain head:`,copied:"✓ copied",noRec:"no receipts yet",best:"best streak",map:"Your network, lit:",motto:"Make something agents want. · point your agents at me 🪡",
@@ -222,7 +232,7 @@ function witness(n,glyph,auth){const p={n:receipts.length+1,phase:glyph,node:n.n
  chain=chain.then(async()=>{p.prev=head;p.hash=await sha(head+"|"+JSON.stringify(p));head=p.hash;receipts.push(p);busShow(p)})}
 function busShow(p){const li=document.createElement("li");if(p.tier==="æ2")li.className="a";
  li.textContent=`📟 #${String(p.n).padStart(2,"0")} ${p.phase} ${p.node} · ${p.hash.slice(0,8)}${p.tier==="æ2"?" v|":""}`;
- const L=$("busL");L.prepend(li);while(L.children.length>4)L.lastChild.remove()}
+ tone(p.tier==="æ2"?1975:1568,.05,"square",.025);const L=$("busL");L.prepend(li);while(L.children.length>4)L.lastChild.remove()}
 function renderPhases(){$("phases").innerHTML=PH.map((x,i)=>`<i class="${i===ph?"on":i<ph?"done":""}">${x}</i>`).join("")+`<span id="phName">${PH[ph]} ${T[lang].ph[ph]}${lap?" · ↺"+lap:""}</span>`}
 window.ORIGIN={get receipts(){return receipts.slice()},get head(){return head},doctrine:"Many agents. One principal."};
 let agentsBack=0,lastRefuse=-9;
@@ -439,8 +449,13 @@ function showOver(){
  drk.forEach(n=>dl.appendChild(mk(n,false)));D.appendChild(dl);
  const na=receipts.filter(r=>r.tier==="æ2").length,C=$("chain");C.textContent="";
  if(receipts.length){C.append(T[lang].chainL(receipts.length,na)+" ");const b=document.createElement("b");b.textContent=head;C.appendChild(b)}else C.textContent=T[lang].noRec;
+ // 📟 beeper: the return address of this flight
+ {const last=receipts[receipts.length-1],id=String(receipts.length).padStart(3,"0");
+  $("pgUri").textContent=`📟:///receipts/${id}`;$("pgHash").textContent=`SHA·${(head||"--------").slice(0,8)}`;
+  $("pgBody").textContent=last?`MCP → YÆL · ${T[lang].nightfall}\n${receipts.length} ${T[lang].receipts} · æ2 v| ×${na}\n${last.phase} ${last.node} · ${last.tier}\n${T[lang].pgNote}`:T[lang].pgEmpty;}
 }
 $("bPlay").onclick=start;$("bAgain").onclick=start;
+$("bUri").onclick=async()=>{const u=`${$("pgUri").textContent} · sha256:${head||""}`;const ok=await copyText(u);const b=$("bUri");b.textContent=ok?T[lang].copied:u.slice(0,24)+"…";setTimeout(()=>b.textContent=T[lang].copyUri,2200)};
 const LIVE="https://myaelmendez.github.io/origin/flight/";
 async function copyText(txt){try{await navigator.clipboard.writeText(txt);return true}catch(_){
  const ta=document.createElement("textarea");ta.value=txt;ta.setAttribute("readonly","");ta.style.cssText="position:fixed;left:-9999px;top:0";document.body.appendChild(ta);ta.select();
@@ -449,6 +464,78 @@ $("bShare").onclick=async()=>{ // copy only: Hark never posts for you
  const na=receipts.filter(r=>r.tier==="æ2").length,txt=T[lang].shareText(score,na,(head||"").slice(0,12))+" "+LIVE;
  const ok=await copyText(txt);const b=$("bShare");b.textContent=ok?T[lang].copied:txt.slice(0,40)+"…";setTimeout(()=>b.textContent=T[lang].share,2200)};
 applyLang();requestAnimationFrame(frame);
+</script>
+<!-- ---------- intro: HUMAN://ROOT → YOU ARE THE SOURCE → takeoff (7 s, skippable, once per session) ---------- -->
+<canvas id="intro" aria-hidden="true" style="position:fixed;inset:0;width:100%;height:100%;z-index:9;background:#05060a"></canvas>
+<button id="bSkip" style="position:fixed;z-index:10;right:max(12px,env(safe-area-inset-right));bottom:max(24px,calc(env(safe-area-inset-bottom) + 14px))">›</button>
+<script>
+"use strict";
+(function(){
+ const ic=document.getElementById("intro"),sk=document.getElementById("bSkip"),x=ic.getContext("2d");
+ const RMi=matchMedia("(prefers-reduced-motion: reduce)").matches;
+ const force=/[?&]intro=1/.test(location.search);
+ const L=()=>(typeof lang!=="undefined"?lang:"es");
+ const TX={es:{skip:"saltar ›",src:"ERES LA FUENTE.",key:"El código es abierto. La llave sigue siendo tuya.",tag:"#opensourceware · Muchos agentes. Un principal."},
+           en:{skip:"skip ›",src:"YOU ARE THE SOURCE.",key:"The code is open. The key is still yours.",tag:"#opensourceware · Many agents. One principal."}};
+ function done(){if(ic.hidden)return;ic.style.transition="opacity .45s";ic.style.opacity=0;sk.style.display="none";
+  setTimeout(()=>{ic.hidden=true},460);try{sessionStorage.setItem("origin.intro","1")}catch(_){}}
+ if((!force&&(RMi||sessionStorage.getItem("origin.intro")))){ic.hidden=true;sk.style.display="none";return}
+ sk.textContent=TX[L()].skip;sk.onclick=e=>{e.stopPropagation();done()};
+ ic.addEventListener("pointerdown",done);addEventListener("keydown",e=>{if(!ic.hidden&&(e.code==="Escape"||e.code==="Space"||e.code==="Enter")){e.stopImmediatePropagation();e.preventDefault();done()}},true);
+ let W,H,D,S;function rs(){D=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;ic.width=W*D;ic.height=H*D;x.setTransform(D,0,0,D,0,0);S=Math.min(W,H*.5625)}
+ addEventListener("resize",rs);rs();
+ const INK="#f3eedf",CY="#00f3ff",GO="#F2C94C",BL="#4C9BE8",GR="#3DDC84",DUR=7;
+ const cl=v=>Math.max(0,Math.min(1,v)),ez=v=>{v=cl(v);return v*v*(3-2*v)},win=(t,a,b,f=.35)=>cl((t-a)/f)*cl((b-t)/f);
+ function grid(t,a){x.save();x.globalAlpha=a;x.strokeStyle=CY;x.lineWidth=1;const hz=H*.6,cx=W/2;
+  for(let i=-12;i<=12;i++){x.globalAlpha=a*.35;x.beginPath();x.moveTo(cx+i*S*.02,hz);x.lineTo(cx+i*S*.35,H);x.stroke()}
+  for(let k=0;k<14;k++){const z=((k+t*1.6)%14)/14,y=hz+(H-hz)*z*z;x.globalAlpha=a*.5*z;x.beginPath();x.moveTo(0,y);x.lineTo(W,y);x.stroke()}x.restore()}
+ function cube(t,a,shrink){const cx=W/2,cy=H*.4,r=S*.2*(1-shrink),ry=t*.9,rx=.45+Math.sin(t*.6)*.2,P=[];
+  for(const s of[1,.52])for(const i of[-1,1])for(const j of[-1,1])for(const k of[-1,1]){let X=i*r*s,Y=j*r*s,Z=k*r*s;
+   let X2=X*Math.cos(ry)+Z*Math.sin(ry),Z2=-X*Math.sin(ry)+Z*Math.cos(ry);let Y2=Y*Math.cos(rx)-Z2*Math.sin(rx),Z3=Y*Math.sin(rx)+Z2*Math.cos(rx);
+   const p=1+Z3/(S*1.4);P.push([cx+X2/p,cy+Y2/p])}
+  x.save();x.globalAlpha=a;x.strokeStyle=CY;x.shadowColor=CY;x.shadowBlur=10;x.lineWidth=1.4;
+  for(const o of[0,8])for(let i=0;i<8;i++)for(let j=i+1;j<8;j++){const d=i^j;if(d===1||d===2||d===4){x.beginPath();x.moveTo(...P[o+i]);x.lineTo(...P[o+j]);x.stroke()}}
+  x.globalAlpha=a*.4;for(let i=0;i<8;i++){x.beginPath();x.moveTo(...P[i]);x.lineTo(...P[8+i]);x.stroke()}
+  [GO,BL,GR].forEach((c,n)=>{const ang=t*1.6+n*2.094,nx=cx+Math.cos(ang)*r*1.5,ny=cy+Math.sin(ang*1.5)*r*.5;
+   x.globalAlpha=a*.6;x.strokeStyle=c;x.shadowColor=c;x.beginPath();x.moveTo(cx,cy);x.lineTo(nx,ny);x.stroke();
+   x.globalAlpha=a;x.fillStyle=c;const q=S*.022;x.fillRect(nx-q/2,ny-q/2,q,q)});x.restore()}
+ function orb(t,a){const cx=W/2,cy=H*.4,r=S*.15*(.8+.2*ez(a));x.save();x.globalAlpha=a;
+  const gr=x.createRadialGradient(cx,cy,r*.1,cx,cy,r*1.25);gr.addColorStop(0,"#fff1b0");gr.addColorStop(.6,GO);gr.addColorStop(1,"rgba(242,201,76,0)");
+  x.fillStyle=gr;x.beginPath();x.arc(cx,cy,r*1.25,0,7);x.fill();x.strokeStyle="#fff1b0";x.lineWidth=2;x.beginPath();x.arc(cx,cy,r,0,7);x.stroke();
+  x.fillStyle="#05060a";x.font=`700 ${r*.8}px ui-monospace,Menlo,monospace`;x.textAlign="center";x.textBaseline="middle";
+  x.fillText(Math.floor(t*2.5)%2?">_":">",cx,cy+r*.04);
+  // roots
+  x.strokeStyle=GR;x.shadowColor=GR;x.shadowBlur=8;x.lineWidth=1.2;for(let i=0;i<9;i++){const an=(i/8-.5)*1.7;let px=cx,py=cy+r;x.beginPath();x.moveTo(px,py);
+   for(let s=1;s<=3;s++){px+=Math.sin(an)*S*.04*s;py+=S*.045;x.lineTo(px,py)}x.globalAlpha=a*cl((t-3)/.8);x.stroke()}x.restore()}
+ function jet(p,a){const cx=W/2,cy=H*(.78-.4*ez(p)),k=S*.42*(1-.82*ez(p));x.save();x.globalAlpha=a;x.translate(cx,cy);x.rotate(Math.sin(p*5)*.06*(1-p));
+  x.strokeStyle=INK;x.lineWidth=Math.max(1.2,k*.035);x.lineJoin=x.lineCap="round";x.shadowColor=CY;x.shadowBlur=12;
+  x.beginPath();x.moveTo(-1.55*k,.18*k);x.lineTo(-.28*k,-.02*k);x.lineTo(.28*k,-.02*k);x.lineTo(1.55*k,.18*k);x.lineTo(1.5*k,.26*k);x.lineTo(.3*k,.16*k);x.lineTo(-.3*k,.16*k);x.lineTo(-1.5*k,.26*k);x.closePath();x.stroke();
+  x.beginPath();x.ellipse(0,0,.3*k,.27*k,0,0,7);x.stroke();
+  for(const sx of[-1,1]){x.beginPath();x.ellipse(sx*.62*k,-.12*k,.15*k,.12*k,0,0,7);x.stroke();x.save();x.shadowColor=GO;x.shadowBlur=20;x.fillStyle=GO;x.beginPath();x.arc(sx*.62*k,-.12*k,.07*k,0,7);x.fill();x.restore()}
+  x.beginPath();x.moveTo(0,-.27*k);x.lineTo(0,-.78*k);x.moveTo(-.42*k,-.8*k);x.lineTo(.42*k,-.8*k);x.stroke();
+  x.shadowBlur=0;x.strokeStyle=CY;x.lineWidth=Math.max(1,k*.025);x.beginPath();x.moveTo(-.07*k,-.6*k);x.lineTo(-.02*k,-.48*k);x.lineTo(.03*k,-.6*k);x.moveTo(.08*k,-.62*k);x.lineTo(.08*k,-.46*k);x.stroke();x.restore()}
+ function txt(s,y,size,c,a,w=600,font="ui-monospace,Menlo,monospace",n){if(a<=0)return;x.save();x.globalAlpha=a;x.font=`${w} ${size}px ${font}`;x.textAlign="center";x.textBaseline="middle";
+  x.fillStyle=c;x.shadowColor="#000";x.shadowBlur=8;x.fillText(n==null?s:s.slice(0,n),W/2,y);x.restore()}
+ function root(t,a){if(a<=0)return;const sz=S*.085,y=H*.66;x.save();x.globalAlpha=a;x.font=`700 ${sz}px ui-monospace,Menlo,monospace`;x.textBaseline="middle";
+  const parts=[["HUMAN",GO],["://",INK],["ROOT",CY]],full="HUMAN://ROOT",n=Math.floor(cl((t-.5)/1)*full.length);
+  let tw=x.measureText(full).width,px=W/2-tw/2,used=0;for(const[s,c] of parts){const k=Math.max(0,Math.min(s.length,n-used));used+=s.length;if(!k)continue;
+   x.fillStyle=c;x.shadowColor=c;x.shadowBlur=14;const ss=s.slice(0,k);x.fillText(ss,px,y);px+=x.measureText(s).width}x.restore()}
+ let t0=null;function fr(now){if(ic.hidden)return;if(t0==null)t0=now;const t=(now-t0)/1000;const l=TX[L()];
+  x.globalAlpha=1;x.fillStyle="#05060a";x.fillRect(0,0,W,H);
+  grid(t,cl(t/.6)*(1-.6*cl((t-5)/1)));
+  // beat 1: HUMAN://ROOT
+  const b1=win(t,.2,2.9,.4);cube(t,b1*(1-cl((t-2.4)/.5)),ez((t-2.4)/.5));root(t,b1);txt("#opensourceware",H*.72,S*.04,GR,b1*cl((t-1.4)/.4));
+  // beat 2: YOU ARE THE SOURCE
+  const b2=win(t,2.6,5.1,.4);orb(t,b2);
+  txt(l.src,H*.66,S*.064,INK,b2,800,"system-ui,Inter,sans-serif",Math.floor(cl((t-2.8)/.7)*l.src.length));
+  txt(l.key,H*.71,S*.032,GO,b2*cl((t-3.5)/.4),500,"system-ui,Inter,sans-serif");
+  // beat 3: takeoff into ORIGIN
+  const b3=cl((t-4.7)/.3);if(b3>0){jet(cl((t-4.7)/2),b3*(1-cl((t-6.6)/.4)));
+   const sq=S*.03,qy=H*.2;[GO,BL,GR].forEach((c,i)=>{x.globalAlpha=b3*cl((t-5.3)/.3);x.fillStyle=c;x.fillRect(W/2+(i-1.5)*sq*1.25+sq*.125,qy,sq,sq)});
+   txt("ORIGIN",H*.27,S*.11,INK,cl((t-5.5)/.4),200,"ui-monospace,Menlo,monospace");txt(l.tag,H*.32,S*.026,CY,cl((t-5.8)/.4),500)}
+  if(t>=DUR){done();return}requestAnimationFrame(fr)}
+ requestAnimationFrame(fr);
+})();
 </script>
 </body>
 </html>
