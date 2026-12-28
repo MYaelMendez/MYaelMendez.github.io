@@ -35,3 +35,13 @@ for(let i=0;i<oldUrls.length;i++){
 assert.equal((moved.match(/fetch\('\/estate.json'/g)||[]).length,2);
 assert.ok(!html.includes("fetch("));assert.ok(!html.includes("<iframe"));assert.ok(!html.includes("http://"));
 console.log("PASS · 3 languages, persistence, invalid locale, 2 legacy redirects, 3 landing anchors, "+oldUrls.length+" archived href/src equivalence, estate fetch, no automatic external network.");
+const css=readFileSync(new URL("../assets/brand/ae-global-cosmos.css",import.meta.url),"utf8");
+assert.ok(html.includes('href="/assets/brand/ae-global-cosmos.css"'));
+assert.ok(html.includes('class="cosmos" aria-hidden="true"'));
+const artwork=Buffer.from(css.match(/data:image\/webp;base64,([A-Za-z0-9+/=]+)/)[1],"base64");
+assert.equal(artwork.subarray(0,4).toString(),"RIFF");
+assert.equal(artwork.subarray(8,12).toString(),"WEBP");
+assert.ok(artwork.length<180000);
+assert.ok(css.includes("@media(prefers-reduced-motion:reduce)"));
+assert.ok(css.includes("pointer-events:none"));
+console.log("PASS · local 114 KB WebP backdrop, decorative layer, reduced motion.");
