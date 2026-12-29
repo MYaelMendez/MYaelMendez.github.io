@@ -95,6 +95,8 @@ body.over #sOver{padding-top:calc(max(24px,env(safe-area-inset-top)) + 56px)}
 .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 a{color:inherit}
 #phases{left:0;right:0;top:max(16px,env(safe-area-inset-top));text-align:center;font-size:15px;letter-spacing:0}
+#route{left:0;right:0;top:calc(max(16px,env(safe-area-inset-top)) + 54px);text-align:center;font:600 11px ui-monospace,Menlo,monospace;letter-spacing:.08em;color:#ffb070;opacity:0;transition:opacity .6s}
+#route.on{opacity:.9}
 #phases i{font-style:normal;display:inline-block;width:22px;opacity:.28;transition:opacity .2s,transform .2s}
 #phases i.on{opacity:1;transform:scale(1.35)}#phases i.done{opacity:.6}
 #phName{display:block;font-size:10px;letter-spacing:.2em;margin-top:6px;color:var(--gold)}
@@ -126,6 +128,7 @@ a{color:inherit}
 <div id="bar"><i id="light"></i></div>
 <div class="hud" id="toast"></div>
 <div class="hud" id="phases" aria-label="æ:// lifecycle"></div>
+<div class="hud" id="route" aria-live="polite"></div>
 <div id="bus" aria-live="polite"><div class="bh">EVIDENCE BUS · SHA-256</div><ol id="busL"></ol></div>
 <button id="bHold" hidden aria-label="hold to authorize"><b>v|</b><span id="holdT">mantén</span></button>
 <div id="btns"><button id="bLang" aria-label="language">EN</button><button id="bSnd" aria-label="sound">♪</button></div>
@@ -180,14 +183,14 @@ const NODES=[
 const T={
  es:{play:"Despegar",gates:"nodos",streak:"racha",again:"Volar otra vez",share:"Copiar para compartir",copyUri:"📟 Copiar URI",pgNote:"El agente cierra el ciclo; HUMAN://ROOT tiene la última palabra.",pgEmpty:"Sin recibos todavía. Cruza un portal.",
   how:"Toca, arrastra o usa las flechas. Cruza cada portal para encender un nodo; cada uno deja un recibo. En el portal 🔐 mantén v| (o Espacio): los agentes vuelan contigo, la autoridad es tuya. Sin luz, cae la noche.",
-  credit:"Inspirado en",perfect:"perfecto",lost:"racha perdida",paused:"pausa",nightfall:"CAE LA NOCHE",
+  credit:"Inspirado en",perfect:"perfecto",lost:"racha perdida",paused:"pausa",nightfall:"CAE LA NOCHE",stage2:"ETAPA 2 · RÍO GRANDE → GOLFO",gulf:"🌊 Golfo de México · lo lograste",reached:"llegaste a",
   lit:"nodos encendidos",visited:"PORTALES CRUZADOS · CON RECIBO",dark:"AÚN SIN ENCENDER",chainL:(n,a)=>`${n} recibos · v| ×${a} (portales æ2 autorizados por ti) · cabeza de la cadena:`,copied:"✓ copiado",noRec:"sin recibos todavía",best:"mejor racha",map:"Tu red encendida:",motto:"Make something agents want. · point your agents at me 🪡",
   hold:"mantén",authNear:"🔐 portal æ2 · mantén para autorizar",authOk:"v| autorizado · Muchos agentes. Un principal.",authNo:"🗳️ escalado · sin tu firma no pasa",lap:n=>`📖 archivado · ↺ vuelta ${n}`,receipts:"recibos",head:"cabeza de la cadena",
   ph:["llegar","instanciar","mudar","persistir","juzgar","autorizar","testificar","archivar"],
   shareText:(n,a,h)=>`Encendí ${n} nodos de la red æ en ORIGIN · æ://🛩️ · v| ×${a} · recibo ${h} · Muchos agentes. Un principal. #opensourceware`},
  en:{play:"Take off",gates:"nodes",streak:"streak",again:"Fly again",share:"Copy to share",copyUri:"📟 Copy URI",pgNote:"The agent closes the loop; HUMAN://ROOT keeps the last word.",pgEmpty:"No receipts yet. Fly through a gate.",
   how:"Tap, drag or use the arrow keys. Fly through each gate to light a node; each one writes a receipt. At the 🔐 gate hold v| (or Space): agents fly with you, authority stays yours. Run out of light and night falls.",
-  credit:"Inspired by",perfect:"perfect",lost:"streak lost",paused:"paused",nightfall:"NIGHTFALL",
+  credit:"Inspired by",perfect:"perfect",lost:"streak lost",paused:"paused",nightfall:"NIGHTFALL",stage2:"STAGE 2 · RIO GRANDE → GULF",gulf:"🌊 Gulf of Mexico · you made it",reached:"reached",
   lit:"nodes lit",visited:"GATES CROSSED · WITH RECEIPT",dark:"NOT LIT YET",chainL:(n,a)=>`${n} receipts · v| ×${a} (æ2 gates you authorized) · chain head:`,copied:"✓ copied",noRec:"no receipts yet",best:"best streak",map:"Your network, lit:",motto:"Make something agents want. · point your agents at me 🪡",
   hold:"hold",authNear:"🔐 æ2 gate · hold to authorize",authOk:"v| authorized · Many agents. One principal.",authNo:"🗳️ escalated · no signature, no pass",lap:n=>`📖 archived · ↺ lap ${n}`,receipts:"receipts",head:"chain head",
   ph:["arrive","instantiate","molt","persist","judge","authorize","witness","archive"],
@@ -222,6 +225,51 @@ addEventListener("resize",resize);resize();
 
 /* world: x in [-BX,BX], y in [-BY,BY], z = depth ahead of camera */
 const BX=4,BY=2.4,ZP=3,ZFAR=70;
+/* ---------- stage 2 · terrestrial flight: follow the Río Grande from Laredo to the Gulf ----------
+   Flying east, Texas is the left bank and Mexico the right. Town positions are approximate river order. */
+const RIO_LEN=2200,TOWNS=[[0,"Laredo","Nuevo Laredo"],[.14,"San Ygnacio","Guerrero"],[.24,"Zapata","Presa Falcón"],[.36,"Roma","Miguel Alemán"],[.44,"Río Grande City","Camargo"],[.6,"Mission","Díaz Ordaz"],[.67,"Hidalgo · McAllen","Reynosa"],[.73,"Donna","Río Bravo"],[.77,"Progreso","Nuevo Progreso"],[.9,"Brownsville","Matamoros"],[.98,"Boca Chica","Playa Bagdad"]];
+let stage=1,sA=0,dist=0,townI=0,gulfDone=false;const STAGE_Q=new URLSearchParams(location.search).get("stage")==="2";
+function rx(D){return 2.6*Math.sin(D*.012)+1.2*Math.sin(D*.031+1.3)}
+function rw(D){return 2.4+.5*Math.sin(D*.02)+Math.max(0,D-(RIO_LEN-120))*.45}
+function hsh(n){const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x)}
+function routeHud(){const e=$("route");if(!e)return;if(stage!==2){e.classList.remove("on");return}
+ const f=Math.max(0,Math.min(1,dist/RIO_LEN)),n=14,k=Math.round(f*n);e.textContent="LAREDO ·"+"─".repeat(k)+"🛩️"+"─".repeat(n-k)+"· "+(lang==="es"?"GOLFO":"GULF");e.classList.add("on")}
+function enterStage2(silent){stage=2;townI=0;gulfDone=false;dist=0;if(!silent){toast(T[lang].stage2,"#ffb070");tone(392,.25);tone(587,.35,"sine",.05)}routeHud()}
+function stageStep(dt){if(stage!==2){sA=Math.max(0,sA-dt);return}sA=RM?1:Math.min(1,sA+dt/2.5);dist+=dt*speed;
+ while(townI<TOWNS.length&&TOWNS[townI][0]*RIO_LEN<=dist+ZP){const tw=TOWNS[townI++];toast(`📍 ${tw[1]}, TX · ${tw[2]}, MX`,"#ffb070");tone(740,.15,"triangle",.05)}
+ if(!gulfDone&&dist>=RIO_LEN){gulfDone=true;light=Math.min(1,light+.35);toast(T[lang].gulf,"#7fe0ff");tone(523,.2);tone(659,.3,"sine",.05);tone(784,.4,"sine",.04)}
+ routeHud()}
+function drawRio(fy){if(sA<=0)return;g.save();g.globalAlpha=sA;
+ const hz=proj(0,fy,ZFAR)[1];
+ // dusk sky band + sun on the horizon (east, ahead)
+ const dk=g.createLinearGradient(0,0,0,hz);dk.addColorStop(0,"rgba(30,18,54,.85)");dk.addColorStop(.7,"rgba(120,46,70,.55)");dk.addColorStop(1,"rgba(255,138,61,.75)");g.fillStyle=dk;g.fillRect(0,0,W,hz);
+ const[sx]=proj(rx(dist+ZFAR)*.4,fy,ZFAR);const sr=Math.min(W,H)*.09;g.save();glow("#ff8a3d",40);g.fillStyle="#ffb070";g.beginPath();g.arc(sx,hz,sr,Math.PI,0);g.fill();g.restore();
+ // ground
+ const gg=g.createLinearGradient(0,hz,0,H);gg.addColorStop(0,"#2a1f1a");gg.addColorStop(1,"#0d0c08");g.fillStyle=gg;g.fillRect(0,hz,W,H-hz);
+ // river ribbon
+ const L=[],R=[];for(let z=ZFAR;z>=1.3;z-=1.4){const D=dist+z,c=rx(D),w=rw(D);L.push(proj(c-w,fy,z));R.push(proj(c+w,fy,z))}
+ const wg=g.createLinearGradient(0,hz,0,H);wg.addColorStop(0,"#ffb070");wg.addColorStop(.25,"#7a3e6a");wg.addColorStop(1,"#0b2836");
+ g.beginPath();L.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));for(let i=R.length-1;i>=0;i--)g.lineTo(R[i][0],R[i][1]);g.closePath();g.fillStyle=wg;g.fill();
+ g.strokeStyle="rgba(243,238,223,.7)";g.lineWidth=1.4;for(const B of[L,R]){g.beginPath();B.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke()}
+ // shimmer on the water
+ if(!lowFx){g.strokeStyle="rgba(255,200,140,.35)";g.lineWidth=1;g.beginPath();for(let z=3;z<ZFAR;z+=3.1){const D=dist+z,ph=Math.floor(D/3.1);const c=rx(D)+(hsh(ph)-.5)*rw(D),[a,b,sc]=proj(c,fy,z);const l=sc*.25;g.moveTo(a-l,b);g.lineTo(a+l,b)}g.stroke()}
+ // banks: mesquite and Valley palms, one cream line each
+ const S0=Math.floor(dist/8);g.strokeStyle="rgba(243,238,223,.55)";g.lineCap="round";
+ for(let i=S0+ZFAR/8|0;i>=S0;i--){const D=i*8,z=D-dist;if(z<1.4||z>ZFAR)continue;
+  for(const sd of[-1,1]){const hv=hsh(i*2+(sd>0?1:0));if(D>RIO_LEN-60&&sd>0)continue;const x=rx(D)+sd*(rw(D)+1.2+hv*5);const[bx,by,sc]=proj(x,fy,z),[,ty]=proj(x,fy+(hv>.62?2.4:1.3),z);const h=by-ty;if(h<2)continue;
+   g.lineWidth=Math.max(.8,sc*.02);g.beginPath();
+   if(hv>.62){g.moveTo(bx,by);g.quadraticCurveTo(bx+h*.12,by-h*.5,bx,ty);for(const a of[-2.4,-1.8,-1.2,-.6,0])g.moveTo(bx,ty),g.quadraticCurveTo(bx+Math.cos(a-1)*h*.25,ty-h*.12,bx+Math.cos(a)*h*.32*(a<-1.5?-1:1),ty+h*.16)}
+   else{g.moveTo(bx,by);g.lineTo(bx,by-h*.45);g.moveTo(bx,by-h*.45);g.lineTo(bx-h*.35,ty+h*.2);g.moveTo(bx,by-h*.45);g.lineTo(bx+h*.3,ty+h*.15);g.moveTo(bx-h*.55,ty+h*.25);g.quadraticCurveTo(bx,ty-h*.25,bx+h*.55,ty+h*.25)}
+   g.stroke()}}
+ // town signs on both banks
+ g.textAlign="center";for(const tw of TOWNS){const D=tw[0]*RIO_LEN,z=D-dist;if(z<1.6||z>ZFAR*.8)continue;
+  for(const sd of[-1,1]){const x=rx(D)+sd*(rw(D)+2.2),[bx,by,sc]=proj(x,fy,z),[,ty]=proj(x,fy+1.6,z);const fs=Math.max(7,Math.min(20,sc*.11));if(sc<14)continue;
+   g.strokeStyle="#f3eedf";g.lineWidth=Math.max(1,sc*.015);g.beginPath();g.moveTo(bx,by);g.lineTo(bx,ty);g.stroke();
+   const lab=sd<0?tw[1]+" · TX":tw[2]+" · MX";g.font=`700 ${fs}px ui-monospace,Menlo,monospace`;const tw2=g.measureText(lab).width+fs;
+   g.fillStyle="rgba(13,12,8,.85)";g.fillRect(bx-tw2/2,ty-fs*1.6,tw2,fs*1.5);g.strokeStyle=sd<0?"#F2C94C":"#3DDC84";g.strokeRect(bx-tw2/2,ty-fs*1.6,tw2,fs*1.5);
+   g.fillStyle="#f3eedf";g.fillText(lab,bx,ty-fs*.55)}}
+ g.restore()}
+
 const P={x:0,y:0,vx:0,vy:0,tx:0,ty:0,bank:0};
 let cam={x:0,y:0};
 function proj(x,y,z){const s=F/z;return[W/2+(x-cam.x)*s,H*.52-(y-cam.y)*s,s]}
@@ -252,6 +300,7 @@ function reset(){
  gates=[];bursts=[];light=1;score=0;streak=0;best=0;speed=14;t=0;seq=0;lit={};
  NODES.forEach(n=>lit[n.id]=0);
  ph=0;lap=0;hold=0;genesis();renderPhases();
+ stage=1;sA=0;dist=0;townI=0;gulfDone=false;if(STAGE_Q){enterStage2(true);sA=1}routeHud();
  P.x=P.y=P.vx=P.vy=P.tx=P.ty=0;
  for(let z=22;z<ZFAR;z+=13)spawn(z);
 }
@@ -259,7 +308,9 @@ function spawn(z){
  const n=NODES[seq%NODES.length];seq++;
  const lvl=Math.min(1,score/60);
  const r=1.35-lvl*.55;
- gates.push({z,x:(Math.random()*2-1)*(BX-r)*(.45+lvl*.55),y:(Math.random()*2-1)*(BY-r)*(.4+lvl*.6),r,n,done:false,hit:false,a:1});
+ let gx=(Math.random()*2-1)*(BX-r)*(.45+lvl*.55),gy=(Math.random()*2-1)*(BY-r)*(.4+lvl*.6);
+ if(stage===2){gx=Math.max(-(BX-r),Math.min(BX-r,rx(dist+z)+(Math.random()*2-1)*1.3));gy=-.6+(Math.random()*2-1)*(BY-r)*.55}
+ gates.push({z,x:gx,y:gy,r,n,done:false,hit:false,a:1});
 }
 function toast(s,c="#f3eedf"){const e=$("toast");e.textContent=s;e.style.color=c;e.style.opacity=1;toastT=.9}
 
@@ -321,7 +372,7 @@ function update(dt){
  cam.x+=(P.x*.45-cam.x)*Math.min(1,dt*4);cam.y+=(P.y*.35-cam.y)*Math.min(1,dt*4);
  // stars
  for(const s of stars){s.z-=dt*speed*1.6;if(s.z<1){s.z+=ZFAR;s.x=(Math.random()*2-1)*30;s.y=(Math.random()*2-1)*18}}
- cloudStep(dt,speed);
+ cloudStep(dt,speed);stageStep(dt);
  // light drains: nightfall
  light-=dt*(.045+Math.min(.05,score*.0009));
  // gates
@@ -334,7 +385,7 @@ function update(dt){
    }else if(d<gt.r){
     gt.hit=true;const adv=ph!==AUTH||gt.auth;witness(gt.n,adv?PH[ph]:"·",!!gt.auth);
     if(gt.auth){light=Math.min(1,light+.3);toast(T[lang].authOk,"#00f3ff");tone(523,.2);tone(784,.3,"sine",.05);tone(1046,.4,"sine",.03);hold=0}
-    if(adv&&++ph>=PH.length){ph=0;lap++;light=Math.min(1,light+.1);setTimeout(()=>{if(state==="play")toast(T[lang].lap(lap),"#f2d16b")},700)}
+    if(adv&&++ph>=PH.length){ph=0;lap++;light=Math.min(1,light+.1);if(stage===1&&lap===1)setTimeout(()=>{if(state==="play"&&stage===1)enterStage2()},1700);setTimeout(()=>{if(state==="play")toast(T[lang].lap(lap),"#f2d16b")},700)}
     renderPhases();score++;streak++;best=Math.max(best,streak);lit[gt.n.id]++;
     const perfect=d<gt.r*.35;light=Math.min(1,light+(perfect?.24:.16));
     if(!gt.auth)toast(perfect?`${T[lang].perfect} · ${gt.n.name}`:gt.n.name,gt.n.c);
@@ -375,7 +426,8 @@ function draw(){
  sky.addColorStop(1,"#05060a");g.fillStyle=sky;g.fillRect(0,0,W,H);
  // stars
  for(const s of stars){const[x,y,sc]=proj(s.x,s.y,s.z);if(x<0||x>W||y<0||y>H)continue;
-  const a=Math.min(1,(ZFAR-s.z)/20)*(.35+.65*lv);g.fillStyle=`rgba(243,238,223,${a})`;const r=Math.max(.5,sc*.02);g.fillRect(x,y,r,r)}
+  const a=Math.min(1,(ZFAR-s.z)/20)*(.35+.65*lv)*(1-.6*sA);g.fillStyle=`rgba(243,238,223,${a})`;const r=Math.max(.5,sc*.02);g.fillRect(x,y,r,r)}
+ drawRio(-BY-1.4);
  // industrial line floor grid
  g.strokeStyle=`rgba(242,209,107,${.05+.1*lv})`;g.lineWidth=1;g.beginPath();
  const fy=-BY-1.4,zo=(t*speed)%4;
@@ -474,7 +526,7 @@ function gameOver(){state="over";hb.hidden=true;holdBtn=holdKey=mouseDown=false;
 function showOver(){
  document.body.classList.add("over");document.body.classList.remove("play");$("sOver").hidden=false;$("oTitle").textContent=T[lang].nightfall;
  const allTime=Math.max(score,+localStorage.getItem("origin.best")||0);
- $("oStats").textContent=`${score} ${T[lang].lit} · ${T[lang].best} ×${best} · record ${allTime}`;
+ $("oStats").textContent=`${score} ${T[lang].lit} · ${T[lang].best} ×${best} · record ${allTime}`+(stage===2&&townI?` · 📍 ${T[lang].reached} ${gulfDone?(lang==="es"?"el Golfo":"the Gulf"):TOWNS[townI-1][1]}`:"");
  // constellation map
  const m=$("map"),c=m.getContext("2d"),S=m.width,cx=S/2,cy=S/2,R=S*.3;
  c.clearRect(0,0,S,S);
