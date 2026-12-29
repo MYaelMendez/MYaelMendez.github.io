@@ -1,0 +1,32 @@
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+import vm from "node:vm";
+import {webcrypto,createHash} from "node:crypto";
+const html=readFileSync(new URL("./index.html",import.meta.url),"utf8");
+const js=html.match(/<script>([\s\S]+)<\/script>/)[1];
+function boot(remembered,crypto=webcrypto){
+ const nodes={},downloads=[],blobs=new Map(),store=new Map([["ae-global-lang",remembered]]);let urlCounter=0;
+ const attrsFrom=(id)=>{const m=html.match(new RegExp('<[^>]+id="'+id+'"[^>]*>'));return m?Object.fromEntries([...m[0].matchAll(/([\w-]+)="([^"]*)"/g)].map(x=>[x[1],x[2]])):{}};
+ const mk=(attr={})=>({attr,value:attr.value||"",disabled:false,hidden:false,textContent:"",dataset:{lang:attr["data-lang"]},listeners:{},getAttribute(k){return this.attr[k]??null},setAttribute(k,v){this.attr[k]=String(v)},removeAttribute(k){delete this.attr[k]},addEventListener(k,fn){this.listeners[k]=fn},click(){downloads.push({name:this.download,blob:blobs.get(this.href)})},remove(){},focus(){}});
+ const node=id=>nodes[id]??=mk(attrsFrom(id));
+ for(const id of ["heading","testBtn","downloadBtn","receiptBtn"])node(id).disabled=true;node("copyCard").hidden=true;
+ const langs=["en","es-419","pt-BR"].map(k=>mk({"data-lang":k}));
+ const ts=[...html.matchAll(/<([\w-]+)[^>]*data-en="([^"]+)" data-es-419="([^"]+)" data-pt-br="([^"]+)"[^>]*>/g)].map(m=>mk({"data-en":m[2],"data-es-419":m[3],"data-pt-br":m[4]}));
+ const doc={documentElement:{},title:"",getElementById:node,querySelectorAll:s=>s==="[data-lang]"?langs:ts,createElement:()=>mk(),body:{appendChild(){}}};
+ const sandbox={document:doc,localStorage:{getItem:k=>store.get(k),setItem:(k,v)=>store.set(k,v)},crypto,Blob,TextEncoder,URL:{createObjectURL(b){const u="blob:"+ ++urlCounter;blobs.set(u,b);return u},revokeObjectURL(){}},setTimeout(){}};vm.runInNewContext(js,sandbox);
+ return {node,langs,ts,doc,downloads,store};
+}
+const f=boot("pt-BR");assert.equal(f.doc.documentElement.lang,"pt-BR");for(const n of f.ts)assert.equal(n.textContent,n.attr["data-pt-br"]);
+f.langs[0].listeners.click();assert.equal(f.doc.documentElement.lang,"en");assert.equal(f.store.get("ae-global-lang"),"en");
+const n=f.node;const original=n("originalCode").textContent;assert.ok(original.includes("<h1>Hello</h1>"));
+assert.equal(n("heading").disabled,true);n("downloadBtn").listeners.click();assert.equal(f.downloads.length,0);
+n("originalDownload").listeners.click();assert.equal(f.downloads[0].name,"original.html");assert.equal(await f.downloads[0].blob.text(),original);
+n("copyBtn").listeners.click();assert.equal(n("heading").disabled,false);assert.equal(n("copyCard").hidden,false);
+n("heading").value="Adios";n("heading").listeners.input();n("testBtn").listeners.click();assert.equal(n("test2").getAttribute("data-state"),"fail");assert.equal(n("downloadBtn").disabled,true);
+n("heading").value='<img src=x onerror=alert(1)>';n("heading").listeners.input();assert.ok(n("copyCode").textContent.includes("&lt;img"));assert.equal(n("copyPreview").textContent,'<img src=x onerror=alert(1)>');n("testBtn").listeners.click();assert.equal(n("downloadBtn").disabled,true);
+n("heading").value="Hola";n("heading").listeners.input();n("testBtn").listeners.click();for(let i=1;i<=3;i++)assert.equal(n("test"+i).getAttribute("data-state"),"pass");assert.equal(n("downloadBtn").disabled,false);
+n("downloadBtn").listeners.click();const copy=await f.downloads[1].blob.text();assert.equal(copy,original.replace("<h1>Hello</h1>","<h1>Hola</h1>"));assert.equal(n("originalCode").textContent,original);
+await n("receiptBtn").listeners.click();const receipt=JSON.parse(await f.downloads[2].blob.text());assert.equal(receipt.authority_granted,"none");assert.equal(receipt.publication_approved,false);assert.equal(receipt.copy_sha256,createHash("sha256").update(copy).digest("hex"));assert.equal(receipt.original_sha256,createHash("sha256").update(original).digest("hex"));
+n("heading").value="Hello";n("heading").listeners.input();assert.equal(n("downloadBtn").disabled,true);assert.equal(n("receiptBtn").disabled,true);n("downloadBtn").listeners.click();assert.equal(f.downloads.length,3);
+const g=boot("bad",null);assert.equal(g.doc.documentElement.lang,"es-419");g.node("copyBtn").listeners.click();g.node("heading").value="Hola";g.node("heading").listeners.input();g.node("testBtn").listeners.click();await g.node("receiptBtn").listeners.click();let fallback=JSON.parse(await g.downloads[0].blob.text());assert.equal(fallback.copy_sha256,null);assert.equal(fallback.hash_status,"unavailable");
+assert.ok(html.includes("connect-src 'none'"));assert.ok(!js.includes("fetch("));assert.ok(!js.includes("innerHTML"));console.log("PASS · three languages, original download, copy gate, negative tests, only heading changed, safe escaped preview, file download, exact SHA-256, no-authority receipt, edits invalidate, unavailable-hash state.");
