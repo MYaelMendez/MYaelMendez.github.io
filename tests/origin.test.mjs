@@ -28,3 +28,10 @@ test('exact prior root is retained and the new global landing passes its checks'
   assert.equal(createHash('sha256').update(archived).digest('hex'),'706efcafd23b94d6b2d9d3282a80fdc8db3ff130bdd4ff1c235c6e8b7dfcfec6');
   await import('../origin2/check-global.mjs');
 });
+
+test('Vos opens the first-copy lesson and its local practice checks pass',async()=>{
+  const global=await readFile(new URL('../index.html',import.meta.url),'utf8');
+  const you=global.split('<section id="you">')[1].split('</section>')[0];
+  assert.ok(you.includes('href="/mi-primera-copia/"'));
+  await import('../mi-primera-copia/check.mjs');
+});
