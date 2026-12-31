@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>molt.earth · Terrestrial Repositories</title><meta name="description" content="Discover public GitHub and Hugging Face repositories in the MOLT atlas: inspect, study and fork. No authority granted."><meta property="og:title" content="molt.earth · Terrestrial Repositories"><meta property="og:description" content="One public repository atlas, measured from GitHub and Hugging Face. #OpenSourceWare"><link rel="stylesheet" href="/assets/index-CuFcX1uU.css"></head>
+<body><div id="root"><main style="padding:2rem;font-family:system-ui">Loading Terrestrial Repositories…</main></div><script type="application/json" id="molt-data"></script><script type="module">
+try {
+ const response=await fetch("./registry.json",{cache:"no-cache"});
+ if(!response.ok)throw new Error("Registry HTTP "+response.status);
+ const text=await response.text(); const registry=JSON.parse(text);
+ if(registry.schema!=="osw.terrestrial-repositories/1-proposed"||!Array.isArray(registry.rows)) throw new Error("Invalid registry schema");
+ document.getElementById("molt-data").textContent=text;
+ await import("./molt-adapter.js");
+} catch(error) {
+ const node=document.createElement("main"); node.style.padding="2rem";
+ node.textContent="Registry unavailable. No execution occurred. Reload to retry, or inspect the original chassis.";
+ const link=document.createElement("a"); link.href="./original/"; link.textContent=" Original chassis"; node.append(link);
+ document.getElementById("root").replaceChildren(node);
+}
+</script></body></html>
