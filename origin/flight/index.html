@@ -32,7 +32,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#05060a">
-<title>ORÆGN · æ://🛩️ Private Client</title>
+<title>ORÆGN · æ://🛩️🛸 Private Client</title>
 <meta name="description" content="Vuela el jet Private Client desde x0:y0:z0:æ0 y enciende cada nodo de la red æ. Fly the Private Client jet from x0:y0:z0:æ0 and light up every node of the æ network.">
 <link rel="canonical" href="https://myaelmendez.github.io/origin/flight/">
 <meta property="og:type" content="website">
@@ -118,6 +118,10 @@ a{color:inherit}
 #pager .pb{white-space:pre-wrap;word-break:break-word}
 #pager button{font-size:10px;padding:6px 8px;max-width:88px;white-space:normal;line-height:1.3}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.doors{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+#bPlay::before{content:"🛩️ "}#bZac::before{content:"🛸 "}
+#bZac{text-decoration:none;border-color:#E8B53A;color:#E8B53A}
+
 </style>
 </head>
 <body>
@@ -136,8 +140,9 @@ a{color:inherit}
 <section class="scr" id="sTitle">
   <div class="sq" aria-hidden="true"><span style="background:#F2C94C"></span><span style="background:#4C9BE8"></span><span style="background:#3DDC84"></span></div>
   <h1>ORÆGN</h1>
-  <div class="sub">æ://🛩️ PRIVATE CLIENT · x0:y0:z0:æ0</div>
-  <button id="bPlay" data-t="play">Despegar</button>
+  <div class="sub">æ://🛩️🛸 PRIVATE CLIENT · x0:y0:z0:æ0</div>
+  <div class="doors"><button id="bPlay" data-t="play">Despegar</button><a class="btn" id="bZac" href="https://xn--l-3fa.net/zacapa/" data-t="zac">Zacapa</a></div>
+  <p class="small" data-t="doors"></p>
   <p class="small" data-t="how"></p>
   <p class="small"><span data-t="credit"></span> <a href="https://github.com/kevintngo/lowlight" target="_blank" rel="noopener">LOWLIGHT · Kevin Ngo (MIT)</a> · Río: USGS NHD · relieve/relief: AWS Terrain Tiles</p>
 </section>
@@ -183,14 +188,14 @@ const NODES=[
 const T={
  es:{play:"Despegar",gates:"nodos",streak:"racha",again:"Volar otra vez",share:"Copiar para compartir",copyUri:"📟 Copiar URI",pgNote:"El agente cierra el ciclo; HUMAN://ROOT tiene la última palabra.",pgEmpty:"Sin recibos todavía. Cruza un portal.",
   how:"Toca, arrastra o usa las flechas. Cruza cada portal para encender un nodo; cada uno deja un recibo. En el portal 🔐 mantén v| (o Espacio): los agentes vuelan contigo, la autoridad es tuya. Sin luz, cae la noche.",
-  credit:"Inspirado en",perfect:"perfecto",lost:"racha perdida",paused:"pausa",nightfall:"CAE LA NOCHE",stage2:"ETAPA 2 · RÍO GRANDE → GOLFO",gulf:"🌊 Golfo de México · lo lograste",reached:"llegaste a",
+  zac:"Zacapa",doors:"Dos juegos, una puerta: el vuelo por la red æ, o el platillo de Atitlán a Zacapa.",credit:"Inspirado en",perfect:"perfecto",lost:"racha perdida",paused:"pausa",nightfall:"CAE LA NOCHE",stage2:"ETAPA 2 · RÍO GRANDE → GOLFO",gulf:"🌊 Golfo de México · lo lograste",reached:"llegaste a",
   lit:"nodos encendidos",visited:"PORTALES CRUZADOS · CON RECIBO",dark:"AÚN SIN ENCENDER",chainL:(n,a)=>`${n} recibos · v| ×${a} (portales æ2 autorizados por ti) · cabeza de la cadena:`,copied:"✓ copiado",noRec:"sin recibos todavía",best:"mejor racha",map:"Tu red encendida:",motto:"Make something agents want. · point your agents at me 🪡",
   hold:"mantén",authNear:"🔐 portal æ2 · mantén para autorizar",authOk:"v| autorizado · Muchos agentes. Un principal.",authNo:"🗳️ escalado · sin tu firma no pasa",lap:n=>`📖 archivado · ↺ vuelta ${n}`,receipts:"recibos",head:"cabeza de la cadena",
   ph:["llegar","instanciar","mudar","persistir","juzgar","autorizar","testificar","archivar"],
   shareText:(n,a,h)=>`Encendí ${n} nodos de la red æ en ORÆGN · æ://🛩️ · v| ×${a} · recibo ${h} · Muchos agentes. Un principal. #opensourceware`},
  en:{play:"Take off",gates:"nodes",streak:"streak",again:"Fly again",share:"Copy to share",copyUri:"📟 Copy URI",pgNote:"The agent closes the loop; HUMAN://ROOT keeps the last word.",pgEmpty:"No receipts yet. Fly through a gate.",
   how:"Tap, drag or use the arrow keys. Fly through each gate to light a node; each one writes a receipt. At the 🔐 gate hold v| (or Space): agents fly with you, authority stays yours. Run out of light and night falls.",
-  credit:"Inspired by",perfect:"perfect",lost:"streak lost",paused:"paused",nightfall:"NIGHTFALL",stage2:"STAGE 2 · RIO GRANDE → GULF",gulf:"🌊 Gulf of Mexico · you made it",reached:"reached",
+  zac:"Zacapa",doors:"Two games, one door: the flight through the æ network, or the saucer from Atitlán to Zacapa.",credit:"Inspired by",perfect:"perfect",lost:"streak lost",paused:"paused",nightfall:"NIGHTFALL",stage2:"STAGE 2 · RIO GRANDE → GULF",gulf:"🌊 Gulf of Mexico · you made it",reached:"reached",
   lit:"nodes lit",visited:"GATES CROSSED · WITH RECEIPT",dark:"NOT LIT YET",chainL:(n,a)=>`${n} receipts · v| ×${a} (æ2 gates you authorized) · chain head:`,copied:"✓ copied",noRec:"no receipts yet",best:"best streak",map:"Your network, lit:",motto:"Make something agents want. · point your agents at me 🪡",
   hold:"hold",authNear:"🔐 æ2 gate · hold to authorize",authOk:"v| authorized · Many agents. One principal.",authNo:"🗳️ escalated · no signature, no pass",lap:n=>`📖 archived · ↺ lap ${n}`,receipts:"receipts",head:"chain head",
   ph:["arrive","instantiate","molt","persist","judge","authorize","witness","archive"],
@@ -623,6 +628,11 @@ applyLang();requestAnimationFrame(frame);
   for(const sx of[-1,1]){x.beginPath();x.ellipse(sx*.62*k,-.12*k,.15*k,.12*k,0,0,7);x.stroke();x.save();x.shadowColor=GO;x.shadowBlur=20;x.fillStyle=GO;x.beginPath();x.arc(sx*.62*k,-.12*k,.07*k,0,7);x.fill();x.restore()}
   x.beginPath();x.moveTo(0,-.27*k);x.lineTo(0,-.78*k);x.moveTo(-.42*k,-.8*k);x.lineTo(.42*k,-.8*k);x.stroke();
   x.shadowBlur=0;x.strokeStyle=CY;x.lineWidth=Math.max(1,k*.025);x.beginPath();x.moveTo(-.07*k,-.6*k);x.lineTo(-.02*k,-.48*k);x.lineTo(.03*k,-.6*k);x.moveTo(.08*k,-.62*k);x.lineTo(.08*k,-.46*k);x.stroke();x.restore()}
+ function ufo(p,a){if(a<=0)return;const e=ez(p),k=S*.2*(1-.6*e),cx=W*(1.15-.4*e),cy=H*(.52-.07*e)+Math.sin(p*9)*S*.01;x.save();x.globalAlpha=a;
+  x.strokeStyle="#E8B53A";x.shadowColor="#E8B53A";x.shadowBlur=12;x.lineWidth=Math.max(1.2,k*.05);x.lineCap="round";
+  x.beginPath();x.ellipse(cx,cy,k*.8,k*.22,0,0,7);x.stroke();x.beginPath();x.ellipse(cx,cy-k*.1,k*.35,k*.3,0,Math.PI,0);x.stroke();
+  x.shadowBlur=0;x.globalAlpha=a*.15;x.fillStyle="#E8B53A";x.beginPath();x.moveTo(cx-k*.25,cy+k*.2);x.lineTo(cx+k*.25,cy+k*.2);x.lineTo(cx+k*.6,cy+k*1.3);x.lineTo(cx-k*.6,cy+k*1.3);x.fill();
+  x.globalAlpha=a;[-1,0,1].forEach(i=>{x.fillStyle=i?"#E8B53A":CY;x.beginPath();x.arc(cx+i*k*.38,cy+k*.06,k*.06,0,7);x.fill()});x.restore()}
  function txt(s,y,size,c,a,w=600,font="ui-monospace,Menlo,monospace",n){if(a<=0)return;x.save();x.globalAlpha=a;x.font=`${w} ${size}px ${font}`;x.textAlign="center";x.textBaseline="middle";
   x.fillStyle=c;x.shadowColor="#000";x.shadowBlur=8;x.fillText(n==null?s:s.slice(0,n),W/2,y);x.restore()}
  function root(t,a){if(a<=0)return;const sz=S*.085,y=H*.66;x.save();x.globalAlpha=a;x.font=`700 ${sz}px ui-monospace,Menlo,monospace`;x.textBaseline="middle";
@@ -641,7 +651,8 @@ applyLang();requestAnimationFrame(frame);
   // beat 3: takeoff into ORÆGN
   const b3=cl((t-4.7)/.3);if(b3>0){jet(cl((t-4.7)/2),b3*(1-cl((t-6.6)/.4)));
    const sq=S*.03,qy=H*.2;[GO,BL,GR].forEach((c,i)=>{x.globalAlpha=b3*cl((t-5.3)/.3);x.fillStyle=c;x.fillRect(W/2+(i-1.5)*sq*1.25+sq*.125,qy,sq,sq)});
-   txt("ORÆGN",H*.27,S*.11,INK,cl((t-5.5)/.4),200,"ui-monospace,Menlo,monospace");txt(l.tag,H*.32,S*.026,CY,cl((t-5.8)/.4),500)}
+   ufo(cl((t-4.9)/2),b3*(1-cl((t-6.6)/.4)));
+   txt("ORÆGN",H*.27,S*.11,INK,cl((t-5.5)/.4),200,"ui-monospace,Menlo,monospace");txt("🛩️ 🛸",H*.145,S*.05,INK,cl((t-5.9)/.4),400,"system-ui,sans-serif");txt(l.tag,H*.32,S*.026,CY,cl((t-5.8)/.4),500)}
   if(t>=DUR){done();return}requestAnimationFrame(fr)}
  requestAnimationFrame(fr);
 })();
