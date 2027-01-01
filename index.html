@@ -70,6 +70,7 @@ section{scroll-margin-top:18px;border-top:1px solid var(--line);padding:28px 0 1
 <div>æ:/// · <span data-en="Portable intelligence. Non-transferable authority." data-es-419="Inteligencia portátil. Autoridad intransferible." data-pt-br="Inteligência portátil. Autoridade intransferível.">Inteligencia portátil. Autoridad intransferible.</span></div>
 <div class="legal"><a href="/origin/">ORIGIN · æ0</a> · <a href="/origin2/">ORIGIN2 · estate</a> · <a href="/domain-stack.json" data-en="Domain map" data-es-419="Mapa de dominios" data-pt-br="Mapa de domínios">Mapa de dominios</a> · <a href="https://github.com/MYaelMendez/MYaelMendez.github.io">GitHub</a></div>
 <div class="legal">M. Yael Méndez · CLI.LLC · #opensourceware</div>
+<div class="legal" id="via" hidden></div>
 </footer>
 </main>
 <script>
@@ -81,6 +82,19 @@ section{scroll-margin-top:18px;border-top:1px solid var(--line);padding:28px 0 1
  function setLang(key){if(!keys.includes(key))key='es-419';document.documentElement.lang=key;for(const n of document.querySelectorAll('[data-en]')){n.textContent=n.getAttribute('data-'+key.toLowerCase())||n.textContent;}for(const b of document.querySelectorAll('[data-lang]'))b.setAttribute('aria-pressed',String(b.dataset.lang===key));try{localStorage.setItem('ae-global-lang',key)}catch(_){} }
  let remembered;try{remembered=localStorage.getItem('ae-global-lang')}catch(_){}setLang(remembered||'es-419');
  for(const b of document.querySelectorAll('[data-lang]'))b.addEventListener('click',()=>setLang(b.dataset.lang));
+})();
+</script>
+<script>
+/* æ:/// · door tag: forwarded domains land here as /?d=<domain>. No cookies, no tracking: sessionStorage only. */
+(function(){
+ var p=new URLSearchParams(location.search),d=(p.get('d')||'').toLowerCase();
+ if(!/^[a-z0-9.-]{3,63}$/.test(d))return;
+ var U={'xn--6caaa.com':'æææ.com','xn--6ca.store':'æ.store','xn--l-3fa.net':'æl.net','xn--l-3fa.app':'æl.app','xn--wtz-lla.com':'wætz.com'};
+ var name=U[d]||d;
+ try{sessionStorage.setItem('ae.door',name)}catch(e){}
+ document.documentElement.dataset.door=name;
+ var v=document.getElementById('via');if(v){v.textContent='vía '+name;v.hidden=false;}
+ p.delete('d');var q=p.toString();history.replaceState(null,'',location.pathname+(q?'?'+q:'')+location.hash);
 })();
 </script>
 </body>
